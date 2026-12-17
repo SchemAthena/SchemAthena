@@ -39,11 +39,5 @@ app.Use(async (ctx, next) =>
 Les réglages de la section `StructuraDB` s'appliquent aussi ; ceux passés en code l'emportent.
 Voir [Configuration](configuration.md).
 
-Exemple complet : [samples/HostExample](../samples/HostExample/Program.cs).
-
-```powershell
-dotnet run --project samples/HostExample
-```
-
 Les réglages du modèle (noms de schéma, conventions) sont communs à tout le processus : une application ne peut
 héberger qu'un seul modèle StructuraDB.

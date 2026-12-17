@@ -9,7 +9,4 @@
   <Folder Name="/tests/">
     <Project Path="tests/StructuraDB.Tests/StructuraDB.Tests.csproj" />
   </Folder>
-  <Folder Name="/samples/">
-    <Project Path="samples/HostExample/HostExample.csproj" />
-  </Folder>
 </Solution>

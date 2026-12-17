@@ -82,7 +82,7 @@ Depuis les sources, remplacez `structura` par `dotnet run --project src/Structur
 | `src/StructuraDB.Oracle` | lecture du catalogue Oracle et fusion |
 | `src/StructuraDB` | bibliothèque intégrable : pages, éditeur, administration |
 | `src/StructuraDB.App` | exécutable `structura` |
-| `samples` | modèle de démonstration et exemple d'intégration |
+| `samples` | modèle de démonstration |
 | `tests` | tests automatisés |
 
 ## Contribuer
