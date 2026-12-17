@@ -15,6 +15,7 @@ Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 - En-tête : drapeau sur le bouton de langue, icônes soleil / lune / auto pour le thème.
 - Historique : une ligne par table ajoutée, supprimée ou ignorée (`+`, `-`, `~`) et compteurs colorés dans le résumé.
 - Modèle de démo : version 2 (table et colonne ajoutées, table et colonne supprimées).
+- Historique : les écarts sont enregistrés sans langue et affichés dans la langue de la personne qui consulte.
 
 ## 2.0.0
 

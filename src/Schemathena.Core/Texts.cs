@@ -50,6 +50,11 @@ public static class Texts
         return args.Length == 0 ? text : string.Format(CultureInfo.CurrentCulture, text, args);
     }
 
+    static readonly System.Text.RegularExpressions.Regex Token = new(@"\{\{([\w.]+)\}\}");
+
+    /// <summary>Traduit les jetons {{clé}} d'un texte enregistré (lignes d'écart de l'historique) dans la langue courante.</summary>
+    public static string Expand(string text) => text.Contains("{{") ? Token.Replace(text, m => Tr(m.Groups[1].Value)) : text;
+
     /// <summary>Choix entre singulier et pluriel : clé « .one » si n vaut 0 ou 1 en français, 1 en anglais ; « .other » sinon.</summary>
     public static string Plural(string key, int n, params object?[] args)
     {

@@ -26,8 +26,8 @@
       "op": "modified",
       "columns": 0,
       "lines": [
-        "- colonne UPDATED_AT",
-        "- clé étrangère FK_CLIENT_PAYS"
+        "- {{diff.column}} UPDATED_AT",
+        "- {{diff.fk}} FK_CLIENT_PAYS"
       ]
     },
     {
@@ -36,7 +36,7 @@
       "op": "modified",
       "columns": 0,
       "lines": [
-        "+ colonne POIDS_KG NUMBER(8,3)"
+        "+ {{diff.column}} POIDS_KG NUMBER(8,3)"
       ]
     },
     {
@@ -45,7 +45,7 @@
       "op": "modified",
       "columns": 0,
       "lines": [
-        "- table VENTES.PAYS"
+        "- {{diff.table}} VENTES.PAYS"
       ]
     }
   ]

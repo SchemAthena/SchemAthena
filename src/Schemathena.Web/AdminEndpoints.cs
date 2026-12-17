@@ -39,7 +39,7 @@ internal static class AdminEndpoints
                     if (Versioning.IsEmpty(p) && !r.Force) return Results.Text(Texts.Tr("err.noChange"), statusCode: 409);
                     Versioning.Commit(store, p);
                 }
-                return Results.Json(new { p.Version, p.Summary, empty = Versioning.IsEmpty(p), items = p.Entry.Items.Take(500) }, ModelStore.Json);
+                return Results.Json(new { p.Version, p.Summary, empty = Versioning.IsEmpty(p), items = p.Entry.Items.Take(500).Select(i => new { i.Kind, i.Id, i.Op, i.Columns, Lines = i.Lines.Select(Texts.Expand) }) }, ModelStore.Json);
             }
             catch (ArgumentException e) { return Results.Text(e.Message, statusCode: 400); }
         }

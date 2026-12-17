@@ -1,7 +1,7 @@
 <ul class="chg">
     @foreach (var l in Lines)
     {
-        <li class="@(l.StartsWith("+") ? "add" : l.StartsWith("-") ? "del" : "mod")">@l</li>
+        <li class="@(l.StartsWith("+") ? "add" : l.StartsWith("-") ? "del" : "mod")">@Texts.Expand(l)</li>
     }
 </ul>
 

@@ -489,7 +489,6 @@
   "diff.link": "link",
   "diff.element": "item",
   "diff.empty": "(empty)",
-  "diff.quote": "“{0}”",
   "diff.label": "label",
   "diff.column": "column",
   "diff.default": "default",

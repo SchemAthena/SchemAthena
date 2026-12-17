@@ -67,7 +67,7 @@ public static class Merger
             Merge(work, db[code]);
             if (Json(work) == before) continue;
             if (!dryRun) store.SaveTable(work);
-            if (diffs.Count > 0) rep.Changed[code] = diffs; else rep.OtherUpdates++;
+            if (diffs.Count > 0) rep.Changed[code] = diffs.Select(Texts.Expand).ToList(); else rep.OtherUpdates++;
         }
         return rep;
     }

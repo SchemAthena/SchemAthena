@@ -51,38 +51,38 @@ public static class ModelDiff
     public static List<string> Diagram(DiagramDef e, DiagramDef d)
     {
         var l = new List<string>();
-        if (e.Name != d.Name) l.Add($"~ {Texts.Tr("diff.name")} : {Q(e.Name)} → {Q(d.Name)}");
+        if (e.Name != d.Name) l.Add($"~ {"{{diff.name}}"} : {Q(e.Name)} → {Q(d.Name)}");
         var oi = e.Tables.Select(t => t.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var ni = d.Tables.Select(t => t.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        foreach (var t in d.Tables.Where(t => !oi.Contains(t.Id))) l.Add("+ " + Texts.Tr("diff.table") + " " + t.Id);
-        foreach (var t in e.Tables.Where(t => !ni.Contains(t.Id))) l.Add("- " + Texts.Tr("diff.table") + " " + t.Id);
-        if (e.CategoryName != d.CategoryName) l.Add($"~ {Texts.Tr("diff.schema")} : {e.CategoryName} → {d.CategoryName}");
+        foreach (var t in d.Tables.Where(t => !oi.Contains(t.Id))) l.Add("+ " + "{{diff.table}}" + " " + t.Id);
+        foreach (var t in e.Tables.Where(t => !ni.Contains(t.Id))) l.Add("- " + "{{diff.table}}" + " " + t.Id);
+        if (e.CategoryName != d.CategoryName) l.Add($"~ {"{{diff.schema}}"} : {e.CategoryName} → {d.CategoryName}");
         static string Link(DiagramLink k) => $"{k.From} → {k.To}" + (string.IsNullOrEmpty(k.Label) ? "" : " " + Q(k.Label));
         var ol = (e.Links ?? new()).Where(k => !k.Fk).ToList(); var nl = (d.Links ?? new()).Where(k => !k.Fk).ToList();
-        foreach (var k in nl.Where(k => ol.All(o => o.Id != k.Id))) l.Add("+ " + Texts.Tr("diff.link") + " " + Link(k));
-        foreach (var k in ol.Where(k => nl.All(o => o.Id != k.Id))) l.Add("- " + Texts.Tr("diff.link") + " " + Link(k));
+        foreach (var k in nl.Where(k => ol.All(o => o.Id != k.Id))) l.Add("+ " + "{{diff.link}}" + " " + Link(k));
+        foreach (var k in ol.Where(k => nl.All(o => o.Id != k.Id))) l.Add("- " + "{{diff.link}}" + " " + Link(k));
         var os = e.Shapes ?? new(); var ns = d.Shapes ?? new();
-        foreach (var k in ns.Where(k => os.All(o => o.Id != k.Id))) l.Add($"+ {Texts.Tr("diff.element")} {k.Type} {k.Text}".TrimEnd());
-        foreach (var k in os.Where(k => ns.All(o => o.Id != k.Id))) l.Add($"- {Texts.Tr("diff.element")} {k.Type} {k.Text}".TrimEnd());
+        foreach (var k in ns.Where(k => os.All(o => o.Id != k.Id))) l.Add($"+ {"{{diff.element}}"} {k.Type} {k.Text}".TrimEnd());
+        foreach (var k in os.Where(k => ns.All(o => o.Id != k.Id))) l.Add($"- {"{{diff.element}}"} {k.Type} {k.Text}".TrimEnd());
         return l;
     }
 
-    static string Q(string s) => s == "" ? Texts.Tr("diff.empty") : Texts.Tr("diff.quote", s);
+    static string Q(string s) => s == "" ? "{{diff.empty}}" : "\"" + s + "\"";   // jetons {{clé}} : traduits à l'affichage (Texts.Expand), pas à l'enregistrement
 
     public static List<string> Business(TableDef e, TableDef d)
     {
         var l = new List<string>();
-        if (e.Label != d.Label) l.Add($"~ {Texts.Tr("diff.label")} : {Q(e.Label)} → {Q(d.Label)}");
+        if (e.Label != d.Label) l.Add($"~ {"{{diff.label}}"} : {Q(e.Label)} → {Q(d.Label)}");
         var comments = e.Comment != d.Comment;   // résumés en une seule ligne : le détail n'apporte rien
         var oc = e.Columns.ToDictionary(c => c.Code, StringComparer.OrdinalIgnoreCase);
         foreach (var c in d.Columns)
         {
             if (!oc.TryGetValue(c.Code, out var o)) continue;
-            if (o.Label != c.Label) l.Add($"~ {Texts.Tr("diff.column")} {c.Code} : {Texts.Tr("diff.label")} {Q(o.Label)} → {Q(c.Label)}");
+            if (o.Label != c.Label) l.Add($"~ {"{{diff.column}}"} {c.Code} : {"{{diff.label}}"} {Q(o.Label)} → {Q(c.Label)}");
             comments |= o.Comment != c.Comment;
-            if (o.Default != c.Default) l.Add($"~ {Texts.Tr("diff.column")} {c.Code} : {Texts.Tr("diff.default")} {Q(o.Default)} → {Q(c.Default)}");
+            if (o.Default != c.Default) l.Add($"~ {"{{diff.column}}"} {c.Code} : {"{{diff.default}}"} {Q(o.Default)} → {Q(c.Default)}");
         }
-        if (comments) l.Add("~ " + Texts.Tr("diff.comments"));
+        if (comments) l.Add("~ " + "{{diff.comments}}");
         return l;
     }
 
@@ -92,15 +92,15 @@ public static class ModelDiff
         var l = new List<string>();
         var oc = e.Columns.ToDictionary(c => c.Code, StringComparer.OrdinalIgnoreCase);
         var nc = d.Columns.ToDictionary(c => c.Code, StringComparer.OrdinalIgnoreCase);
-        foreach (var c in d.Columns.Where(c => !oc.ContainsKey(c.Code))) l.Add($"+ {Texts.Tr("diff.column")} {c.Code} {c.Type}{(c.Mandatory ? " NOT NULL" : "")}");
-        foreach (var c in e.Columns.Where(c => !nc.ContainsKey(c.Code))) l.Add($"- {Texts.Tr("diff.column")} {c.Code}");
+        foreach (var c in d.Columns.Where(c => !oc.ContainsKey(c.Code))) l.Add($"+ {"{{diff.column}}"} {c.Code} {c.Type}{(c.Mandatory ? " NOT NULL" : "")}");
+        foreach (var c in e.Columns.Where(c => !nc.ContainsKey(c.Code))) l.Add($"- {"{{diff.column}}"} {c.Code}");
         foreach (var c in d.Columns.Where(c => oc.ContainsKey(c.Code)))
         {
             var o = oc[c.Code];
-            if (o.Type != c.Type) l.Add($"~ {Texts.Tr("diff.column")} {c.Code} : type {o.Type} → {c.Type}");
-            if (o.Mandatory != c.Mandatory) l.Add($"~ {Texts.Tr("diff.column")} {c.Code} : {(o.Mandatory ? "NOT NULL" : "NULL")} → {(c.Mandatory ? "NOT NULL" : "NULL")}");
+            if (o.Type != c.Type) l.Add($"~ {"{{diff.column}}"} {c.Code} : type {o.Type} → {c.Type}");
+            if (o.Mandatory != c.Mandatory) l.Add($"~ {"{{diff.column}}"} {c.Code} : {(o.Mandatory ? "NOT NULL" : "NULL")} → {(c.Mandatory ? "NOT NULL" : "NULL")}");
         }
-        if (!e.Pk.SequenceEqual(d.Pk)) l.Add($"~ {Texts.Tr("diff.pk")} : ({string.Join(", ", e.Pk)}) → ({string.Join(", ", d.Pk)})");
+        if (!e.Pk.SequenceEqual(d.Pk)) l.Add($"~ {"{{diff.pk}}"} : ({string.Join(", ", e.Pk)}) → ({string.Join(", ", d.Pk)})");
         static string Ix(IndexDef i) => $"{(i.Unique ? "unique " : "")}({string.Join(", ", i.Columns)})";
         var oi = e.Indexes.ToDictionary(i => i.Name, StringComparer.OrdinalIgnoreCase); var ni = d.Indexes.ToDictionary(i => i.Name, StringComparer.OrdinalIgnoreCase);
         foreach (var i in d.Indexes.Where(i => !oi.ContainsKey(i.Name))) l.Add($"+ index {i.Name} {Ix(i)}");
@@ -108,9 +108,9 @@ public static class ModelDiff
         foreach (var i in d.Indexes.Where(i => oi.ContainsKey(i.Name) && Ix(oi[i.Name]) != Ix(i))) l.Add($"~ index {i.Name} : {Ix(oi[i.Name])} → {Ix(i)}");
         static string Fk(ForeignKeyDef f) => $"{f.ParentId}({string.Join(", ", f.Columns.Select(c => c.Child + "→" + c.Parent))}) on delete {f.OnDelete}";
         var of = e.ForeignKeys.ToDictionary(f => f.Name, StringComparer.OrdinalIgnoreCase); var nf = d.ForeignKeys.ToDictionary(f => f.Name, StringComparer.OrdinalIgnoreCase);
-        foreach (var f in d.ForeignKeys.Where(f => !of.ContainsKey(f.Name))) l.Add($"+ {Texts.Tr("diff.fk")} {f.Name} → {Fk(f)}");
-        foreach (var f in e.ForeignKeys.Where(f => !nf.ContainsKey(f.Name))) l.Add($"- {Texts.Tr("diff.fk")} {f.Name}");
-        foreach (var f in d.ForeignKeys.Where(f => of.ContainsKey(f.Name) && Fk(of[f.Name]) != Fk(f))) l.Add($"~ {Texts.Tr("diff.fk")} {f.Name} : {Fk(of[f.Name])} → {Fk(f)}");
+        foreach (var f in d.ForeignKeys.Where(f => !of.ContainsKey(f.Name))) l.Add($"+ {"{{diff.fk}}"} {f.Name} → {Fk(f)}");
+        foreach (var f in e.ForeignKeys.Where(f => !nf.ContainsKey(f.Name))) l.Add($"- {"{{diff.fk}}"} {f.Name}");
+        foreach (var f in d.ForeignKeys.Where(f => of.ContainsKey(f.Name) && Fk(of[f.Name]) != Fk(f))) l.Add($"~ {"{{diff.fk}}"} {f.Name} : {Fk(of[f.Name])} → {Fk(f)}");
         return l;
     }
 }

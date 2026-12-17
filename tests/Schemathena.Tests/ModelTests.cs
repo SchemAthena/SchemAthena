@@ -10,7 +10,9 @@ public class ModelTests
         var before = Samples.Table("S", "T", "A", "B");
         var after = Samples.Table("S", "T", "A", "C");
         after.Columns[0].Type = "DATE";
-        Assert.Equal(new[] { "+ colonne C NUMBER", "- colonne B", "~ colonne A : type NUMBER → DATE" }, ModelDiff.Structure(before, after));
+        var lines = ModelDiff.Structure(before, after);   // enregistrées sans langue, traduites à l'affichage
+        Assert.Equal(new[] { "+ {{diff.column}} C NUMBER", "- {{diff.column}} B", "~ {{diff.column}} A : type NUMBER → DATE" }, lines);
+        Assert.Equal(new[] { "+ colonne C NUMBER", "- colonne B", "~ colonne A : type NUMBER → DATE" }, lines.Select(Texts.Expand));
     }
 
     [Fact]

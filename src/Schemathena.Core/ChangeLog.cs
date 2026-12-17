@@ -147,7 +147,7 @@ public class ChangeLog
     {
         if (lines.Count == 0) return;
         sb.AppendLine("```diff");
-        foreach (var x in lines) sb.AppendLine(x);
+        foreach (var x in lines) sb.AppendLine(Texts.Expand(x));
         sb.AppendLine("```\n");
     }
 
