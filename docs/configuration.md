@@ -14,8 +14,22 @@ Section `Schemathena` de `appsettings.json`, ou variables d'environnement (`Sche
 | `DataDirectory` | `data` | relatif au dossier de l'application |
 | `Editing` | `Local` | qui peut modifier, voir ci-dessous |
 | `Path` | vide | chemin de montage, exécutable seul (par exemple `/schemathena`) |
+| `Language` | `fr` | langue de l'interface par défaut : `fr` ou `en`, voir ci-dessous |
 
 L'adresse d'écoute est la clé `Urls`, hors de la section (`http://localhost:5080` par défaut), ou l'option `--urls`.
+
+## Langue
+
+L'interface existe en français et en anglais. `Language` fixe la langue par défaut du site et des messages de la ligne de
+commande ; l'option `--lang en` fait de même pour une exécution. Chaque visiteur peut changer de langue avec le bouton
+**EN** / **FR** de l'en-tête : son choix est gardé dans un cookie.
+
+Les textes sont dans `src/Schemathena.Core/Resources/i18n` : un fichier JSON par langue (`fr.json`, `en.json`), lu par
+`Texts.Tr("clé")` côté serveur et `t('clé')` dans les scripts. Pour ajouter une langue, copiez `en.json` sous le code de la
+langue (`de.json`…), traduisez les valeurs et ajoutez le code à `Texts.Languages`. Un test vérifie que chaque fichier a
+les mêmes clés et les mêmes paramètres `{0}`, `{1}`… que `fr.json`.
+
+Les journaux déjà enregistrés (lignes de changement d'une version) restent dans la langue où ils ont été créés.
 
 ## Droits de modification
 

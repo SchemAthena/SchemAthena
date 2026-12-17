@@ -13,19 +13,19 @@ public static class TableEditing
     /// <param name="renamed">Colonnes renommées : ancien code → nouveau.</param>
     public static TableDef Save(ModelStore store, string? originalId, TableDef input, Dictionary<string, string>? renamed)
     {
-        var old = originalId == null ? null : store.Table(originalId) ?? throw new ArgumentException($"Table introuvable : {originalId}");
+        var old = originalId == null ? null : store.Table(originalId) ?? throw new ArgumentException(Texts.Tr("table.notFound", originalId));
         input.Schema = input.Schema.Trim().ToUpperInvariant();
         input.Code = input.Code.Trim();
-        foreach (var (value, was, what) in new[] { (input.Schema, old?.Schema, "Schéma"), (input.Code, old?.Code, "Code de table") })
+        foreach (var (value, was, what) in new[] { (input.Schema, old?.Schema, Texts.Tr("common.schema")), (input.Code, old?.Code, Texts.Tr("manage.tableCode")) })
             if ((was == null || !Same(value, was)) && !Name.IsMatch(value))
-                throw new ArgumentException($"{what} invalide : « {value} » (lettres, chiffres, _ $ #).");
+                throw new ArgumentException(Texts.Tr("err.invalidName", what, value));
         if (store.Table(input.Id) is { } other && (old == null || !Same(other.Id, old.Id)))
-            throw new ArgumentException($"La table {other.Id} existe déjà.");
+            throw new ArgumentException(Texts.Tr("err.tableExists", other.Id));
 
         foreach (var c in input.Columns) { c.Code = c.Code.Trim(); c.Type = c.Type.Trim(); }
-        if (input.Columns.Any(c => c.Code == "")) throw new ArgumentException("Une colonne n'a pas de code.");
+        if (input.Columns.Any(c => c.Code == "")) throw new ArgumentException(Texts.Tr("err.columnNoCode"));
         if (input.Columns.GroupBy(c => c.Code, StringComparer.OrdinalIgnoreCase).FirstOrDefault(g => g.Count() > 1) is { } dup)
-            throw new ArgumentException($"Colonne en double : {dup.Key}.");
+            throw new ArgumentException(Texts.Tr("err.columnDup", dup.Key));
 
         var codes = input.Columns.Select(c => c.Code).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var map = new Dictionary<string, string>(renamed ?? new(), StringComparer.OrdinalIgnoreCase);
@@ -39,9 +39,9 @@ public static class TableEditing
         {
             f.ParentSchema = f.ParentSchema.Trim().ToUpperInvariant();
             f.ParentTable = f.ParentTable.Trim();
-            if (f.ParentSchema == "" || f.ParentTable == "") throw new ArgumentException("Une clé étrangère n'a pas de table référencée (SCHEMA.TABLE).");
+            if (f.ParentSchema == "" || f.ParentTable == "") throw new ArgumentException(Texts.Tr("err.fkNoParent"));
             if (f.Columns.Count == 0 || f.Columns.Any(c => !codes.Contains(c.Child) || c.Parent.Trim() == ""))
-                throw new ArgumentException($"Clé étrangère vers {f.ParentId} : colonnes à compléter (autant de colonnes locales que de colonnes référencées).");
+                throw new ArgumentException(Texts.Tr("err.fkColumns", f.ParentId));
             if (f.Name.Trim() == "") f.Name = $"FK_{input.Code}_{f.ParentTable}";
             // clé sur la table elle-même : elle suit son renommage
             if (old != null && Same(f.ParentId, old.Id)) { f.ParentSchema = input.Schema; f.ParentTable = input.Code; foreach (var c in f.Columns) c.Parent = Col(c.Parent); }
@@ -78,7 +78,7 @@ public static class TableEditing
     /// <summary>Supprime la table, la retire des diagrammes et retire les clés des autres tables qui la référencent.</summary>
     public static void Delete(ModelStore store, string id)
     {
-        var table = store.Table(id) ?? throw new ArgumentException($"Table introuvable : {id}");
+        var table = store.Table(id) ?? throw new ArgumentException(Texts.Tr("table.notFound", id));
         store.Batch(() =>
         {
             foreach (var (child, _) in store.ReferencedBy(table.Id).ToList().DistinctBy(x => x.Child.Id))

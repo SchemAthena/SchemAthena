@@ -7,34 +7,34 @@
 @inject NavigationManager Nav
 @inject UrlQuery Url
 
-<PageTitle>Tables</PageTitle>
+<PageTitle>@Tr("common.tables")</PageTitle>
 <div class="titlebar">
-    <h2 class="pagetitle">@(terms.Length == 0 ? "Tables" : "Résultats") <span class="n">@(terms.Length == 0 ? Shown : th.Count)</span></h2>
+    <h2 class="pagetitle">@(terms.Length == 0 ? Tr("common.tables") : Tr("home.results")) <span class="n">@(terms.Length == 0 ? Shown : th.Count)</span></h2>
     <ExportButton Scopes="ExportScopes" />
 </div>
 
 @if (terms.Length == 0)
 {
     <div class="nothing">
-        <b>Aucune table ouverte</b>
-        <p class="meta">Choisissez une table dans la liste de gauche pour afficher ses colonnes, index, références et diagrammes.</p>
+        <b>@Tr("home.noTable")</b>
+        <p class="meta">@Tr("home.chooseTable")</p>
     </div>
 }
 else
 {
     <div class="tabs" role="tablist">
-        <button role="tab" class="@(Tab == "t" ? "on" : "")" @onclick='() => SetTab("t")'>Tables <span class="n">@th.Count</span></button>
-        <button role="tab" class="@(Tab == "c" ? "on" : "")" @onclick='() => SetTab("c")'>Colonnes <span class="n">@ch.Count</span></button>
-        <button role="tab" class="@(Tab == "d" ? "on" : "")" @onclick='() => SetTab("d")'>Diagrammes <span class="n">@dh.Count</span></button>
+        <button role="tab" class="@(Tab == "t" ? "on" : "")" @onclick='() => SetTab("t")'>@Tr("common.tables") <span class="n">@th.Count</span></button>
+        <button role="tab" class="@(Tab == "c" ? "on" : "")" @onclick='() => SetTab("c")'>@Tr("common.columns") <span class="n">@ch.Count</span></button>
+        <button role="tab" class="@(Tab == "d" ? "on" : "")" @onclick='() => SetTab("d")'>@Tr("nav.diagrams") <span class="n">@dh.Count</span></button>
     </div>
     <div class="tabpanel">
     @if (Tab == "t")
     {
-        @if (th.Count == 0) { <p class="meta">Aucune table ne correspond.</p> }
+        @if (th.Count == 0) { <p class="meta">@Tr("home.noTableMatch")</p> }
         else
         {
         <table>
-            <thead><tr><SortTh S="so" Key="table" Label="Table" Changed="Resort" /><SortTh S="so" Key="schema" Label="Schéma" Changed="Resort" /><SortTh S="so" Key="cat" Label="Type" Changed="Resort" /><SortTh S="so" Key="libelle" Label="Libellé" Changed="Resort" /><SortTh S="so" Key="commentaire" Label="Commentaire" Changed="Resort" /></tr></thead>
+            <thead><tr><SortTh S="so" Key="table" Label="@Tr("common.table")" Changed="Resort" /><SortTh S="so" Key="schema" Label="@Tr("common.schema")" Changed="Resort" /><SortTh S="so" Key="cat" Label="@Tr("common.type")" Changed="Resort" /><SortTh S="so" Key="libelle" Label="@Tr("common.label")" Changed="Resort" /><SortTh S="so" Key="commentaire" Label="@Tr("common.comment")" Changed="Resort" /></tr></thead>
             <tbody>
             @foreach (var t in pg.Slice(so.Apply(th, TK).ToList(), Found))
             {
@@ -47,11 +47,11 @@ else
     }
     else if (Tab == "c")
     {
-        @if (ch.Count == 0) { <p class="meta">Aucune colonne ne correspond.</p> }
+        @if (ch.Count == 0) { <p class="meta">@Tr("home.noColumnMatch")</p> }
         else
         {
         <table>
-            <thead><tr><SortTh S="so" Key="table" Label="Table" Changed="Resort" /><SortTh S="so" Key="schema" Label="Schéma" Changed="Resort" /><SortTh S="so" Key="colonne" Label="Colonne" Changed="Resort" /><SortTh S="so" Key="type" Label="Type" Changed="Resort" /><SortTh S="so" Key="libelle" Label="Libellé" Changed="Resort" /><SortTh S="so" Key="commentaire" Label="Commentaire" Changed="Resort" /></tr></thead>
+            <thead><tr><SortTh S="so" Key="table" Label="@Tr("common.table")" Changed="Resort" /><SortTh S="so" Key="schema" Label="@Tr("common.schema")" Changed="Resort" /><SortTh S="so" Key="colonne" Label="@Tr("common.column")" Changed="Resort" /><SortTh S="so" Key="type" Label="@Tr("common.type")" Changed="Resort" /><SortTh S="so" Key="libelle" Label="@Tr("common.label")" Changed="Resort" /><SortTh S="so" Key="commentaire" Label="@Tr("common.comment")" Changed="Resort" /></tr></thead>
             <tbody>
             @foreach (var (t, c) in pg.Slice(so.Apply(ch, CK).ToList(), Found))
             {
@@ -64,11 +64,11 @@ else
     }
     else
     {
-        @if (dh.Count == 0) { <p class="meta">Aucun diagramme ne correspond.</p> }
+        @if (dh.Count == 0) { <p class="meta">@Tr("home.noDiagramMatch")</p> }
         else
         {
         <table>
-            <thead><tr><SortTh S="so" Key="code" Label="Diagramme" Changed="Resort" /><SortTh S="so" Key="nom" Label="Nom" Changed="Resort" /><SortTh S="so" Key="tables" Label="Tables" Changed="Resort" Class="num" /></tr></thead>
+            <thead><tr><SortTh S="so" Key="code" Label="@Tr("common.diagram")" Changed="Resort" /><SortTh S="so" Key="nom" Label="@Tr("common.name")" Changed="Resort" /><SortTh S="so" Key="tables" Label="@Tr("common.tables")" Changed="Resort" Class="num" /></tr></thead>
             <tbody>
             @foreach (var d in pg.Slice(so.Apply(dh, DK).ToList(), Found)) { <tr><td><a href="@Urls.Diagram(d.Code)">@Hl.Of(d.Code, terms)</a></td><td>@Hl.Of(d.Name, terms)</td><td class="num">@d.Tables.Count</td></tr> }
             </tbody>
@@ -122,9 +122,9 @@ else
         get
         {
             var shown = terms.Length > 0 ? th.Count : Shown;
-            var l = new List<ExportButton.ExportScope> { new("Les tables filtrées", $"{shown} table(s), selon les filtres actuels", Query()) };
+            var l = new List<ExportButton.ExportScope> { new(Tr("home.exportFiltered"), Tr("home.exportFilteredDetail", shown), Query()) };
             if (schema != "" || filter != "" || terms.Length > 0)
-                l.Add(new("Toutes les tables", $"{Store.Tables.Count} tables, sans filtre", ""));
+                l.Add(new(Tr("home.exportAll"), Tr("home.exportAllDetail", Store.Tables.Count), ""));
             return l;
         }
     }

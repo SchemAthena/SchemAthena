@@ -1,5 +1,6 @@
 // Diagramme en lecture seule dans le site : le composant Blazor envoie le contenu, le moteur commun le dessine.
 import { Canvas, layout, spread, DEFAULT_VIEW } from './diagram-core.js';
+import { t as tx } from './i18n.js';
 
 const canvases = new WeakMap();
 const get = (svg) => canvases.get(svg);
@@ -83,7 +84,7 @@ function placeLevels(g, diagram, boxes) {
         const x = side > 0 ? edge + GAP_X : -edge - GAP_X - w;
         for (const id of part) { const b = boxes.get(id); Object.assign(place.get(id), { x: side > 0 ? x : x + w - b.w, y }); y += b.h + GAP_Y; }
         if (l === 1 && k === 0) {
-          const text = side > 0 ? 'La référencent →' : '← Référencées', tw = text.length * 7.2;
+          const text = side > 0 ? tx('graph.down') + ' →' : '← ' + tx('graph.up'), tw = text.length * 7.2;
           diagram.shapes.push({ id: 'titre' + side, type: 'text', text, size: 12, x: side > 0 ? x : x + w - tw, y: top - 30, w: tw, h: 18 });
         }
         edge += GAP_X + w;

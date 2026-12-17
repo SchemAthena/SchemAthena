@@ -9,7 +9,7 @@ internal static class SyncCommand
     public static int Oracle(ModelStore store, string user, string password, string connect, string schemas, bool dry, bool prune)
     {
         using var src = new OracleRows(user, password, connect);
-        Console.WriteLine("Connecté — Oracle " + src.ServerVersion);
+        Console.WriteLine(Texts.Tr("cli.connected", src.ServerVersion));
         return Run(store, src, schemas, dry, prune);
     }
 
@@ -31,17 +31,17 @@ internal static class SyncCommand
             if (db.Count == 0)
             {
                 // Garde-fou : une lecture vide (droits insuffisants) ne doit jamais vider le modèle.
-                Console.WriteLine($"  ⚠ aucune table visible pour {owner} : droits insuffisants ? Schéma ignoré (reconnectez-vous avec le compte {owner}).");
+                Console.WriteLine("  ⚠ " + Texts.Tr("cli.noTableVisible", owner));
                 continue;
             }
             SchemaReport r = null!;
             store.Batch(() => r = Merger.Apply(store, owner, db, ignore, ignored, dry, prune));   // tout le schéma, ou rien
             reports.Add(r);
-            Console.WriteLine($"  base {r.InDb} tables · modèle {r.InModel} tables · {r.Ignored.Count} ignorées{(r.IgnoredRemoved > 0 ? $", dont {r.IgnoredRemoved} {(dry ? "à retirer" : "retirées")} du modèle" : "")}");
-            Console.WriteLine($"  + {r.Added.Count} nouvelles · - {r.Removed.Count} absentes de la base{(r.Removed.Count > 0 ? (r.Pruned ? " (supprimées)" : " (conservées, --prune pour les supprimer)") : "")} · ~ {r.Changed.Count} modifiées · {r.OtherUpdates} autres mises à jour{(r.Excluded.Count > 0 ? $" · {r.Excluded.Count} tables techniques exclues (C$, E$, I$…)" : "")}");
+            Console.WriteLine("  " + Texts.Tr("cli.syncCounts", r.InDb, r.InModel, r.Ignored.Count) + (r.IgnoredRemoved > 0 ? Texts.Tr(dry ? "sync.ignoredToRemove" : "sync.ignoredRemoved", r.IgnoredRemoved) : ""));
+            Console.WriteLine("  " + Texts.Tr("cli.syncChanges", r.Added.Count, r.Removed.Count, r.Removed.Count > 0 ? Texts.Tr(r.Pruned ? "cli.pruned" : "cli.kept") : "", r.Changed.Count, r.OtherUpdates) + (r.Excluded.Count > 0 ? Texts.Tr("cli.excluded", r.Excluded.Count) : ""));
         }
         var file = Report.Write(reports, dry);
-        Console.WriteLine($"\n{(dry ? "Simulation (rien d'écrit dans le modèle)." : "Modèle mis à jour.")} Rapport : {file}");
+        Console.WriteLine("\n" + Texts.Tr(dry ? "cli.dryDone" : "cli.syncDone", file));
         return 0;
     }
 }

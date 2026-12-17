@@ -3,31 +3,21 @@ using Schemathena;
 using Schemathena.App.Commands;
 using Schemathena.Core;
 
-const string Usage = @"SchemAthena — dictionnaire de données et diagrammes.
-
-  schemathena [serve]                         lance le site (http://localhost:5080, --urls pour changer)
-  schemathena import <dossier|zip> [--replace]   charge un modèle (format « model/ ») dans la base
-  schemathena export <dossier|fichier.zip>       écrit la base au format « model/ »
-  schemathena version [--comment <texte>] [--version <numéro>] [--dry-run] [--force]
-  schemathena sync <utilisateur> <hote:port/service> <SCHEMA1[,SCHEMA2…]> [--dry-run] [--prune]
-      Lit le catalogue Oracle (lecture seule) ; mot de passe demandé, ou variable ORACLE_PASSWORD.
-  schemathena sync-csv <dossier des CSV> <SCHEMA1[,SCHEMA2…]> [--dry-run] [--prune]
-  schemathena normalize-schemas                  applique « schema-names » aux tables déjà dans la base
-
-Base utilisée (toutes commandes) :
-  --data <dossier>        dossier de la base embarquée (défaut : « data » à côté de l'application)
-  --db <connexion>        chaîne de connexion
-  --provider <nom>        moteur de base (défaut : sqlite)";
+// langue des messages : réglage Schemathena:Language (appsettings.json, variable d'environnement) ou option --lang
+var language = new ConfigurationBuilder().SetBasePath(AppContext.BaseDirectory).AddJsonFile("appsettings.json", optional: true).AddEnvironmentVariables().Build()["Schemathena:Language"];
+Texts.DefaultLanguage = Texts.Normalize(language) ?? "fr";
+Texts.Use(language);
 
 // options communes : traduites en réglages « Schemathena:* »
 var settings = new Dictionary<string, string?>();
 var rest = new List<string>();
 for (var i = 0; i < args.Length; i++)
 {
-    var key = args[i] switch { "--data" => "DataDirectory", "--db" => "ConnectionString", "--provider" => "Provider", _ => null };
+    var key = args[i] switch { "--data" => "DataDirectory", "--db" => "ConnectionString", "--provider" => "Provider", "--lang" => "Language", _ => null };
     if (key == null) { rest.Add(args[i]); continue; }
-    if (++i >= args.Length) return Help($"Valeur manquante après {args[i - 1]}.");
+    if (++i >= args.Length) return Help(Texts.Tr("cli.missingValue", args[i - 1]));
     settings[SchemathenaOptions.Section + ":" + key] = key == "DataDirectory" ? Path.GetFullPath(args[i]) : args[i];
+    if (key == "Language") { Texts.DefaultLanguage = Texts.Normalize(args[i]) ?? Texts.DefaultLanguage; Texts.Use(args[i]); }
 }
 
 var command = rest.Count == 0 || rest[0].StartsWith("--") ? "serve" : rest[0];
@@ -73,22 +63,22 @@ try
         "import" when pos.Length == 1 => Transfer.Import(Open(), pos[0], flags.Contains("--replace")),
         "export" when pos.Length == 1 => Transfer.Export(Open(), pos[0]),
         "version" => VersionCommand.Run(Open(), rest),
-        "sync" when pos.Length == 3 => SyncCommand.Oracle(Open(), pos[0], Environment.GetEnvironmentVariable("ORACLE_PASSWORD") ?? ReadPassword($"Mot de passe de {pos[0]} : "), pos[1], pos[2], dry, prune),
+        "sync" when pos.Length == 3 => SyncCommand.Oracle(Open(), pos[0], Environment.GetEnvironmentVariable("ORACLE_PASSWORD") ?? ReadPassword(Texts.Tr("cli.password", pos[0])), pos[1], pos[2], dry, prune),
         "sync-csv" when pos.Length == 2 => SyncCommand.Csv(Open(), pos[0], pos[1], dry, prune),
         "normalize-schemas" when pos.Length == 0 => SchemaMigration.Run(Open()),
-        _ => Help("Commande ou arguments non reconnus : " + command),
+        _ => Help(Texts.Tr("cli.unknownCommand", command)),
     };
 }
 catch (Exception e) when (e is IOException or InvalidOperationException or ArgumentException or InvalidDataException or System.Text.Json.JsonException or System.Data.Common.DbException)
 {
-    Console.Error.WriteLine("Erreur : " + e.Message);
+    Console.Error.WriteLine(Texts.Tr("cli.error", e.Message));
     return 1;
 }
 
 static int Help(string? error = null)
 {
     if (error != null) Console.Error.WriteLine(error + "\n");
-    Console.WriteLine(Usage);
+    Console.WriteLine(Texts.Tr("cli.usage"));
     return error == null ? 0 : 1;
 }
 

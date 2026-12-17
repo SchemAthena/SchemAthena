@@ -1,4 +1,4 @@
-<th class="srt @(S.Key == Key ? "on" : "") @Class" role="columnheader" aria-sort="@(S.Key != Key ? "none" : S.Desc ? "descending" : "ascending")" title="Trier par cette colonne" @onclick="Click">@Label<span class="arr">@(S.Key != Key ? "↕" : S.Desc ? "▼" : "▲")</span></th>
+<th class="srt @(S.Key == Key ? "on" : "") @Class" role="columnheader" aria-sort="@(S.Key != Key ? "none" : S.Desc ? "descending" : "ascending")" title="@Tr("sort.title")" @onclick="Click">@Label<span class="arr">@(S.Key != Key ? "↕" : S.Desc ? "▼" : "▲")</span></th>
 
 @code {
     [Parameter, EditorRequired] public Sorter S { get; set; } = default!;

@@ -28,7 +28,7 @@ public class Conventions
     {
         var c = JsonSerializer.Deserialize<Conventions>(json, ModelStore.Json) ?? new();
         if (c.SystemColumns is null || c.ReferenceColumns is null || c.SystemColumns.Concat(c.ReferenceColumns).Any(string.IsNullOrWhiteSpace))
-            throw new JsonException("Un motif de colonne est vide.");
+            throw new JsonException(Texts.Tr("err.emptyPattern"));
         return c;
     }
 

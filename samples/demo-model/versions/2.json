@@ -1,0 +1,52 @@
+{
+  "version": "2",
+  "date": "2026-12-17T23:31:17.2441031+01:00",
+  "comment": "Fournisseurs ; pays retirés",
+  "initial": false,
+  "tables": 8,
+  "diagrams": 2,
+  "items": [
+    {
+      "kind": "table",
+      "id": "STOCK.FOURNISSEUR",
+      "op": "added",
+      "columns": 3,
+      "lines": []
+    },
+    {
+      "kind": "table",
+      "id": "VENTES.PAYS",
+      "op": "removed",
+      "columns": 3,
+      "lines": []
+    },
+    {
+      "kind": "table",
+      "id": "VENTES.CLIENT",
+      "op": "modified",
+      "columns": 0,
+      "lines": [
+        "- colonne UPDATED_AT",
+        "- clé étrangère FK_CLIENT_PAYS"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "VENTES.PRODUIT",
+      "op": "modified",
+      "columns": 0,
+      "lines": [
+        "+ colonne POIDS_KG NUMBER(8,3)"
+      ]
+    },
+    {
+      "kind": "diagram",
+      "id": "COMMANDES",
+      "op": "modified",
+      "columns": 0,
+      "lines": [
+        "- table VENTES.PAYS"
+      ]
+    }
+  ]
+}

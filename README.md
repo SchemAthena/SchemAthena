@@ -69,7 +69,7 @@ machine hôte peut modifier par défaut. Derrière un relais ou sur un réseau, 
 | `schemathena sync-csv <dossier> <SCHEMAS> [--dry-run] [--prune]` | synchronise depuis des CSV |
 | `schemathena normalize-schemas` | applique les noms de schéma aux tables présentes |
 
-Options communes : `--data <dossier>`, `--db <connexion>`, `--provider <nom>`.
+Options communes : `--data <dossier>`, `--db <connexion>`, `--provider <nom>`, `--lang <fr|en>`.
 Depuis les sources, remplacez `schemathena` par `dotnet run --project src/Schemathena.App --`.
 
 ## Documentation
@@ -81,6 +81,9 @@ Depuis les sources, remplacez `schemathena` par `dotnet run --project src/Schema
 - [Synchro Oracle](docs/synchro-oracle.md)
 - [Format d'échange](docs/format-modele.md)
 - [Dépannage](docs/depannage.md)
+
+L'interface est en français ou en anglais, au choix du visiteur (bouton dans l'en-tête) : voir [Langue](docs/configuration.md#langue).
+La documentation existe aussi [en anglais](docs/en/configuration.md).
 
 ## Organisation du code
 

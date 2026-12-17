@@ -5,19 +5,19 @@
 @inject ModelStore Store
 @inject UrlQuery Url
 
-<PageTitle>Diagrammes</PageTitle>
-<h2 class="pagetitle">Diagrammes <span class="n">@Store.Diagrams.Count</span></h2>
+<PageTitle>@Tr("nav.diagrams")</PageTitle>
+<h2 class="pagetitle">@Tr("nav.diagrams") <span class="n">@Store.Diagrams.Count</span></h2>
 @{ var rows = List.ToList(); }
-@if (rows.Count == 0) { <p class="meta">Aucun diagramme ne correspond.</p> }
+@if (rows.Count == 0) { <p class="meta">@Tr("home.noDiagramMatch")</p> }
 else
 {
     <table>
-        <thead><tr><SortTh S="so" Key="code" Label="Code" Changed="Resort" /><SortTh S="so" Key="nom" Label="Nom" Changed="Resort" /><SortTh S="so" Key="schema" Label="Schéma" Changed="Resort" /><SortTh S="so" Key="tables" Label="Tables" Changed="Resort" Class="num" />@if (CanEdit) { <th></th> }</tr></thead>
+        <thead><tr><SortTh S="so" Key="code" Label="@Tr("common.code")" Changed="Resort" /><SortTh S="so" Key="nom" Label="@Tr("common.name")" Changed="Resort" /><SortTh S="so" Key="schema" Label="@Tr("common.schema")" Changed="Resort" /><SortTh S="so" Key="tables" Label="@Tr("common.tables")" Changed="Resort" Class="num" />@if (CanEdit) { <th></th> }</tr></thead>
         <tbody>
         @foreach (var d in pg.Slice(rows, string.Join("|", filter, category, so.ToParam())))
         {
             <tr><td><a href="@Urls.Diagram(d.Code)">@d.Code</a></td><td>@d.Name</td><td>@d.CategoryName</td><td class="num">@d.Tables.Count</td>
-                @if (CanEdit) { <td class="act"><FullLink class="editbtn" Href="@("editeur#" + Uri.EscapeDataString(d.Code))" title="Modifier le diagramme" aria-label="@("Modifier " + d.Code)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3.5l3 3L7 16l-4 1 1-4z M11.5 5.5l3 3" /></svg></FullLink></td> }
+                @if (CanEdit) { <td class="act"><FullLink class="editbtn" Href="@("editeur#" + Uri.EscapeDataString(d.Code))" title="@Tr("admin.editDiagram")" aria-label="@Tr("common.editItem", d.Code)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3.5l3 3L7 16l-4 1 1-4z M11.5 5.5l3 3" /></svg></FullLink></td> }
             </tr>
         }
         </tbody>

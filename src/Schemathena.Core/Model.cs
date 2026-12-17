@@ -133,5 +133,5 @@ public class DiagramDef
     /// <summary>Schéma choisi pour le diagramme, sinon le schéma majoritaire de ses tables.</summary>
     [JsonIgnore]
     public string CategoryName => !string.IsNullOrWhiteSpace(Category) ? Category
-        : Tables.GroupBy(t => t.Id.Split('.')[0]).OrderByDescending(g => g.Count()).FirstOrDefault()?.Key ?? "Autres";
+        : Tables.GroupBy(t => t.Id.Split('.')[0]).OrderByDescending(g => g.Count()).FirstOrDefault()?.Key ?? Texts.Tr("common.others");
 }

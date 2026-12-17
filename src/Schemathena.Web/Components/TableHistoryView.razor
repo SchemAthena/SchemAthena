@@ -3,7 +3,7 @@
 @{ var steps = Store.Log.ForItem("table", Id).ToList(); }
 @if (steps.Count == 0)
 {
-    <p class="empty">Aucun changement enregistré pour cette table dans les versions.</p>
+    <p class="empty">@Tr("history.noTableChange")</p>
 }
 else
 {
@@ -12,9 +12,9 @@ else
         {
             <div class="step">
                 <div class="when"><b>@e.Version</b> <span class="meta">@e.Date.ToString("yyyy-MM-dd HH:mm")@(e.Comment != "" ? " · " + e.Comment : "")</span></div>
-                @if (i.Op == "added") { <p class="chg-add">Table ajoutée (@i.Columns colonnes)</p> }
-                else if (i.Op == "removed") { <p class="chg-del">Table supprimée</p> }
-                else if (i.Op == "ignored") { <p class="meta">Table ignorée</p> }
+                @if (i.Op == "added") { <p class="chg-add">@Tr("history.tableAdded", i.Columns)</p> }
+                else if (i.Op == "removed") { <p class="chg-del">@Tr("history.tableRemoved")</p> }
+                else if (i.Op == "ignored") { <p class="meta">@Tr("history.tableIgnored")</p> }
                 else { <ChangeLines Lines="i.Lines" /> }
             </div>
         }

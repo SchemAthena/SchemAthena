@@ -1,14 +1,15 @@
 // Éditeur de diagrammes : liste, outils, propriétés, annulation, versions. Le dessin vient de diagram-core.js (celui du site).
+import { t as tx, locale } from '../i18n.js';
 import { h, ask, Popup, editTable, deleteTable, diagramForm, renameDiagram, deleteDiagram, schemaSelect } from '../manage.js';
 import { Canvas, el, bounds, linkPoints, moveSegment, spread, middle, COLORS, MARKERS, DEFAULT_VIEW, SQUARE } from '../diagram-core.js';
 
 const $ = (id) => document.getElementById(id);
 const svg = $('svg'), props = $('props');
 const GRID = 10;
-const SHAPE_DEFAULTS = { group: [360, 260, 'Groupe'], rect: [180, 110, ''], ellipse: [180, 110, ''], note: [200, 90, 'Note'], text: [180, 26, 'Texte'] };
-const COLOR_NAMES = { '': 'Par défaut', blue: 'Bleu', green: 'Vert', orange: 'Orange', red: 'Rouge', purple: 'Violet', yellow: 'Jaune', gray: 'Gris' };
-const LINE_STYLES = { solid: 'Continu', dashed: 'Tirets', dotted: 'Pointillés' };
-const ROUTES = { straight: 'Droit', ortho: 'Angles droits', curve: 'Courbe' };
+const SHAPE_DEFAULTS = { group: [360, 260, tx('shape.group')], rect: [180, 110, ''], ellipse: [180, 110, ''], note: [200, 90, tx('shape.note')], text: [180, 26, tx('shape.text')] };
+const COLOR_NAMES = Object.fromEntries(['', 'blue', 'green', 'orange', 'red', 'purple', 'yellow', 'gray'].map((c) => [c, tx('color.' + (c || 'default'))]));
+const LINE_STYLES = { solid: tx('line.solid'), dashed: tx('line.dashed'), dotted: tx('line.dotted') };
+const ROUTES = { straight: tx('route.straight'), ortho: tx('route.ortho'), curve: tx('route.curve') };
 
 let list = [], doc = null, saved = '', undo = [], redo = [], tool = 'select', linkFrom = '', clipboard = null;
 const tables = new Map();   // identifiant en majuscules → détail d'une table (colonnes, clés étrangères)
@@ -64,7 +65,7 @@ function refresh() {
 }
 
 function updateBar() {
-  $('title').textContent = doc ? doc.code : 'Aucun diagramme ouvert';
+  $('title').textContent = doc ? doc.code : tx('editor.noDiagram');
   $('title').classList.toggle('dirty', dirty());
   $('bshow').hidden = !doc;
   if (doc) $('bshow').href = 'diagrammes/' + encodeURIComponent(doc.code);
@@ -79,8 +80,8 @@ function updateBar() {
   $('vtypes').checked = v.types; $('vtypes').disabled = !doc; $('bspread').disabled = !doc;
   $('vkeys').checked = v.keys; $('vdata').checked = v.data; $('vlabels').checked = v.labels; $('vmax').value = v.max; $('vtext').value = v.text;
   for (const id of ['vkeys', 'vdata', 'vlabels', 'vmax', 'vtext']) $(id).disabled = !doc;
-  $('hint').textContent = !doc ? '' : tool === 'link' ? (linkFrom ? 'Cliquer la destination du lien (Échap : annuler)' : 'Cliquer l’origine du lien')
-    : tool !== 'select' ? 'Cliquer, ou dessiner en glissant' : 'Glisser le fond : déplacer la vue · Maj + glisser : sélection rectangle · molette : zoom';
+  $('hint').textContent = !doc ? '' : tool === 'link' ? (linkFrom ? tx('editor.hint.linkTo') : tx('editor.hint.linkFrom'))
+    : tool !== 'select' ? tx('editor.hint.draw') : tx('editor.hint.select');
 }
 
 // ---------------------------------------------------------------- liste des diagrammes
@@ -101,7 +102,7 @@ function drawList() {
   }));
 }
 
-const leave = async () => !dirty() || ask('Abandonner les modifications ?', `« ${doc.code} » a des modifications non enregistrées.`, 'Abandonner', true);
+const leave = async () => !dirty() || ask(tx('editor.leaveTitle'), tx('editor.leaveText', doc.code), tx('editor.leave'), true);
 
 const open_ = run(async (code) => {
   if (doc?.code === code || !(await leave())) return;
@@ -117,7 +118,7 @@ const save = run(async () => {
   if (!doc) return;
   await api('diagrams/' + encodeURIComponent(doc.code), 'PUT', doc);
   saved = snapshot(); updateBar(); await loadList();
-  toast('Enregistré');
+  toast(tx('common.saved'));
 });
 
 // ---------------------------------------------------------------- sélection, déplacement, dessin (souris)
@@ -293,7 +294,7 @@ function drawOverlay() {
   if (l.points?.length) {
     const p = middle(pts);
     o.append(el('g', { class: 'reset', transform: `translate(${p.x + 16},${p.y - 16})`, 'data-handle': 'reset', 'data-id': id },
-      el('title', {}, 'Tracé automatique'), el('circle', { r: 9 }), el('text', { y: 4.5, 'text-anchor': 'middle' }, '↻')));
+      el('title', {}, tx('editor.autoRoute')), el('circle', { r: 9 }), el('text', { y: 4.5, 'text-anchor': 'middle' }, '↻')));
   }
 }
 
@@ -387,7 +388,7 @@ async function addTables(ids) {
 
 /** Popup à boutons libres (liste de tables, versions). */
 function dialog(title, body, options) {
-  Popup.fire({ title, html: h('div', { class: 'fm' }, ...body), showCancelButton: true, showConfirmButton: false, cancelButtonText: 'Fermer', width: 640, ...options });
+  Popup.fire({ title, html: h('div', { class: 'fm' }, ...body), showCancelButton: true, showConfirmButton: false, cancelButtonText: tx('common.close'), width: 640, ...options });
 }
 
 /** Liste à cocher ; renvoie les identifiants cochés. */
@@ -401,13 +402,13 @@ function checklist() {
         return h('label', { class: 'item' },
           h('input', { type: 'checkbox', disabled: inside, checked: inside || checked.has(r.id), onchange: (e) => (e.target.checked ? checked.add(r.id) : checked.delete(r.id)) }),
           h('b', {}, r.code), h('span', { class: 'meta' }, r.schema), h('span', { class: 'grow meta' }, r.label),
-          r.dir && h('span', { class: 'meta' }, r.dir === 'up' ? 'référencée' : 'référence'), inside && h('span', { class: 'meta' }, 'déjà là'));
+          r.dir && h('span', { class: 'meta' }, r.dir === 'up' ? tx('editor.referenced') : tx('editor.references')), inside && h('span', { class: 'meta' }, tx('editor.already')));
       }));
     },
   };
 }
 
-const addChecked = (pick) => ({ showConfirmButton: true, confirmButtonText: 'Ajouter', preConfirm: () => [...pick.checked] });
+const addChecked = (pick) => ({ showConfirmButton: true, confirmButtonText: tx('common.add'), preConfirm: () => [...pick.checked] });
 async function pickTables(title, body, pick, options) {
   const r = await Popup.fire({ title, html: h('div', { class: 'fm' }, ...body), showCancelButton: true, width: 640, ...addChecked(pick), ...options });
   if (r.isConfirmed) await addTables(r.value);
@@ -417,18 +418,18 @@ async function pickTables(title, body, pick, options) {
 const openAddTables = run(async () => {
   if (!doc) return;
   const pick = checklist(), count = h('span', { class: 'meta' });
-  const schema = h('select', {}, h('option', { value: '' }, 'Tous les schémas'), ...(await api('schemas')).map((s) => h('option', {}, s)));
-  const q = h('input', { placeholder: 'Rechercher…', autocomplete: 'off' });
+  const schema = h('select', {}, h('option', { value: '' }, tx('common.allSchemas')), ...(await api('schemas')).map((s) => h('option', {}, s)));
+  const q = h('input', { placeholder: tx('header.search'), autocomplete: 'off' });
   let timer, last = 0;
   const search = run(async () => {
     const n = ++last, r = await api(`tables?q=${encodeURIComponent(q.value)}&schema=${encodeURIComponent(schema.value)}`);
     if (n !== last) return;
-    pick.show(r.items); count.textContent = r.total > r.items.length ? `${r.items.length} affichées sur ${r.total} : préciser la recherche` : `${r.total} table(s)`;
+    pick.show(r.items); count.textContent = r.total > r.items.length ? tx('editor.shownOf', r.items.length, r.total) : tx('common.tablesCount', r.total);
   });
   q.oninput = () => { clearTimeout(timer); timer = setTimeout(search, 200); };
   schema.onchange = search;
   search();
-  const r = await pickTables('Ajouter des tables', [q, schema, pick.box, count], pick, { showDenyButton: true, denyButtonText: 'Nouvelle table…', denyButtonColor: '#64748b', didOpen: () => q.focus() });
+  const r = await pickTables(tx('editor.addTables'), [q, schema, pick.box, count], pick, { showDenyButton: true, denyButtonText: tx('common.newTable') + '…', denyButtonColor: '#64748b', didOpen: () => q.focus() });
   if (r.isDenied) await createTable(schema.value);
 });
 
@@ -438,8 +439,8 @@ const openRelated = run(async () => {
   const rows = await api('related', 'POST', from), pick = checklist();
   const missing = rows.filter((r) => !doc.tables.some((t) => t.id === r.id));
   pick.show(missing);
-  const all = h('button', { type: 'button', class: 'add', onclick: () => { missing.forEach((r) => pick.checked.add(r.id)); pick.show(missing); } }, 'Tout cocher');
-  await pickTables(`Tables liées (${missing.length} absentes du diagramme)`, [all, pick.box], pick);
+  const all = h('button', { type: 'button', class: 'add', onclick: () => { missing.forEach((r) => pick.checked.add(r.id)); pick.show(missing); } }, tx('editor.checkAll'));
+  await pickTables(tx('editor.relatedTitle2', missing.length), [all, pick.box], pick);
 });
 
 // ---------------------------------------------------------------- tables (création, modification, suppression)
@@ -448,15 +449,15 @@ const openRelated = run(async () => {
 async function createTable(schema) {
   const id = await editTable(null, { schema });
   if (!id) return;
-  $('model').textContent = `${(await api('info')).tables} tables`;
+  $('model').textContent = tx('common.tablesCount', (await api('info')).tables);
   await addTables([id]);
-  toast('Table ' + id + ' créée');
+  toast(tx('editor.tableCreated', id));
 }
 
 // Modifier ou supprimer une table réécrit les diagrammes enregistrés : on enregistre d'abord.
 async function savedFirst() {
   if (!dirty()) return true;
-  if (!(await ask('Enregistrer le diagramme ?', 'Il doit être enregistré avant de modifier ou supprimer une table.', 'Enregistrer'))) return false;
+  if (!(await ask(tx('editor.saveFirstTitle'), tx('editor.saveFirstText'), tx('common.save')))) return false;
   await save();
   return !dirty();
 }
@@ -464,19 +465,19 @@ async function savedFirst() {
 async function reopen() {
   const code = doc.code;
   tables.clear(); doc = null;
-  $('model').textContent = `${(await api('info')).tables} tables`;
+  $('model').textContent = tx('common.tablesCount', (await api('info')).tables);
   await loadList(); await open_(code);
 }
 
 const changeTable = run(async (id) => {
   if (!(await savedFirst())) return;
   const saved_ = await editTable(id);
-  if (saved_) { await reopen(); toast('Table ' + saved_ + ' enregistrée'); }
+  if (saved_) { await reopen(); toast(tx('editor.tableSaved', saved_)); }
 });
 
 const dropTable = run(async (id) => {
   if (!(await savedFirst())) return;
-  if (await deleteTable(id)) { await reopen(); toast('Table ' + id + ' supprimée'); }
+  if (await deleteTable(id)) { await reopen(); toast(tx('editor.tableDeleted', id)); }
 });
 
 // ---------------------------------------------------------------- diagrammes
@@ -484,8 +485,8 @@ const dropTable = run(async (id) => {
 const openNew = run(async (copyOf = null) => {
   if (!(await leave())) return;
   const values = await diagramForm({
-    title: copyOf ? 'Dupliquer le diagramme' : 'Nouveau diagramme', withCode: true, confirmButtonText: 'Créer', categories: list.map((d) => d.category),
-    value: copyOf ? { ...copyOf, code: copyOf.code + '_COPIE' } : { category: doc?.category },
+    title: copyOf ? tx('editor.duplicateDiagram') : tx('common.newDiagram'), withCode: true, confirmButtonText: tx('common.create'), categories: list.map((d) => d.category),
+    value: copyOf ? { ...copyOf, code: copyOf.code + tx('editor.copySuffix') } : { category: doc?.category },
     save: (v) => api(`diagrams/${encodeURIComponent(v.code)}?create=true`, 'PUT', { ...(copyOf ? JSON.parse(JSON.stringify(copyOf)) : { tables: [], view: { ...DEFAULT_VIEW } }), ...v }),
   });
   if (!values) return;
@@ -493,7 +494,7 @@ const openNew = run(async (copyOf = null) => {
 });
 
 const rename = run(async () => {
-  if (dirty()) return toast('Enregistrez avant de renommer.', true);
+  if (dirty()) return toast(tx('editor.saveBeforeRename'), true);
   const to = await renameDiagram(doc.code);
   if (!to) return;
   doc = null; await loadList(); await open_(to);
@@ -508,26 +509,26 @@ const remove = run(async () => {
 const openVersions = run(async () => {
   if (!doc) return;
   const code = encodeURIComponent(doc.code), versions = await api(`diagrams/${code}/versions`);
-  const comment = h('input', { placeholder: 'Commentaire de la nouvelle version', autocomplete: 'off' });
+  const comment = h('input', { placeholder: tx('editor.versionComment'), autocomplete: 'off' });
   const add = run(async () => {
     if (dirty()) await save();
     const v = await api(`diagrams/${code}/versions?comment=${encodeURIComponent(comment.value.trim())}`, 'POST');
-    toast('Version ' + v.version + ' enregistrée'); openVersions();
+    toast(tx('editor.versionSaved', v.version)); openVersions();
   });
   comment.onkeydown = (e) => { if (e.key === 'Enter') add(); };
   const rows = versions.map((v) => h('div', { class: 'item' },
-    h('b', {}, v.version), h('span', { class: 'meta' }, new Date(v.date).toLocaleString('fr-FR')), h('span', { class: 'grow' }, v.comment), h('span', { class: 'meta' }, v.tables + ' tables'),
-    h('button', { type: 'button', title: 'Reprendre cette version (annulable ; non enregistrée tant que vous n’enregistrez pas)', onclick: run(async () => {
+    h('b', {}, v.version), h('span', { class: 'meta' }, new Date(v.date).toLocaleString(locale())), h('span', { class: 'grow' }, v.comment), h('span', { class: 'meta' }, tx('common.tablesCount', v.tables)),
+    h('button', { type: 'button', title: tx('editor.restoreTitle'), onclick: run(async () => {
       const d = await api(`diagrams/${code}/versions/${encodeURIComponent(v.version)}`);
       await loadTables(d.tables.map((t) => t.id));
-      Popup.close(); change(() => (doc = { ...d, code: doc.code })); canvas.fit(); toast('Version ' + v.version + ' reprise : Enregistrer pour la garder');
-    }) }, 'Restaurer'),
-    h('button', { type: 'button', class: 'x', title: 'Supprimer cette version', onclick: run(async () => {
-      if (await ask('Supprimer la version ' + v.version + ' ?', '', 'Supprimer', true)) await api(`diagrams/${code}/versions/${encodeURIComponent(v.version)}`, 'DELETE');
+      Popup.close(); change(() => (doc = { ...d, code: doc.code })); canvas.fit(); toast(tx('editor.restored', v.version));
+    }) }, tx('editor.restore')),
+    h('button', { type: 'button', class: 'x', title: tx('editor.deleteVersion'), onclick: run(async () => {
+      if (await ask(tx('editor.deleteVersionTitle', v.version), '', tx('common.delete'), true)) await api(`diagrams/${code}/versions/${encodeURIComponent(v.version)}`, 'DELETE');
       openVersions();
     }) }, '✕')));
-  dialog('Versions de ' + doc.code, [h('div', { class: 'row2' }, comment, h('button', { type: 'button', class: 'add', onclick: add }, 'Enregistrer une version')),
-    h('div', { class: 'items' }, ...(rows.length ? rows : [h('div', { class: 'item meta' }, 'Aucune version enregistrée.')]))]);
+  dialog(tx('editor.versionsOf', doc.code), [h('div', { class: 'row2' }, comment, h('button', { type: 'button', class: 'add', onclick: add }, tx('editor.saveVersion'))),
+    h('div', { class: 'items' }, ...(rows.length ? rows : [h('div', { class: 'item meta' }, tx('editor.noVersion'))]))]);
 });
 
 // ---------------------------------------------------------------- panneau des propriétés
@@ -543,7 +544,7 @@ function textField(label, value, set, multi) {
   return field(label, i);
 }
 function swatches(value, set) {
-  return [h('label', {}, 'Couleur'), h('div', { class: 'swatches' }, ...COLORS.map((c) => h('button', { type: 'button', class: (c ? 'c-' + c : '') + ((value || '') === c ? ' on' : ''), title: COLOR_NAMES[c], onclick: () => change(() => set(c || null)) })))];
+  return [h('label', {}, tx('common.color')), h('div', { class: 'swatches' }, ...COLORS.map((c) => h('button', { type: 'button', class: (c ? 'c-' + c : '') + ((value || '') === c ? ' on' : ''), title: COLOR_NAMES[c], onclick: () => change(() => set(c || null)) })))];
 }
 const btn = (text, onclick, cls) => h('button', { type: 'button', class: cls, onclick }, text);
 
@@ -560,80 +561,80 @@ function tableList() {
   if (!doc.tables.length) return null;
   const rows = [...doc.tables].sort((a, b) => a.id.localeCompare(b.id)).map((t) => {
     const eye = btn(t.hidden ? '◌' : '👁', () => change(() => { if (t.hidden) delete t.hidden; else t.hidden = true; }));
-    eye.title = t.hidden ? 'Afficher' : 'Masquer';
+    eye.title = t.hidden ? tx('common.show') : tx('common.hide');
     const row = h('div', { class: t.hidden ? 'off' : '' }, h('a', { title: t.id, onclick: () => { if (t.hidden) return; canvas.centerOn(t.id); select([t.id]); } }, t.id.split('.')[1]), eye);
     row.dataset.name = t.id.toLowerCase();
     return row;
   });
   const filter = () => rows.forEach((r) => (r.style.display = r.dataset.name.includes(tableQuery.toLowerCase()) ? '' : 'none'));
-  const input = h('input', { placeholder: 'Filtrer…', value: tableQuery, oninput: (e) => { tableQuery = e.target.value; filter(); } });
+  const input = h('input', { placeholder: tx('common.filter'), value: tableQuery, oninput: (e) => { tableQuery = e.target.value; filter(); } });
   filter();
-  return [h('h5', {}, 'Tables'), input, h('div', { class: 'tlist' }, ...rows)];
+  return [h('h5', {}, tx('common.tables')), input, h('div', { class: 'tlist' }, ...rows)];
 }
 
 function diagramProps() {
   const hidden = (doc.links || []).filter((l) => l.fk && l.hidden);
-  return [h('h4', {}, 'Diagramme'),
-    textField('Nom', doc.name, (v) => (doc.name = v)),
-    field('Schéma', schemaSelect({ current: doc.category, auto: list.find((d) => d.code === doc.code)?.category, known: list.map((d) => d.category), onchange: (v) => change(() => (doc.category = v)) }).nodes),
-    textField('Description', doc.description, (v) => (doc.description = v.trim() || null), true),
-    h('div', { class: 'meta' }, `${doc.tables.length} tables · ${canvas.links.filter((l) => !l.hidden).length} liens · ${shapes().length} éléments`),
-    h('div', { class: 'btns' }, btn('Renommer le code…', rename), btn('Dupliquer…', () => openNew(doc)), btn('Supprimer…', remove, 'danger')),
+  return [h('h4', {}, tx('common.diagram')),
+    textField(tx('common.name'), doc.name, (v) => (doc.name = v)),
+    field(tx('common.schema'), schemaSelect({ current: doc.category, auto: list.find((d) => d.code === doc.code)?.category, known: list.map((d) => d.category), onchange: (v) => change(() => (doc.category = v)) }).nodes),
+    textField(tx('common.description'), doc.description, (v) => (doc.description = v.trim() || null), true),
+    h('div', { class: 'meta' }, tx('editor.summary', doc.tables.length, canvas.links.filter((l) => !l.hidden).length, shapes().length)),
+    h('div', { class: 'btns' }, btn(tx('editor.renameCode'), rename), btn(tx('common.duplicate') + '…', () => openNew(doc)), btn(tx('common.delete') + '…', remove, 'danger')),
     tableList(),
-    hidden.length > 0 && [h('h5', {}, `Liens masqués (${hidden.length})`), ...hidden.map((l) => h('div', { class: 'btns' }, btn('Afficher', () => change(() => delete l.hidden)), h('span', { class: 'meta' }, `${l.from.split('.')[1]} → ${l.to.split('.')[1]}`)))],
+    hidden.length > 0 && [h('h5', {}, tx('editor.hiddenLinks', hidden.length)), ...hidden.map((l) => h('div', { class: 'btns' }, btn(tx('common.show'), () => change(() => delete l.hidden)), h('span', { class: 'meta' }, `${l.from.split('.')[1]} → ${l.to.split('.')[1]}`)))],
   ];
 }
 
 function tableProps(t) {
   const info = tables.get(t.id.toUpperCase());
   return [h('h4', {}, t.id), info?.label && h('div', { class: 'meta' }, info.label),
-    h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: t.collapsed, onchange: (e) => change(() => (t.collapsed = e.target.checked)) }), 'Replier les colonnes'),
+    h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: t.collapsed, onchange: (e) => change(() => (t.collapsed = e.target.checked)) }), tx('editor.collapse')),
     swatches(t.color, (v) => (t.color = v)),
-    textField('Largeur (poignée à droite de la table)', Math.round(t.width), (v) => (t.width = Math.max(60, +v || t.width))),
-    h('div', { class: 'btns' }, btn('Modifier la table…', () => changeTable(t.id)), btn('Supprimer la table…', () => dropTable(t.id), 'danger')),
-    h('div', { class: 'btns' }, btn('+ Tables liées…', openRelated), btn('Lien depuis cette table', () => { tool = 'link'; linkFrom = t.id; updateBar(); }), btn('Retirer', removeSelection, 'danger')),
-    info && [h('h5', {}, `Références (${info.fks.length})`), ...info.fks.map((f) => h('div', { class: 'meta' }, '→ ' + f.parent))],
+    textField(tx('editor.width'), Math.round(t.width), (v) => (t.width = Math.max(60, +v || t.width))),
+    h('div', { class: 'btns' }, btn(tx('editor.editTable'), () => changeTable(t.id)), btn(tx('editor.deleteTable'), () => dropTable(t.id), 'danger')),
+    h('div', { class: 'btns' }, btn(tx('editor.addRelated'), openRelated), btn(tx('editor.linkFrom'), () => { tool = 'link'; linkFrom = t.id; updateBar(); }), btn(tx('common.remove'), removeSelection, 'danger')),
+    info && [h('h5', {}, tx('editor.refs', info.fks.length)), ...info.fks.map((f) => h('div', { class: 'meta' }, '→ ' + f.parent))],
   ];
 }
 
 function shapeProps(s) {
-  const names = { group: 'Groupe', rect: 'Rectangle', ellipse: 'Ellipse', note: 'Note', text: 'Texte' };
+  const names = Object.fromEntries(['group', 'rect', 'ellipse', 'note', 'text'].map((k) => [k, tx('shape.' + k)]));
   return [h('h4', {}, names[s.type] || s.type),
-    textField(s.type === 'group' ? 'Titre' : 'Texte', s.text, (v) => (s.text = v || null), true),
-    choice('Forme', names, s.type, (v) => (s.type = v)),
-    textField('Taille du texte (0 = automatique)', s.size || 0, (v) => (s.size = Math.max(0, +v || 0))),
+    textField(s.type === 'group' ? tx('editor.titleField') : tx('shape.text'), s.text, (v) => (s.text = v || null), true),
+    choice(tx('editor.shape'), names, s.type, (v) => (s.type = v)),
+    textField(tx('editor.textSize'), s.size || 0, (v) => (s.size = Math.max(0, +v || 0))),
     swatches(s.color, (v) => (s.color = v)),
     h('div', { class: 'btns' },
-      btn('Dupliquer', () => duplicate()), btn('Premier plan', () => change(() => doc.shapes.push(...doc.shapes.splice(doc.shapes.indexOf(s), 1)))),
-      btn('Arrière-plan', () => change(() => doc.shapes.unshift(...doc.shapes.splice(doc.shapes.indexOf(s), 1)))), btn('Supprimer', removeSelection, 'danger')),
+      btn(tx('common.duplicate'), () => duplicate()), btn(tx('editor.front'), () => change(() => doc.shapes.push(...doc.shapes.splice(doc.shapes.indexOf(s), 1)))),
+      btn(tx('editor.back'), () => change(() => doc.shapes.unshift(...doc.shapes.splice(doc.shapes.indexOf(s), 1)))), btn(tx('common.delete'), removeSelection, 'danger')),
   ];
 }
 
 function linkProps(l) {
   const set = (key) => (v) => (editLink(l.id)[key] = v);
   const short = (id) => (shapeOf(id) ? shapeOf(id).text || shapeOf(id).type : id);
-  return [h('h4', {}, l.fk ? 'Clé étrangère' : 'Lien virtuel'), h('div', { class: 'meta' }, `${short(l.from)} → ${short(l.to)}`), l.fk && h('div', { class: 'meta' }, l.name),
-    textField('Libellé', l.label, (v) => (editLink(l.id).label = v || null)),
-    choice('Trait', LINE_STYLES, l.style, set('style')),
-    choice('Tracé', ROUTES, l.route, set('route')),
-    choice('Extrémité à l’origine', MARKERS, l.start, set('start')),
-    choice('Extrémité à la destination', MARKERS, l.end, set('end')),
+  return [h('h4', {}, l.fk ? tx('editor.fk') : tx('editor.virtualLink')), h('div', { class: 'meta' }, `${short(l.from)} → ${short(l.to)}`), l.fk && h('div', { class: 'meta' }, l.name),
+    textField(tx('common.label'), l.label, (v) => (editLink(l.id).label = v || null)),
+    choice(tx('editor.lineStyle'), LINE_STYLES, l.style, set('style')),
+    choice(tx('editor.route'), ROUTES, l.route, set('route')),
+    choice(tx('editor.startMarker'), MARKERS, l.start, set('start')),
+    choice(tx('editor.endMarker'), MARKERS, l.end, set('end')),
     swatches(l.color, set('color')),
-    h('div', { class: 'meta' }, l.route === 'ortho' ? 'Glisser les ronds pour déplacer un segment ; ↻ revient au tracé automatique.' : 'Double-clic sur le lien : ajouter un point de passage ; sur un point : le retirer.'),
+    h('div', { class: 'meta' }, l.route === 'ortho' ? tx('editor.orthoHelp') : tx('editor.pointsHelp')),
     h('div', { class: 'btns' },
-      !l.fk && btn('Inverser', () => change(() => { const x = editLink(l.id); [x.from, x.to] = [x.to, x.from]; x.points?.reverse(); })),
-      l.points?.length > 0 && btn('Redresser', () => change(() => (editLink(l.id).points = null))),
-      l.fk && (doc.links || []).some((x) => x.id === l.id) && btn('Réinitialiser', () => change(() => doc.links.splice(doc.links.findIndex((x) => x.id === l.id), 1))),
-      btn(l.fk ? 'Masquer' : 'Supprimer', removeSelection, 'danger')),
+      !l.fk && btn(tx('editor.reverse'), () => change(() => { const x = editLink(l.id); [x.from, x.to] = [x.to, x.from]; x.points?.reverse(); })),
+      l.points?.length > 0 && btn(tx('editor.straighten'), () => change(() => (editLink(l.id).points = null))),
+      l.fk && (doc.links || []).some((x) => x.id === l.id) && btn(tx('editor.reset'), () => change(() => doc.links.splice(doc.links.findIndex((x) => x.id === l.id), 1))),
+      btn(l.fk ? tx('common.hide') : tx('common.delete'), removeSelection, 'danger')),
   ];
 }
 
 function manyProps(ids) {
   const items = ids.map(itemOf).filter(Boolean);
-  return [h('h4', {}, `${ids.length} éléments`),
+  return [h('h4', {}, tx('editor.items', ids.length)),
     swatches(null, (v) => items.forEach((i) => (i.color = v))),
-    h('h5', {}, 'Aligner'), h('div', { class: 'btns' }, btn('À gauche', () => align('left')), btn('En haut', () => align('top')), btn('Répartir ↔', () => align('hspace')), btn('Répartir ↕', () => align('vspace'))),
-    h('div', { class: 'btns' }, selectedTables().length > 0 && btn('+ Tables liées…', openRelated), btn('Retirer', removeSelection, 'danger')),
+    h('h5', {}, tx('editor.align')), h('div', { class: 'btns' }, btn(tx('editor.alignLeft'), () => align('left')), btn(tx('editor.alignTop'), () => align('top')), btn(tx('editor.distribute') + ' ↔', () => align('hspace')), btn(tx('editor.distribute') + ' ↕', () => align('vspace'))),
+    h('div', { class: 'btns' }, selectedTables().length > 0 && btn(tx('editor.addRelated'), openRelated), btn(tx('common.remove'), removeSelection, 'danger')),
   ];
 }
 
@@ -647,7 +648,7 @@ $('breload').onclick = run(async () => {
   await api('reload', 'POST'); tables.clear();
   const code = doc?.code; doc = null; await loadList();
   if (code && list.some((d) => d.code === code)) await open_(code); else refresh();
-  toast('Base relue');
+  toast(tx('editor.reloaded'));
 });
 $('bsave').onclick = save;
 $('bundo').onclick = () => travel(undo, redo);
@@ -720,7 +721,7 @@ addEventListener('beforeunload', (e) => { if (dirty() && !quitting) e.preventDef
 
 run(async () => {
   const info = await api('info');
-  $('model').textContent = `${info.tables} tables`;
+  $('model').textContent = tx('common.tablesCount', info.tables);
   await loadList(); refresh();
   const code = decodeURIComponent(location.hash.slice(1));
   if (code && list.some((d) => d.code === code)) await open_(code);

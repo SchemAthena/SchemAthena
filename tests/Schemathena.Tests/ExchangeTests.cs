@@ -19,18 +19,20 @@ public class ExchangeTests
         Assert.Equal(2, store.Diagrams.Count);
         Assert.All(store.Tables.SelectMany(t => t.ForeignKeys), f => Assert.NotNull(store.Table(f.ParentId)));
         Assert.All(store.Diagrams.SelectMany(d => d.Tables), t => Assert.NotNull(store.Table(t.Id)));
-        Assert.True(store.Table("VENTES.PAYS")!.IsReference());
+        Assert.True(store.Table("VENTES.CATEGORIE")!.IsReference());
     }
 
     [Fact]
-    public void Demo_model_history_goes_from_empty_to_all_tables()
+    public void Demo_model_history_goes_from_empty_to_version_2()
     {
         var store = Samples.Demo();
         var log = store.Log.All();
-        Assert.Equal(new[] { "1", "Init" }, log.Select(v => v.Version));
-        Assert.Equal((true, 0), (log[1].Initial, log[1].Tables));
-        Assert.Equal(store.Tables.Select(t => t.Id).Order(), log[0].Items.Where(i => i.Kind == "table" && i.Op == "added").Select(i => i.Id).Order());
-        Assert.True(Versioning.IsEmpty(Versioning.Preview(store, "2", null)));   // à régénérer si les tables de démo changent
+        Assert.Equal(new[] { "2", "1", "Init" }, log.Select(v => v.Version));
+        Assert.Equal((true, 0), (log[2].Initial, log[2].Tables));
+        Assert.Equal(8, log[1].Items.Count(i => i.Kind == "table" && i.Op == "added"));
+        Assert.Equal(new[] { "added STOCK.FOURNISSEUR", "modified VENTES.CLIENT", "modified VENTES.PRODUIT", "removed VENTES.PAYS" },
+            log[0].Items.Where(i => i.Kind == "table").Select(i => i.Op + " " + i.Id).Order());
+        Assert.True(Versioning.IsEmpty(Versioning.Preview(store, "3", null)));   // à régénérer si les tables de démo changent
     }
 
     [Fact]

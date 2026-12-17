@@ -18,6 +18,12 @@
 
   const close = (except) => document.querySelectorAll('details.theme[open]').forEach((d) => { if (d !== except) d.open = false; });
   document.addEventListener('click', (e) => {
+    // changement de langue : revenir ensuite à la page en cours (adresse relative à <base>)
+    const lang = e.target.closest?.('a.lang');
+    if (lang && !lang.search) {
+      const back = location.href.startsWith(document.baseURI) ? location.href.slice(document.baseURI.length) : '';
+      lang.href = lang.getAttribute('href') + '?back=' + encodeURIComponent(back);
+    }
     const b = e.target.closest?.('[data-set-theme]');
     if (b) {
       choice = valid(b.dataset.setTheme);

@@ -1,8 +1,9 @@
 // Moteur de dessin des diagrammes, commun au site (lecture seule) et à l'éditeur local : même code = même rendu.
+import { t as tx } from './i18n.js';
 const NS = 'http://www.w3.org/2000/svg';
 export const SQUARE = 76;
 export const COLORS = ['', 'blue', 'green', 'orange', 'red', 'purple', 'yellow', 'gray'];
-export const MARKERS = { none: 'Aucune', arrow: 'Flèche', open: 'Flèche ouverte', dot: 'Point', diamond: 'Losange', crow: 'Patte d’oie (plusieurs)', one: 'Barre (un)', zeromany: 'Zéro à plusieurs' };
+export const MARKERS = Object.fromEntries(['none', 'arrow', 'open', 'dot', 'diamond', 'crow', 'one', 'zeromany'].map((k) => [k, tx('marker.' + k)]));
 export const DEFAULT_VIEW = { keys: true, data: true, labels: false, types: true, max: 20, text: 100 };
 
 export function el(tag, attrs, ...children) {
@@ -256,7 +257,7 @@ const topRounded = (w, h, r) => `M0,${h}V${r}Q0,0 ${r},0H${w - r}Q${w},0 ${w},${
 function drawTable(b, view, uid) {
   const t = b.t, fs = view.text / 100, S = (v) => Math.round(v * fs);
   const g = el('g', { class: `node${t.reference ? ' isref' : ''}${colorClass(b.d.color)}`, 'data-id': b.id, 'data-kind': 'table', 'data-total': b.total || 0, 'data-vis': b.vis || 0, 'data-row': b.row || 16, transform: `translate(${b.x},${b.y})` });
-  const tip = el('title', {}, t.label + (t.reference ? ' (table de référence)' : ''));
+  const tip = el('title', {}, t.label + (t.reference ? ' ' + tx('diagram.referenceTable') : ''));
   if (b.square) {
     const ls = squareLines(b.disp), y0 = SQUARE / 2 - (ls.length - 1) * 6 + (view.labels && t.label ? -4 : 4);
     g.append(tip, el('rect', { class: 'bx', width: SQUARE, height: SQUARE, rx: 7 }), el('rect', { class: 'bh', width: SQUARE, height: SQUARE, rx: 7 }));
@@ -290,7 +291,7 @@ function drawTable(b, view, uid) {
   if (!over) { g.append(cin); return g; }
   const clip = uid + 'c' + b.id.replace(/[^A-Za-z0-9]/g, '_'), track = b.vis * b.row + 1, handle = Math.max(14, (track * b.vis) / b.total);
   g.append(el('clipPath', { id: clip }, el('rect', { x: 0, y: b.hdr, width: b.w, height: b.vis * b.row })), el('g', { 'clip-path': `url(#${clip})` }, cin));
-  g.append(el('rect', { class: 'sbt', x: b.w - 7, y: b.hdr + 1, width: 5, height: track, rx: 2.5 }, el('title', {}, `${b.total} colonnes — molette ou glisser pour faire défiler`)));
+  g.append(el('rect', { class: 'sbt', x: b.w - 7, y: b.hdr + 1, width: 5, height: track, rx: 2.5 }, el('title', {}, tx('diagram.scroll', b.total))));
   g.append(el('rect', { class: 'sbh', x: b.w - 7, y: b.hdr + 1 + ((track - handle) * off) / max, width: 5, height: handle, rx: 2.5 }));
   return g;
 }

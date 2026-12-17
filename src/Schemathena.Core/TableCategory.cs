@@ -8,7 +8,7 @@ public static class TableCategories
     public static readonly TableCategory[] All = { TableCategory.Data, TableCategory.Reference };
 
     public static TableCategory Category(this TableDef t) => t.IsReference() ? TableCategory.Reference : TableCategory.Data;
-    public static string Label(this TableCategory c) => c == TableCategory.Reference ? "Table de réf." : "Données";
+    public static string Label(this TableCategory c) => Texts.Tr(c == TableCategory.Reference ? "category.reference" : "category.data");
     public static string Code(this TableCategory c) => c == TableCategory.Reference ? "ref" : "datas";
 
     /// <summary>Paramètre d'adresse « type=datas,ref » ; absent = les deux, « aucun » = aucun.</summary>

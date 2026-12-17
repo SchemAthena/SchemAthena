@@ -49,7 +49,7 @@ public static class DatabaseProviders
     public static EfDocumentStore Open(string provider, string connectionString)
     {
         if (!All.TryGetValue(provider, out var configure))
-            throw new InvalidOperationException($"Base « {provider} » inconnue. Disponibles : {string.Join(", ", All.Keys)}.");
+            throw new InvalidOperationException(Schemathena.Core.Texts.Tr("err.unknownProvider", provider, string.Join(", ", All.Keys)));
         var options = new DbContextOptionsBuilder<SchemathenaDbContext>();
         configure(options, connectionString);
         return new EfDocumentStore(options.Options);

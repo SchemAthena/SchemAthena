@@ -45,6 +45,14 @@
       "default": ""
     },
     {
+      "code": "POIDS_KG",
+      "type": "NUMBER(8,3)",
+      "mandatory": false,
+      "label": "Poids (kg)",
+      "comment": "Poids unitaire, pour le calcul du transport.",
+      "default": ""
+    },
+    {
       "code": "CREATED_AT",
       "type": "DATE",
       "mandatory": true,

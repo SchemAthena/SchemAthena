@@ -7,12 +7,11 @@ namespace Schemathena.Core;
 /// <summary>Export du dictionnaire de données : une ligne par colonne (feuille « Colonnes ») et une par table (feuille « Tables »).</summary>
 public static class DictionaryExport
 {
-    public static readonly string[] ColumnHeaders =
-        { "Schéma", "Table", "Libellé de la table", "Type de table", "Colonne", "Libellé", "Type", "Nature", "Obligatoire", "Clé primaire", "Clé étrangère vers", "Index", "Valeur par défaut", "Commentaire" };
-    public static readonly string[] TableHeaders =
-        { "Schéma", "Table", "Libellé", "Commentaire", "Type de table", "Nb colonnes", "Clé primaire", "Nb index", "Référence (nb tables)", "Référencée par (nb tables)", "Diagrammes" };
+    public static string[] ColumnHeaders => Headers("schema", "table", "tableLabel", "tableType", "column", "label", "type", "nature", "mandatory", "pk", "fkTo", "index", "default", "comment");
+    public static string[] TableHeaders => Headers("schema", "table", "label", "comment", "tableType", "columnCount", "pk", "indexCount", "refCount", "refByCount", "diagrams");
+    static string[] Headers(params string[] keys) => keys.Select(k => Texts.Tr("xport." + k)).ToArray();
 
-    static string Yes(bool b) => b ? "Oui" : "";
+    static string Yes(bool b) => b ? Texts.Tr("common.yes") : "";
 
     public static List<string[]> ColumnRows(IEnumerable<TableDef> tables)
     {
@@ -22,11 +21,11 @@ public static class DictionaryExport
             {
                 var fks = t.ForeignKeys.SelectMany(f => f.Columns.Where(x => x.Child == c.Code).Select(x => (f.ParentSchema == t.Schema ? "" : f.ParentSchema + ".") + f.ParentTable + "." + x.Parent));
                 var ixs = t.Indexes.Select(ix => (ix, pos: ix.Columns.IndexOf(c.Code))).Where(x => x.pos >= 0)
-                    .Select(x => x.ix.Name + (x.ix.Unique ? " (unique)" : "") + (x.ix.Columns.Count > 1 ? $" [{x.pos + 1}/{x.ix.Columns.Count}]" : ""));
+                    .Select(x => x.ix.Name + (x.ix.Unique ? " (" + Texts.Tr("table.unique").ToLowerInvariant() + ")" : "") + (x.ix.Columns.Count > 1 ? $" [{x.pos + 1}/{x.ix.Columns.Count}]" : ""));
                 rows.Add(new[]
                 {
                     t.Schema, t.Code, t.Label, t.Category().Label(), c.Code, c.Label, c.Type,
-                    t.Kind(c) switch { ColKind.Key => "Clé", ColKind.System => "Système", _ => "Donnée" },
+                    Texts.Tr(t.Kind(c) switch { ColKind.Key => "xport.kindKey", ColKind.System => "common.system", _ => "xport.kindData" }),
                     Yes(c.Mandatory), Yes(t.Pk.Contains(c.Code)), string.Join(" ; ", fks), string.Join(" ; ", ixs), c.Default, c.Comment,
                 });
             }

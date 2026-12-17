@@ -8,17 +8,17 @@
 <div class="bar graphbar" style="margin-top:0">
     @ChildContent
     <span class="seg" style="margin-left:auto">
-        <button @onclick='() => Call("fit")' title="Voir tout le graphe">Ajuster</button>
-        <button @onclick='() => Call("zoom", 0.8)' title="Zoom +" aria-label="Zoom +">＋</button>
-        <button @onclick='() => Call("zoom", 1.25)' title="Zoom −" aria-label="Zoom −">－</button>
+        <button @onclick='() => Call("fit")' title="@Tr("graph.fitTitle")">@Tr("common.fit")</button>
+        <button @onclick='() => Call("zoom", 0.8)' title="@Tr("common.zoomIn")" aria-label="@Tr("common.zoomIn")">＋</button>
+        <button @onclick='() => Call("zoom", 1.25)' title="@Tr("common.zoomOut")" aria-label="@Tr("common.zoomOut")">－</button>
     </span>
-    <button @onclick='() => Call("exportSvg", Table.Code + "-graphe")' title="Télécharger le graphe en SVG">SVG</button>
-    <button @onclick='() => Call("exportPng", Table.Code + "-graphe")' title="Télécharger le graphe en image PNG">PNG</button>
+    <button @onclick='() => Call("exportSvg", Table.Code + "-graph")' title="@Tr("graph.svgTitle")">SVG</button>
+    <button @onclick='() => Call("exportPng", Table.Code + "-graph")' title="@Tr("graph.pngTitle")">PNG</button>
 </div>
 <div class="meta graphinfo">
-    @Summary · clic sur une table = son graphe · survol = <span class="lg up">ce qu'elle référence</span>, <span class="lg down">ce qui la référence</span> · molette = zoom · glisser = déplacer
+    @Summary · @Tr("graph.help1") <span class="lg up">@Tr("graph.help.up")</span>, <span class="lg down">@Tr("graph.help.down")</span> · @Tr("graph.help2")
 </div>
-<svg @ref="svg" class="dg graph" viewBox="0 0 1000 600" preserveAspectRatio="xMinYMin meet" role="group" aria-label="@("Graphe des dépendances de " + Table.Code)"></svg>
+<svg @ref="svg" class="dg graph" viewBox="0 0 1000 600" preserveAspectRatio="xMinYMin meet" role="group" aria-label="@Tr("graph.aria", Table.Code)"></svg>
 
 @code {
     [Parameter, EditorRequired] public TableDef Table { get; set; } = default!;
@@ -46,18 +46,18 @@
 
         int up = g.Nodes.Count(n => n.Level < 0), down = g.Nodes.Count(n => n.Level > 0);
         var parts = new List<string>();
-        if (Direction != GraphDirection.Down) parts.Add($"{up} {(up > 1 ? "tables référencées" : "table référencée")}{More(g.HiddenUp)}");
-        if (Direction != GraphDirection.Up) parts.Add($"{down} {(down > 1 ? "tables" : "table")} qui en {(down > 1 ? "dépendent" : "dépend")}{More(g.HiddenDown)}");
-        if (Table.ForeignKeys.Any(f => f.ParentId.Equals(Table.Id, StringComparison.OrdinalIgnoreCase))) parts.Add("se référence elle-même");
+        if (Direction != GraphDirection.Down) parts.Add(Plural("graph.upCount", up) + More(g.HiddenUp));
+        if (Direction != GraphDirection.Up) parts.Add(Plural("graph.downCount", down) + More(g.HiddenDown));
+        if (Table.ForeignKeys.Any(f => f.ParentId.Equals(Table.Id, StringComparison.OrdinalIgnoreCase))) parts.Add(Tr("graph.self"));
         Summary = string.Join(" · ", parts);
     }
 
-    static string More(int hidden) => hidden == 0 ? "" : $" (+ {hidden} non {(hidden > 1 ? "affichées" : "affichée")})";
+    static string More(int hidden) => hidden == 0 ? "" : " " + Plural("graph.hidden", hidden);
 
     static TableView Unknown(string id)
     {
         var i = id.IndexOf('.');
-        return new(id, id[..Math.Max(i, 0)], id[(i + 1)..], "hors périmètre", "", false, new(), new());
+        return new(id, id[..Math.Max(i, 0)], id[(i + 1)..], Tr("common.outOfScope"), "", false, new(), new());
     }
 
     async Task Init()

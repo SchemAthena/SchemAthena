@@ -5,12 +5,12 @@
 
 <aside class="side">
     <div class="sf">
-        <FilterInput @bind-Value="Filter" Placeholder="Filtrer…" />
-        @if (CanEdit) { <FullLink class="add" Href="admin#newtable" title="Nouvelle table">+</FullLink> }
+        <FilterInput @bind-Value="Filter" Placeholder="@Tr("common.filter")" />
+        @if (CanEdit) { <FullLink class="add" Href="admin#newtable" title="@Tr("common.newTable")">+</FullLink> }
     </div>
     <div class="sf">
-        <select value="@State.Schema" @onchange="OnSchema" aria-label="Schéma">
-            <option value="">Tous les schémas</option>
+        <select value="@State.Schema" @onchange="OnSchema" aria-label="@Tr("common.schema")">
+            <option value="">@Tr("common.allSchemas")</option>
             @foreach (var s in Store.Schemas) { <option value="@s">@s</option> }
         </select>
     </div>
@@ -27,7 +27,7 @@
             }
         </Virtualize>
     </div>
-    <div class="foot meta">@count table(s)</div>
+    <div class="foot meta">@Tr("common.tablesCount", count)</div>
 </aside>
 
 @code {

@@ -18,12 +18,12 @@ internal static class Protected
             if (ctx.Features.Get<IStatusCodePagesFeature>() is { } pages) pages.Enabled = false;   // les erreurs restent en texte
             ctx.Response.Headers.CacheControl = "no-store";
             if (!ctx.RequestServices.GetRequiredService<SchemathenaAccess>().CanEdit(ctx))
-                return Results.Text("Modification non autorisée depuis ce poste (réglage Schemathena:Editing).", statusCode: StatusCodes.Status403Forbidden);
+                return Results.Text(Core.Texts.Tr("err.forbidden"), statusCode: StatusCodes.Status403Forbidden);
             // un autre site ne peut pas ajouter cet en-tête sans que le navigateur le bloque ; l'origine est vérifiée en plus
             var write = !HttpMethods.IsGet(ctx.Request.Method) && !HttpMethods.IsHead(ctx.Request.Method);
             var origin = ctx.Request.Headers.Origin.ToString();
             if (write && (ctx.Request.Headers["X-Editor"] != "1" || (origin != "" && (!Uri.TryCreate(origin, UriKind.Absolute, out var o) || !o.Authority.Equals(ctx.Request.Host.Value, StringComparison.OrdinalIgnoreCase)))))
-                return Results.Text("Requête refusée (origine inattendue).", statusCode: StatusCodes.Status403Forbidden);
+                return Results.Text(Core.Texts.Tr("err.origin"), statusCode: StatusCodes.Status403Forbidden);
             return await next(c);
         });
         return group;
@@ -40,6 +40,7 @@ internal static class Protected
     {
         var header = Resource("header").Replace($"href=\"{menu}\"", $"href=\"{menu}\" class=\"active\"");
         var basePath = System.Net.WebUtility.HtmlEncode(ctx.Request.PathBase.ToUriComponent() + "/");
-        return Results.Content(Resource(name).Replace("__HEADER__", header).Replace("__BASE__", basePath), "text/html; charset=utf-8");
+        var html = Resource(name).Replace("__HEADER__", header).Replace("__BASE__", basePath);
+        return Results.Content(Localization.Translate(html), "text/html; charset=utf-8");
     }
 }

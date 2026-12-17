@@ -1,4 +1,5 @@
 // Popups (SweetAlert2) et saisie des tables et des diagrammes, communes à l'éditeur et à l'administration.
+import { t as tx } from './i18n.js';
 
 export function h(tag, attrs, ...children) {
   const e = document.createElement(tag);
@@ -18,11 +19,11 @@ export async function api(url, method = 'GET', body) {
   return text ? JSON.parse(text) : null;
 }
 
-const Base = window.Swal.mixin({ heightAuto: false, reverseButtons: true, cancelButtonText: 'Annuler', confirmButtonColor: '#4f46e5' });
+const Base = window.Swal.mixin({ heightAuto: false, reverseButtons: true, cancelButtonText: tx('common.cancel'), confirmButtonColor: '#4f46e5' });
 // la popup suit le thème choisi dans l'en-tête, lu à chaque ouverture
 export const Popup = Object.assign(Object.create(Base), { fire: (options) => Base.fire({ theme: document.documentElement.dataset.theme || 'light', ...options }) });
 
-export async function ask(title, text, confirmButtonText = 'Confirmer', danger = false) {
+export async function ask(title, text, confirmButtonText = tx('common.confirm'), danger = false) {
   const r = await Popup.fire({ title, text, icon: danger ? 'warning' : 'question', showCancelButton: true, confirmButtonText, ...(danger && { confirmButtonColor: '#dc2626', focusCancel: true }) });
   return r.isConfirmed;
 }
@@ -30,7 +31,7 @@ export async function ask(title, text, confirmButtonText = 'Confirmer', danger =
 /** Formulaire en popup : save() enregistre ; son erreur s'affiche dans la popup, qui reste ouverte. */
 async function form(title, content, save, options) {
   const r = await Popup.fire({
-    title, html: content, showCancelButton: true, confirmButtonText: 'Enregistrer', focusConfirm: false, allowOutsideClick: false, ...options,
+    title, html: content, showCancelButton: true, confirmButtonText: tx('common.save'), focusConfirm: false, allowOutsideClick: false, ...options,
     preConfirm: async () => {
       try { return (await save()) ?? true; } catch (e) { Popup.showValidationMessage(e.message); return false; }
     },
@@ -55,9 +56,9 @@ function datalist(values) {
 export function schemaSelect({ current, auto, known = [], onchange }) {
   const OTHER = '*other*';
   const names = [...new Set([...known, current, auto])].filter(Boolean).sort();
-  const select = h('select', {}, !current && !auto && h('option', { value: '' }, 'Automatique (d’après les tables)'), names.map((n) => h('option', { value: n }, n)), h('option', { value: OTHER }, 'Autre…'));
+  const select = h('select', {}, !current && !auto && h('option', { value: '' }, tx('manage.schemaAuto')), names.map((n) => h('option', { value: n }, n)), h('option', { value: OTHER }, tx('manage.other')));
   select.value = current || auto || '';
-  const other = h('input', { autocomplete: 'off', placeholder: 'Nom du schéma' });
+  const other = h('input', { autocomplete: 'off', placeholder: tx('manage.schemaName') });
   other.hidden = true;
   const value = () => {
     const v = select.value === OTHER ? other.value.trim() : select.value;
@@ -76,16 +77,16 @@ export function schemaSelect({ current, auto, known = [], onchange }) {
  * save reçoit les valeurs saisies. auto : schéma affiché quand aucun n'est choisi ; tables : rappel du contenu.
  */
 export function diagramForm({ title, value = {}, withCode, categories = [], auto, tables, save, confirmButtonText }) {
-  const code = input(value.code, { placeholder: 'ex. FACTURATION' });
+  const code = input(value.code, { placeholder: tx('manage.codeExample') });
   const name = input(value.name);
   const category = schemaSelect({ current: value.category, auto, known: categories });
   const description = h('textarea', {}); description.value = value.description ?? '';
-  const content = h('div', { class: 'fm' }, withCode && field('Code', code), field('Nom', name), h('label', {}, h('span', {}, 'Schéma'), category.nodes), field('Description', description),
-    tables && h('h4', {}, `Tables (${tables.length})`),
-    tables && h('div', { class: 'chips' }, tables.length ? [...tables].sort().map((id) => h('span', {}, id)) : h('span', {}, 'aucune')));
+  const content = h('div', { class: 'fm' }, withCode && field(tx('common.code'), code), field(tx('common.name'), name), h('label', {}, h('span', {}, tx('common.schema')), category.nodes), field(tx('common.description'), description),
+    tables && h('h4', {}, tx('manage.tablesCount', tables.length)),
+    tables && h('div', { class: 'chips' }, tables.length ? [...tables].sort().map((id) => h('span', {}, id)) : h('span', {}, tx('manage.none'))));
   return form(title, content, async () => {
     const c = code.value.trim();
-    if (withCode && !c) throw new Error('Indiquez un code.');
+    if (withCode && !c) throw new Error(tx('manage.codeRequired'));
     const v = { code: withCode ? c : value.code, name: name.value.trim() || (withCode ? c : value.code), category: category.value(), description: description.value.trim() || null };
     await save(v);
     return v;
@@ -94,7 +95,7 @@ export function diagramForm({ title, value = {}, withCode, categories = [], auto
 
 export async function renameDiagram(code) {
   const r = await Popup.fire({
-    title: 'Renommer le diagramme', input: 'text', inputLabel: 'Nouveau code', inputValue: code, showCancelButton: true, confirmButtonText: 'Renommer',
+    title: tx('manage.renameTitle'), input: 'text', inputLabel: tx('manage.newCode'), inputValue: code, showCancelButton: true, confirmButtonText: tx('manage.rename'),
     preConfirm: async (to) => {
       to = to.trim();
       if (!to || to === code) return code;
@@ -106,7 +107,7 @@ export async function renameDiagram(code) {
 }
 
 export async function deleteDiagram(code) {
-  if (!(await ask(`Supprimer « ${code} » ?`, 'Le diagramme et ses versions seront supprimés définitivement. Pour pouvoir le récupérer, exportez d’abord la base.', 'Supprimer', true))) return false;
+  if (!(await ask(tx('manage.deleteDiagramTitle', code), tx('manage.deleteDiagramText'), tx('common.delete'), true))) return false;
   await api('editeur/api/diagrams/' + encodeURIComponent(code), 'DELETE');
   return true;
 }
@@ -127,13 +128,13 @@ export async function editTable(id, { schema = '' } = {}) {
   const tComment = h('textarea', {}); tComment.value = t.comment ?? '';
 
   const columns = h('tbody'), keys = h('tbody');
-  const remove = (tr) => h('button', { type: 'button', class: 'x', title: 'Retirer', onclick: () => tr.remove() }, '✕');
+  const remove = (tr) => h('button', { type: 'button', class: 'x', title: tx('common.remove'), onclick: () => tr.remove() }, '✕');
 
   function addColumn(c = {}, pk = false) {
     const code = input(c.code, { placeholder: 'CODE' }), type = input(c.type, { placeholder: 'varchar2(50)' }), label = input(c.label), comment = h('textarea', { rows: 1 });
     comment.value = c.comment ?? '';
-    const mandatory = h('input', { type: 'checkbox', title: 'Obligatoire (NOT NULL)', checked: c.mandatory });
-    const key = h('input', { type: 'checkbox', title: 'Clé primaire', checked: pk });
+    const mandatory = h('input', { type: 'checkbox', title: tx('manage.mandatory'), checked: c.mandatory });
+    const key = h('input', { type: 'checkbox', title: tx('manage.primaryKey'), checked: pk });
     const tr = h('tr');
     tr.append(...[key, code, type, mandatory, label, comment, remove(tr)].map((x) => h('td', {}, x)));
     tr.read = () => ({ column: { code: code.value.trim(), type: type.value.trim(), label: keep(c.label, label.value), comment: keep(c.comment, comment.value), mandatory: mandatory.checked, default: c.default || '' }, pk: key.checked, was: c.code });
@@ -143,9 +144,9 @@ export async function editTable(id, { schema = '' } = {}) {
 
   function addKey(f = { columns: [] }) {
     const parent = input(f.parentTable ? `${f.parentSchema}.${f.parentTable}` : '', { list: ids, placeholder: 'SCHEMA.TABLE' });
-    const local = input(f.columns.map((c) => c.child).join(', '), { placeholder: 'colonne(s) d’ici' });
-    const target = input(f.columns.map((c) => c.parent).join(', '), { placeholder: 'colonne(s) référencée(s)' });
-    const name = input(f.name, { placeholder: 'automatique' });
+    const local = input(f.columns.map((c) => c.child).join(', '), { placeholder: tx('manage.localColumns') });
+    const target = input(f.columns.map((c) => c.parent).join(', '), { placeholder: tx('manage.targetColumns') });
+    const name = input(f.name, { placeholder: tx('manage.automatic') });
     // table choisie : sa clé primaire est proposée
     parent.onchange = async () => {
       const known = all.items.find((x) => x.id.toLowerCase() === parent.value.trim().toLowerCase());
@@ -159,8 +160,8 @@ export async function editTable(id, { schema = '' } = {}) {
       const split = (s) => s.split(',').map((x) => x.trim()).filter(Boolean);
       const [from, to] = [split(local.value), split(target.value)], p = parent.value.trim(), dot = p.indexOf('.');
       if (!p) return null;
-      if (dot < 1) throw new Error(`Table référencée « ${p} » : écrire SCHEMA.TABLE.`);
-      if (from.length !== to.length) throw new Error(`Clé vers ${p} : autant de colonnes d’ici que de colonnes référencées.`);
+      if (dot < 1) throw new Error(tx('manage.errParent', p));
+      if (from.length !== to.length) throw new Error(tx('manage.errColumns', p));
       return { name: name.value.trim(), parentSchema: p.slice(0, dot), parentTable: p.slice(dot + 1), columns: from.map((c, i) => ({ child: c, parent: to[i] })), onDelete: f.onDelete || '' };
     };
     keys.append(tr);
@@ -172,16 +173,16 @@ export async function editTable(id, { schema = '' } = {}) {
 
   const grid = (heads, body) => h('div', { class: 'grid' }, h('table', {}, h('thead', {}, h('tr', {}, heads.map((x) => h('th', {}, x)))), body));
   const content = h('div', { class: 'fm' },
-    h('div', { class: 'cols3' }, field('Schéma', tSchema), field('Code de la table', tCode), field('Libellé', tLabel)),
-    field('Commentaire', tComment),
-    h('h4', {}, 'Colonnes'), grid(['PK', 'Code', 'Type', 'NN', 'Libellé', 'Commentaire', ''], columns),
-    h('button', { type: 'button', class: 'add', onclick: () => addColumn().focus() }, '+ Colonne'),
-    h('h4', {}, 'Clés étrangères'), grid(['Table référencée', 'Colonnes', 'Vers', 'Nom', ''], keys),
-    h('button', { type: 'button', class: 'add', onclick: () => addKey().focus() }, '+ Clé étrangère'),
-    id && h('p', { class: 'note' }, 'La structure d’une table lue dans la base (colonnes, types, clés) est remplacée à la synchro suivante ; libellés et commentaires sont conservés.'),
+    h('div', { class: 'cols3' }, field(tx('common.schema'), tSchema), field(tx('manage.tableCode'), tCode), field(tx('common.label'), tLabel)),
+    field(tx('common.comment'), tComment),
+    h('h4', {}, tx('common.columns')), grid(['PK', tx('common.code'), tx('common.type'), 'NN', tx('common.label'), tx('common.comment'), ''], columns),
+    h('button', { type: 'button', class: 'add', onclick: () => addColumn().focus() }, '+ ' + tx('manage.column')),
+    h('h4', {}, tx('manage.foreignKeys')), grid([tx('manage.parentTable'), tx('common.columns'), tx('manage.to'), tx('common.name'), ''], keys),
+    h('button', { type: 'button', class: 'add', onclick: () => addKey().focus() }, '+ ' + tx('manage.foreignKey')),
+    id && h('p', { class: 'note' }, tx('manage.syncNote')),
     schemaOptions, idOptions);
 
-  return form(id ? `Modifier ${id}` : 'Nouvelle table', content, async () => {
+  return form(id ? tx('manage.editTable', id) : tx('common.newTable'), content, async () => {
     const rows = [...columns.children].map((tr) => tr.read()).filter((r) => r.column.code || r.column.type);
     const renamed = Object.fromEntries(rows.filter((r) => r.was && r.column.code && r.was !== r.column.code).map((r) => [r.was, r.column.code]));
     const table = {
@@ -197,11 +198,11 @@ export async function deleteTable(id) {
   const d = await api('manage/api/table?id=' + encodeURIComponent(id));
   const list = (a) => a.slice(0, 8).join(', ') + (a.length > 8 ? ` … (${a.length})` : '');
   const text = [
-    d.diagrams.length ? `Elle sera retirée des diagrammes : ${list(d.diagrams)}.` : '',
-    d.referencedBy.length ? `Les clés étrangères qui la référencent seront supprimées : ${list(d.referencedBy)}.` : '',
-    'Suppression définitive dans SchemAthena (la base de données d’origine n’est pas touchée).',
+    d.diagrams.length ? tx('manage.deleteFromDiagrams', list(d.diagrams)) : '',
+    d.referencedBy.length ? tx('manage.deleteFks', list(d.referencedBy)) : '',
+    tx('manage.deleteFinal'),
   ].filter(Boolean).join(' ');
-  if (!(await ask(`Supprimer la table ${id} ?`, text, 'Supprimer', true))) return false;
+  if (!(await ask(tx('manage.deleteTableTitle', id), text, tx('common.delete'), true))) return false;
   await api('manage/api/table?id=' + encodeURIComponent(id), 'DELETE');
   return true;
 }
