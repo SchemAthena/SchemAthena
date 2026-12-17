@@ -18,7 +18,9 @@ export async function api(url, method = 'GET', body) {
   return text ? JSON.parse(text) : null;
 }
 
-export const Popup = window.Swal.mixin({ theme: 'auto', heightAuto: false, reverseButtons: true, cancelButtonText: 'Annuler', confirmButtonColor: '#4f46e5' });
+const Base = window.Swal.mixin({ heightAuto: false, reverseButtons: true, cancelButtonText: 'Annuler', confirmButtonColor: '#4f46e5' });
+// la popup suit le thème choisi dans l'en-tête, lu à chaque ouverture
+export const Popup = Object.assign(Object.create(Base), { fire: (options) => Base.fire({ theme: document.documentElement.dataset.theme || 'light', ...options }) });
 
 export async function ask(title, text, confirmButtonText = 'Confirmer', danger = false) {
   const r = await Popup.fire({ title, text, icon: danger ? 'warning' : 'question', showCancelButton: true, confirmButtonText, ...(danger && { confirmButtonColor: '#dc2626', focusCancel: true }) });

@@ -10,6 +10,18 @@ La recherche, en haut de page, porte sur les tables, les colonnes et les diagram
 
 **Exporter** télécharge le dictionnaire en Excel (feuilles Tables et Colonnes) ou en CSV.
 
+## Suivre les dépendances d'une table
+
+L'onglet **Graphe** d'une table place à gauche ce qu'elle référence et à droite ce qui la référence. On choisit le sens,
+le nombre de niveaux (1 à 3) et le nombre de tables par niveau ; **Clés** affiche les colonnes de jointure. Un clic sur une
+table ouvre son graphe, et le bouton « précédent » du navigateur revient à la table d'avant. **SVG** et **PNG**
+téléchargent l'image.
+
+## Choisir le thème
+
+Le bouton illustré, en haut à droite, propose **Clair**, **Sombre** ou **Auto** (réglage du système). Le choix est mémorisé
+dans le navigateur.
+
 ## Lire un diagramme
 
 | Geste ou signe | Effet ou sens |

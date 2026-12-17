@@ -92,16 +92,28 @@ else
     }
     else if (tab == "g")
     {
-        <div class="bar" style="margin-top:0">
-            <span class="meta">Tables affichées par côté</span>
+        <Relations Table="T" Cap="relCap" Direction="relDir" Depth="relDepth" Keys="relKeys" OnOpen="OpenGraph">
+            <span class="seg" title="Sens des relations à suivre">
+                <button class="@(relDir == GraphDirection.Up ? "on" : "")" @onclick="() => relDir = GraphDirection.Up" title="Ce que la table référence">← Référencées</button>
+                <button class="@(relDir == GraphDirection.Both ? "on" : "")" @onclick="() => relDir = GraphDirection.Both">Les deux</button>
+                <button class="@(relDir == GraphDirection.Down ? "on" : "")" @onclick="() => relDir = GraphDirection.Down" title="Ce qui référence la table">La référencent →</button>
+            </span>
+            <span class="meta">Niveaux</span>
+            <span class="seg">
+                @foreach (var n in Enumerable.Range(1, DependencyGraph.MaxDepth))
+                {
+                    <button class="@(relDepth == n ? "on" : "")" @onclick="() => relDepth = n" title="@(n == 1 ? "Relations directes" : "Relations jusqu'à " + n + " tables de distance")">@n</button>
+                }
+            </span>
+            <span class="meta">Tables par niveau</span>
             <span class="seg">
                 @foreach (var c in new[] { 15, 30, 60, 1000 })
                 {
                     <button class="@(relCap == c ? "on" : "")" @onclick="() => SetCap(c)">@(c == 1000 ? "Toutes" : c.ToString())</button>
                 }
             </span>
-        </div>
-        <Relations Table="T" Cap="relCap" />
+            <button class="@(relKeys ? "on" : "")" @onclick="() => relKeys = !relKeys" title="Afficher les clés primaires et étrangères">Clés</button>
+        </Relations>
     }
     else if (tab == "h")
     {
@@ -131,6 +143,9 @@ else
     [SupplyParameterFromQuery(Name = "onglet")] public string? OngletQ { get; set; }
     [SupplyParameterFromQuery(Name = "afficher")] public string? AfficherQ { get; set; }
     [SupplyParameterFromQuery(Name = "max")] public string? MaxQ { get; set; }
+    [SupplyParameterFromQuery(Name = "sens")] public string? SensQ { get; set; }
+    [SupplyParameterFromQuery(Name = "niveaux")] public string? NiveauxQ { get; set; }
+    [SupplyParameterFromQuery(Name = "cles")] public string? ClesQ { get; set; }
     string Id => Schema + "." + Code;
     static readonly string[] TabNames = { "c:colonnes", "i:index", "r:references", "g:graphe", "d:diagrammes", "h:historique" };
     static string TabCode(string? n) => TabNames.Select(x => x.Split(':')).FirstOrDefault(x => x[1] == n)?[0] ?? "c";
@@ -144,11 +159,18 @@ else
     static readonly Dictionary<string, Func<IndexDef, object?>> IK = new() { ["index"] = i => i.Name, ["unique"] = i => i.Unique ? 1 : 0 };
     static readonly Dictionary<string, Func<DiagramDef, object?>> DK = new() { ["code"] = d => d.Code, ["nom"] = d => d.Name, ["tables"] = d => d.Tables.Count };
     void SetCap(int c) => relCap = c;
+    string? DirParam => relDir switch { GraphDirection.Up => "referencees", GraphDirection.Down => "referencent", _ => null };
+    // on reste dans le graphe, avec les mêmes réglages : « précédent » revient à la table d'avant
+    void OpenGraph(string id)
+    {
+        var q = new (string Key, string? Value)[] { ("onglet", "graphe"), ("max", relCap == 15 ? null : relCap.ToString()), ("sens", DirParam), ("niveaux", relDepth == 1 ? null : relDepth.ToString()), ("cles", relKeys ? "1" : null) };
+        Nav.NavigateTo(Urls.Table(id) + "?" + string.Join("&", q.Where(x => x.Value != null).Select(x => x.Key + "=" + x.Value)));
+    }
     void Toggle(int k) { if (k == 0) keys = !keys; else if (k == 1) data = !data; else system = !system; }
     string Shown => string.Join(",", new[] { keys ? "cles" : null, data ? "donnees" : null, system ? "systeme" : null }.Where(x => x != null));
     TableDef? T;
     bool keys = true, data = true, system;   // colonnes système masquées par défaut
-    string tab = "c"; int relCap = 15;
+    string tab = "c"; int relCap = 15, relDepth = 1; bool relKeys; GraphDirection relDir;
 
     protected override void OnParametersSet()
     {
@@ -156,18 +178,22 @@ else
         var norm = SchemaNames.Normalize(Schema);
         if (norm != Schema) { Nav.NavigateTo(Urls.Table(norm + "." + Code) + new Uri(Nav.Uri).Query, replace: true); return; }
         T = Store.Table(Id);
-        var sig = string.Join("\u0001", Id, OngletQ, AfficherQ, MaxQ);
+        var sig = string.Join("\u0001", Id, OngletQ, AfficherQ, MaxQ, SensQ, NiveauxQ, ClesQ);
         if (sig == seen) return;
         seen = sig;
         tab = TabCode(OngletQ);
         var a = (AfficherQ ?? "cles,donnees").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         keys = a.Contains("cles"); data = a.Contains("donnees"); system = a.Contains("systeme");
         relCap = int.TryParse(MaxQ, out var m) && m is 15 or 30 or 60 or 1000 ? m : 15;
+        relDir = SensQ switch { "referencees" => GraphDirection.Up, "referencent" => GraphDirection.Down, _ => GraphDirection.Both };
+        relDepth = int.TryParse(NiveauxQ, out var n) && n >= 1 && n <= DependencyGraph.MaxDepth ? n : 1;
+        relKeys = ClesQ == "1";
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        pushed = await Url.Sync(pushed, ("onglet", tab == "c" ? null : TabName(tab)), ("afficher", Shown == "cles,donnees" ? null : Shown == "" ? "aucune" : Shown), ("max", relCap == 15 ? null : relCap.ToString()));
+        pushed = await Url.Sync(pushed, ("onglet", tab == "c" ? null : TabName(tab)), ("afficher", Shown == "cles,donnees" ? null : Shown == "" ? "aucune" : Shown), ("max", relCap == 15 ? null : relCap.ToString()),
+            ("sens", DirParam), ("niveaux", relDepth == 1 ? null : relDepth.ToString()), ("cles", relKeys ? "1" : null));
     }
 
     IEnumerable<(IndexDef Ix, int Pos)> IndexHits(ColumnDef c) =>

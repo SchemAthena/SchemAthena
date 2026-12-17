@@ -2,6 +2,12 @@
 
 Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## À venir
+
+- Graphe des dépendances refait : niveaux successifs, choix du sens, zoom, déplacement, clés, export SVG et PNG.
+- Choix du thème clair, sombre ou automatique dans l'en-tête.
+- Modèle de démo : une version initiale vide et une version 1 avec ses tables.
+
 ## 1.0.0
 
 Première version publique.

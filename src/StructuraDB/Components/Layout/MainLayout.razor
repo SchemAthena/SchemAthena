@@ -24,6 +24,16 @@
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6" /><path d="M14 14l4 4" /></svg>
         <FilterInput @bind-Value="query" Placeholder="Rechercher…" OnEnter="Enter" />
     </div>
+    <details class="theme">
+        <summary title="Thème : clair, sombre ou automatique" aria-label="Choisir le thème">
+            <img class="t-light" src="_content/StructuraDB/icons/theme-light.svg" alt="" /><img class="t-dark" src="_content/StructuraDB/icons/theme-dark.svg" alt="" /><img class="t-auto" src="_content/StructuraDB/icons/theme-auto.svg" alt="" />
+        </summary>
+        <div class="choices" role="group" aria-label="Thème">
+            <button type="button" data-set-theme="light"><img src="_content/StructuraDB/icons/theme-light.svg" alt="" />Clair</button>
+            <button type="button" data-set-theme="dark"><img src="_content/StructuraDB/icons/theme-dark.svg" alt="" />Sombre</button>
+            <button type="button" data-set-theme="auto" title="Suit le réglage du système"><img src="_content/StructuraDB/icons/theme-auto.svg" alt="" />Auto</button>
+        </div>
+    </details>
 </header>
 <main>@Body</main>
 

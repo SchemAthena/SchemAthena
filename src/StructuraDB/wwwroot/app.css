@@ -67,14 +67,13 @@ td input:hover{background:var(--surface2);border-color:transparent}td input:focu
 .dgwrap .dg{flex:1;min-width:0}
 .dg:active{cursor:grabbing}
 .dg .node{cursor:inherit}
-.rel{display:block;width:100%;max-width:900px;height:auto;padding:10px;background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius);box-shadow:var(--shadow)}
 
-/* graphe des relations d’une table (SVG) ; les diagrammes ont leur feuille diagram.css */
-svg text{font:10.5px var(--mono);fill:var(--fg)}svg a{cursor:pointer}svg a:hover .bx{stroke:var(--ac)}
-.bx{fill:var(--surface);stroke:var(--bd2);stroke-width:1.2;rx:5}
-svg .bt{font-weight:700;fill:var(--ac)}svg .sm{fill:var(--mut);font-size:9.5px}
-.ln{stroke:color-mix(in srgb,var(--mut) 70%,transparent);stroke-width:1.1}.ln.d{stroke-dasharray:4 3}
-.cur .bx{stroke:var(--ac);stroke-width:2.4}.ext .bx{stroke-dasharray:4 3}
+/* graphe des dépendances d'une table ; le dessin lui-même est dans diagram.css */
+.dg.graph{height:calc(100vh - 430px);min-height:360px}
+.dg.graph .node[role=link]{cursor:pointer}
+.dg.graph .node:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.graphbar>button{flex:none}
+.graphinfo{margin:-6px 0 10px}
 
 /* ---------- panneau de sélection ---------- */
 .panel{width:300px;flex:none;max-height:calc(100vh - 330px);min-height:200px;overflow:auto;padding:4px 16px 14px;background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius);box-shadow:var(--shadow)}
@@ -171,7 +170,7 @@ main>p.meta:first-child a{display:inline-flex;align-items:center;gap:4px;font-we
 .chg li.del{color:#b4232a;background:color-mix(in srgb,#dc2626 9%,transparent);border-left-color:#dc2626}
 .chg li.mod{color:#8a5a00;background:color-mix(in srgb,#d97706 10%,transparent);border-left-color:#d97706}
 .chg-add{color:#0a7a3d;font-weight:600;margin:2px 0}.chg-del{color:#b4232a;font-weight:600;margin:2px 0}
-@media (prefers-color-scheme:dark){.chg li.add{color:#4ade80}.chg li.del{color:#f87171}.chg li.mod{color:#fbbf24}.chg-add{color:#4ade80}.chg-del{color:#f87171}}
+:root[data-theme=dark] :is(.chg li.add,.chg-add){color:#4ade80}:root[data-theme=dark] :is(.chg li.del,.chg-del){color:#f87171}:root[data-theme=dark] .chg li.mod{color:#fbbf24}
 
 /* ---- historique : CHANGELOG.md ---- */
 .md{padding:4px 24px 20px;background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius);box-shadow:var(--shadow)}
@@ -198,8 +197,6 @@ main{padding-top:16px;padding-bottom:40px}
 main:has(.dgpage){padding-top:0;padding-bottom:14px}
 @media(max-width:1000px){:root{--pad:12px}}
 
-/* graphe des relations d'une table : centré dans la page */
-.rel{margin-inline:auto}
 
 .pagetitle{margin:0 0 12px;font-size:20px}.pagetitle .n{font-size:13px;color:var(--mut);font-weight:400;margin-left:6px}
 
@@ -209,17 +206,17 @@ main:has(.dgpage){padding-top:0;padding-bottom:14px}
 .dlbtn:hover{border-color:var(--ac);text-decoration:none}
 .dlbtn .xl{flex:none}
 .modal-bg{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px}
-.modal{background:#fff;border-radius:14px;box-shadow:0 24px 60px rgba(15,23,42,.35);width:min(460px,100%);padding:22px 24px;max-height:90vh;overflow:auto}
+.modal{background:var(--surface);border-radius:14px;box-shadow:0 24px 60px rgba(15,23,42,.35);width:min(460px,100%);padding:22px 24px;max-height:90vh;overflow:auto}
 .modal h3{margin:0 0 14px;font-size:17px}
-.modal .grp{margin:14px 0 6px;font:700 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:#6b7280}
-.modal .opt{display:flex;align-items:center;gap:10px;padding:9px 12px;margin:4px 0;border:1px solid #e5e7eb;border-radius:10px;cursor:pointer}
+.modal .grp{margin:14px 0 6px;font:700 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.modal .opt{display:flex;align-items:center;gap:10px;padding:9px 12px;margin:4px 0;border:1px solid var(--bd);border-radius:10px;cursor:pointer}
 .modal .opt:hover{border-color:var(--ac)}
 .modal .opt:has(input:checked){border-color:var(--ac);background:var(--ac-soft)}
-.modal .opt small{display:block;color:#6b7280;font-size:12px}
+.modal .opt small{display:block;color:var(--mut);font-size:12px}
 .modal .opt .ico{display:inline-flex}
 .modal .opt .ico .xl{width:26px;height:26px}
 .modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
-.modal .btn2{padding:6px 14px;font:600 13px var(--sans);border:1px solid #d1d5db;border-radius:8px;background:#fff;cursor:pointer}
+.modal .btn2{padding:6px 14px;font:600 13px var(--sans);border:1px solid var(--bd2);border-radius:8px;background:var(--surface);cursor:pointer}
 .modal .dlbtn.go{background:var(--ac);color:#fff}
 
 .tb .mx{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut)}

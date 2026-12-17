@@ -1,75 +1,96 @@
+@using System.Text.Json
+@implements IAsyncDisposable
 @inject ModelStore Store
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+@* Graphe des dépendances d'une table : dessiné par le moteur des diagrammes, rangé par niveau autour de la table. *@
 
-@if (nodes.Count > 1)
-{
-    <svg class="rel" viewBox="0 -12 @W @(H + 18)">
-        @foreach (var l in lines) { <line class="ln @(l.Dashed ? "d" : "")" x1="@l.X1" y1="@l.Y1" x2="@l.X2" y2="@l.Y2" /> }
-        @foreach (var n in nodes)
-        {
-            @if (n.Link)
-            {
-                <a href="@Urls.Table(n.Id)">
-                    <rect class="bx" x="@n.X" y="@n.Y" width="@BW" height="@BH" rx="4" />
-                    <text class="bt" x="@(n.X + 6)" y="@(n.Y + 14)">@Cut(n.Code, 24)</text>
-                    <text x="@(n.X + 6)" y="@(n.Y + 27)">@Cut(n.Label, 28)</text>
-                </a>
-            }
-            else
-            {
-                <g class="@(n.Current ? "cur" : "ext")">
-                    <rect class="bx" x="@n.X" y="@n.Y" width="@BW" height="@BH" rx="4" />
-                    <text class="bt" x="@(n.X + 6)" y="@(n.Y + 14)">@Cut(n.Code, 24)</text>
-                    <text x="@(n.X + 6)" y="@(n.Y + 27)">@Cut(n.Label, 28)</text>
-                </g>
-            }
-        }
-        @foreach (var note in notes) { <g><text class="sm" x="0" y="@note.Y">@note.Text</text></g> }
-    </svg>
-}
+<div class="bar graphbar" style="margin-top:0">
+    @ChildContent
+    <span class="seg" style="margin-left:auto">
+        <button @onclick='() => Call("fit")' title="Voir tout le graphe">Ajuster</button>
+        <button @onclick='() => Call("zoom", 0.8)' title="Zoom +" aria-label="Zoom +">＋</button>
+        <button @onclick='() => Call("zoom", 1.25)' title="Zoom −" aria-label="Zoom −">－</button>
+    </span>
+    <button @onclick='() => Call("exportSvg", Table.Code + "-graphe")' title="Télécharger le graphe en SVG">SVG</button>
+    <button @onclick='() => Call("exportPng", Table.Code + "-graphe")' title="Télécharger le graphe en image PNG">PNG</button>
+</div>
+<div class="meta graphinfo">
+    @Summary · clic sur une table = son graphe · survol = <span class="lg up">ce qu'elle référence</span>, <span class="lg down">ce qui la référence</span> · molette = zoom · glisser = déplacer
+</div>
+<svg @ref="svg" class="dg graph" viewBox="0 0 1000 600" preserveAspectRatio="xMinYMin meet" role="group" aria-label="@("Graphe des dépendances de " + Table.Code)"></svg>
 
 @code {
     [Parameter, EditorRequired] public TableDef Table { get; set; } = default!;
-
-    record Node(string Id, string Code, string Label, bool Link, bool Current, int X, int Y);
-    record Line(int X1, int Y1, int X2, int Y2, bool Dashed);
-    record Note(int Y, string Text);
-
+    [Parameter] public GraphDirection Direction { get; set; }
+    [Parameter] public int Depth { get; set; } = 1;
     [Parameter] public int Cap { get; set; } = 15;
-    const int Per = 5, BW = 164, BH = 34, GX = 14, GY = 34, W = Per * (BW + GX) - GX;
-    List<Node> nodes = new(); List<Line> lines = new(); List<Note> notes = new(); int H;
+    /// <summary>Affiche les clés primaires et étrangères dans les tables.</summary>
+    [Parameter] public bool Keys { get; set; }
+    /// <summary>Réglages propres à la page, en tête de la barre.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public EventCallback<string> OnOpen { get; set; }
 
-    static string Cut(string s, int n) => s.Length > n ? s[..(n - 1)] + "…" : s;
+    ElementReference svg;
+    IJSObjectReference? mod;
+    DotNetObjectReference<Relations>? self;
+    Task? ready;
+    string json = "", sent = "", Summary = "";
+    bool disposed;
 
     protected override void OnParametersSet()
     {
-        nodes = new(); lines = new(); notes = new();
-        var up = Table.ForeignKeys.Where(f => !f.ParentId.Equals(Table.Id, StringComparison.OrdinalIgnoreCase))
-            .DistinctBy(f => f.ParentId, StringComparer.OrdinalIgnoreCase)
-            .Select(f => Store.Table(f.ParentId) is { } p ? (Id: p.Id, Code: p.Code, Label: p.Label, Link: true) : (Id: f.ParentId, Code: f.ParentId, Label: "hors périmètre", Link: false)).ToList();
-        var down = Store.ReferencedBy(Table.Id).DistinctBy(x => x.Child.Id).Select(x => x.Child).ToList();
+        var g = DependencyGraph.Build(Store, Table, Direction, Depth, Cap);
+        var tables = g.Nodes.Select(n => n.Table is { } t ? TableView.Of(t) : Unknown(n.Id));
+        json = JsonSerializer.Serialize(new { root = Table.Id, nodes = g.Nodes.Select(n => new { n.Id, n.Level, known = n.Table != null }), tables, keys = Keys }, ModelStore.Json);
 
-        List<List<T>> Rows<T>(List<T> a) => a.Take(Cap).Chunk(Per).Select(c => c.ToList()).ToList();
-        int RowX(int len, int i) => (W - (len * (BW + GX) - GX)) / 2 + i * (BW + GX);
-        var ur = Rows(up); var dr = Rows(down);
-        int cy = ur.Count * (BH + GY), cx = (W - BW) / 2;
+        int up = g.Nodes.Count(n => n.Level < 0), down = g.Nodes.Count(n => n.Level > 0);
+        var parts = new List<string>();
+        if (Direction != GraphDirection.Down) parts.Add($"{up} {(up > 1 ? "tables référencées" : "table référencée")}{More(g.HiddenUp)}");
+        if (Direction != GraphDirection.Up) parts.Add($"{down} {(down > 1 ? "tables" : "table")} qui en {(down > 1 ? "dépendent" : "dépend")}{More(g.HiddenDown)}");
+        if (Table.ForeignKeys.Any(f => f.ParentId.Equals(Table.Id, StringComparison.OrdinalIgnoreCase))) parts.Add("se référence elle-même");
+        Summary = string.Join(" · ", parts);
+    }
 
-        for (int ri = 0; ri < ur.Count; ri++)
-            for (int i = 0; i < ur[ri].Count; i++)
-            {
-                var n = ur[ri][i]; int x = RowX(ur[ri].Count, i), y = ri * (BH + GY);
-                nodes.Add(new Node(n.Id, n.Code, n.Label, n.Link, false, x, y));
-                lines.Add(new Line(x + BW / 2, y + BH, cx + BW / 2, cy, !n.Link));
-            }
-        for (int ri = 0; ri < dr.Count; ri++)
-            for (int i = 0; i < dr[ri].Count; i++)
-            {
-                var n = dr[ri][i]; int x = RowX(dr[ri].Count, i), y = cy + (BH + GY) * (ri + 1);
-                nodes.Add(new Node(n.Id, n.Code, n.Label, true, false, x, y));
-                lines.Add(new Line(x + BW / 2, y, cx + BW / 2, cy + BH, false));
-            }
-        nodes.Add(new Node(Table.Id, Table.Code, Table.Label, false, true, cx, cy));
-        H = cy + BH + dr.Count * (BH + GY) + 14;
-        if (up.Count > Cap) notes.Add(new Note(-4, $"… + {up.Count - Cap} autres tables référencées"));
-        if (down.Count > Cap) notes.Add(new Note(H, $"… + {down.Count - Cap} autres tables qui la référencent"));
+    static string More(int hidden) => hidden == 0 ? "" : $" (+ {hidden} non {(hidden > 1 ? "affichées" : "affichée")})";
+
+    static TableView Unknown(string id)
+    {
+        var i = id.IndexOf('.');
+        return new(id, id[..Math.Max(i, 0)], id[(i + 1)..], "hors périmètre", "", false, new(), new());
+    }
+
+    async Task Init()
+    {
+        mod = await JS.InvokeAsync<IJSObjectReference>("import", new Uri(new Uri(Nav.BaseUri), "_content/StructuraDB/diagram-view.js").ToString());
+        self = DotNetObjectReference.Create(this);
+        await mod.InvokeVoidAsync("initGraph", svg, self);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        try
+        {
+            await (ready ??= Init());   // un second rendu peut arriver pendant le chargement du module
+            if (disposed || sent == json) return;
+            sent = json;
+            await mod!.InvokeVoidAsync("setGraph", svg, json);
+        }
+        // onglet quitté ou connexion fermée pendant le rendu : sans gravité
+        catch (Exception e) when (e is ObjectDisposedException or JSDisconnectedException or TaskCanceledException) { }
+    }
+
+    async Task Call(string function, params object[] args)
+    {
+        if (mod != null) await mod.InvokeVoidAsync(function, args.Prepend(svg).ToArray());
+    }
+
+    [JSInvokable] public Task OnOpenTable(string id) => InvokeAsync(() => OnOpen.InvokeAsync(id));
+
+    public async ValueTask DisposeAsync()
+    {
+        disposed = true;
+        self?.Dispose();
+        if (mod != null) { try { await mod.DisposeAsync(); } catch (Exception e) when (e is JSDisconnectedException or ObjectDisposedException or TaskCanceledException) { } }
     }
 }

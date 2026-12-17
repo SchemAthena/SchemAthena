@@ -21,10 +21,21 @@ public class ExchangeTests
     }
 
     [Fact]
+    public void Demo_model_history_goes_from_empty_to_all_tables()
+    {
+        var store = Samples.Demo();
+        var log = store.Log.All();
+        Assert.Equal(new[] { "1", "Init" }, log.Select(v => v.Version));
+        Assert.Equal((true, 0), (log[1].Initial, log[1].Tables));
+        Assert.Equal(store.Tables.Select(t => t.Id).Order(), log[0].Items.Where(i => i.Kind == "table" && i.Op == "added").Select(i => i.Id).Order());
+        Assert.True(Versioning.IsEmpty(Versioning.Preview(store, "2", null)));   // à régénérer si les tables de démo changent
+    }
+
+    [Fact]
     public void Zip_round_trip_keeps_everything_including_settings()
     {
         var store = Samples.Demo();
-        Versioning.Commit(store, Versioning.Preview(store, "Init", "départ"));
+        Versioning.Commit(store, Versioning.Preview(store, "v1", "départ"));
         var back = Exchange.Unzip(new MemoryStream(Exchange.Zip(store.Documents)));
         Assert.Equal(Content(store.Documents), Content(back));
         Assert.NotNull(back.Get(Collections.Settings, Conventions.Setting));

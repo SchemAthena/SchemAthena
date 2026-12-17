@@ -265,7 +265,7 @@ function drawTable(b, view, uid) {
     return g;
   }
   g.append(el('rect', { class: 'bx', width: b.w, height: b.h, rx: 4 }), el('path', { class: 'bh', d: topRounded(b.w, b.hdr, 4) }));
-  g.append(icon('table', S(7), S(6.5), fs, ' head'), el('text', { class: 'bt', x: S(22), y: S(15) }, (b.d.collapsed ? '▸ ' : '') + b.disp, tip));
+  g.append(icon('table', S(7), S(6.5), fs, ' head'), el('text', { class: 'bt', x: S(22), y: S(15) }, (b.d.collapsed && !b.d.plain ? '▸ ' : '') + b.disp, tip));
   if (view.labels && t.label) g.append(el('text', { class: 'lb inhead', x: S(7), y: S(28) }, cut(t.label, Math.floor((b.w - 12) / (5.4 * fs)))));
   const over = b.total > b.vis, max = b.total - b.vis, off = b.off || 0;
   const cin = el('g', { transform: `translate(0,${-off * b.row})` });
@@ -374,12 +374,13 @@ function download(name, blob) {
 
 // ---------------------------------------------------------------- vue : zoom, déplacement, survol
 
-/** Vue d'un diagramme dans un <svg>. handlers : onSelect(id), onOpen(id), onDown(événement) → true si traité. */
+/** Vue d'un diagramme dans un <svg>. handlers : onSelect(id), onOpen(id), onClick(id) (remplace la sélection), onDown(événement) → true si traité. */
 export class Canvas {
   constructor(svg, handlers = {}) {
     this.svg = svg; this.h = handlers; this.view = { ...DEFAULT_VIEW }; this.tables = new Map(); this.diagram = { tables: [] };
     this.scroll = new Map(); this.selection = new Set(); this.hover = {}; this.boxes = new Map(); this.links = [];
     this.vb = [0, 0, 1000, 600];
+    this.maxScale = 0;   // grossissement maximum de « Ajuster », 0 = sans limite
     this.focusSelection = !handlers.onDown;   // en lecture, la table sélectionnée reste mise en évidence ; en édition, seulement au survol
     this.bind();
   }
@@ -405,6 +406,7 @@ export class Canvas {
     const b = bounds(this.boxes, this.links);
     let x = b.x - 20, y = b.y - 20, w = b.w + 40, h = b.h + 40;
     const r = this.svg.getBoundingClientRect();
+    if (this.maxScale && r.width > 0) { const nw = Math.max(w, r.width / this.maxScale); x -= (nw - w) / 2; w = nw; }
     // le cadre prend la forme de la zone d'affichage et le diagramme y est centré
     if (r.width > 0 && r.height > 0) {
       const a = r.width / r.height;
@@ -486,7 +488,7 @@ export class Canvas {
       e.preventDefault();
       const id = e.target.closest('.node')?.dataset.id || '';
       drag = { id, x: e.clientX, y: e.clientY, moved: false };
-      if (id && !this.h.onDown) { this.select([id]); this.h.onSelect?.(id); }
+      if (id && !this.h.onDown && !this.h.onClick) { this.select([id]); this.h.onSelect?.(id); }
     });
 
     svg.addEventListener('dblclick', (e) => { const n = e.target.closest('.node'); if (n) this.h.onOpen?.(n.dataset.id); });
@@ -510,6 +512,7 @@ export class Canvas {
     window.addEventListener('mouseup', () => {
       if (bar) { bar = null; return; }
       const d = drag; drag = null;
+      if (d && !d.moved && this.h.onClick) { if (d.id && svg.isConnected) this.h.onClick(d.id); return; }
       if (d && !d.id && !d.moved && svg.isConnected) { this.select([]); this.h.onSelect?.(''); }   // clic dans le vide : désélection
     });
   }

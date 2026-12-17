@@ -21,13 +21,13 @@ public class ModelTests
     public void Version_records_changes_since_the_previous_one()
     {
         var store = Samples.Demo();
-        Versioning.Commit(store, Versioning.Preview(store, "Init", null));
+        Versioning.Commit(store, Versioning.Preview(store, "v1", null));
         Assert.True(Versioning.IsEmpty(Versioning.Preview(store, "v2", null)));
 
         store.SaveTable(Samples.Table("VENTES", "AVOIR", "ID"));
         var item = Assert.Single(Versioning.Preview(store, "v2", null).Entry.Items);
         Assert.Equal("VENTES.AVOIR", item.Id);
-        Assert.Throws<ArgumentException>(() => Versioning.Preview(store, "Init", null));
+        Assert.Throws<ArgumentException>(() => Versioning.Preview(store, "v1", null));
     }
 
     [Fact]

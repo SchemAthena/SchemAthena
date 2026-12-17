@@ -1,4 +1,4 @@
-﻿@inject NavigationManager Nav
+@inject NavigationManager Nav
 @inject StructuraAccess Access
 <!DOCTYPE html>
 <html lang="fr">
@@ -8,7 +8,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="@Nav.BaseUri" />
     <ResourcePreloader />
-    
+    @* avant les styles : le bon thème dès le premier affichage *@
+    <script src="@Assets["_content/StructuraDB/theme.js"]"></script>
     <link rel="stylesheet" href="@Assets["_content/StructuraDB/header.css"]" />
     <link rel="stylesheet" href="@Assets["_content/StructuraDB/app.css"]" />
     <link rel="stylesheet" href="@Assets["_content/StructuraDB/grid.css"]" />
