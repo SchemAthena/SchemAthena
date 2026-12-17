@@ -1,0 +1,312 @@
+@page "/diagrammes/{Code}"
+@layout DiagramsLayout
+@using System.Text.Json
+@implements IAsyncDisposable
+@inject ModelStore Store
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+@inject UrlQuery Url
+
+<PageTitle>@Code</PageTitle>
+
+@if (W is null)
+{
+    <p class="meta"><a href="diagrammes">← Diagrammes</a></p>
+    <p>Diagramme introuvable : @Code</p>
+}
+else
+{
+    <div class="dgpage">
+    <div class="tb">
+        <a class="back" href="diagrammes" title="Retour à la liste des diagrammes">←</a>
+        <b class="tt">@W.Code</b>
+        <span class="meta">@W.Name</span>
+        <span class="cat">@W.CategoryName</span>
+        @if (versions.Count > 0)
+        {
+            <label class="mx" title="Version enregistrée du diagramme (la structure des tables affichée reste celle d'aujourd'hui)">Version
+                <select value="@version" @onchange="OnVersion">
+                    <option value="">Actuelle</option>
+                    @foreach (var v in versions) { <option value="@v.Version" title="@v.Comment">@v.Version@(v.Comment == "" ? "" : " — " + Cut(v.Comment, 40))</option> }
+                </select>
+            </label>
+        }
+        @if (CanEdit) { <button class="on" @onclick="Edit" title="Ouvrir ce diagramme dans l'éditeur">Modifier</button> }
+        <span class="sep"></span>
+        <span class="seg" title="Colonnes affichées dans les tables (les colonnes système ne sont jamais affichées)">
+            <button class="@(kKeys && kData ? "on" : "")" @onclick="() => SetCols(true, true)" title="Toutes les colonnes (hors colonnes système)">Tout</button>
+            <button class="@(!kKeys && !kData ? "on" : "")" @onclick="() => SetCols(false, false)" title="Seulement l'en-tête de chaque table">Rien</button>
+            <button class="@(kKeys ? "on" : "")" @onclick="() => ToggleKind(0)" title="Clés primaires et étrangères (cumulable avec Données)">Clés</button>
+            <button class="@(kData ? "on" : "")" @onclick="() => ToggleKind(1)" title="Colonnes de données (cumulable avec Clés)">Données</button>
+        </span>
+        <label class="mx" title="Nombre maximum de colonnes affichées par table (au-delà : défilement à la molette ou à la barre sur la table)">Lignes max
+            <select value="@maxCols" @onchange="OnMax">
+                @foreach (var m in MaxChoices) { <option value="@m">@(m == 0 ? "Toutes" : m.ToString())</option> }
+            </select>
+        </label>
+        <label class="mx" title="Taille du texte dans les tables (les tables grandissent, leurs positions restent)">Texte
+            <select value="@txt" @onchange="OnTxt">
+                @foreach (var m in TxtChoices) { <option value="@m">@m %</option> }
+            </select>
+        </label>
+        <button class="@(showTypes ? "on" : "")" @onclick="ToggleTypes" title="Type des colonnes et « NN » (obligatoire)">Types</button>
+        <button class="@(showLabels ? "on" : "")" @onclick="ToggleLabels" title="Afficher les libellés">Libellés</button>
+        <button class="@(spreadOn ? "on" : "")" @onclick="ToggleSpread" title="Écarter les tables qui se chevauchent (affichage seulement)">Aérer</button>
+        <button class="@(showList ? "on" : "")" @onclick="() => showList = !showList" title="Liste des tables : masquer, retrouver">Tables</button>
+        <span class="seg">
+            <button @onclick="Fit" title="Voir tout le diagramme">Ajuster</button>
+            <button @onclick="() => Zoom(0.8)" title="Zoom +">＋</button>
+            <button @onclick="() => Zoom(1.25)" title="Zoom −">－</button>
+            <button @onclick="FocusSel" disabled="@(sel == "")" title="Centrer sur la table sélectionnée">⌖</button>
+        </span>
+        <span class="fnd">
+            <FilterInput @bind-Value="findQ" Placeholder="Trouver…" />
+            @if (FindResults.Count > 0)
+            {
+                <div class="sug">
+                    @foreach (var t in FindResults) { var id = t.Id; <div @onclick="() => Focus(id)"><b>@t.Code</b> <span class="sch">@t.Schema @t.Label</span></div> }
+                </div>
+            }
+        </span>
+        <span class="meta cnt">@Shown.Count tables · @linkCount liens</span>
+        <button @onclick="ExportSvg" title="Télécharger le diagramme en SVG">SVG</button>
+        <button @onclick="ExportPng" title="Télécharger le diagramme en image PNG">PNG</button>
+        <button class="@(help ? "on" : "")" @onclick="() => help = !help" title="Aide">?</button>
+    </div>
+
+    @if (help)
+    {
+        <div class="helpbox">
+            icône clé = clé primaire · icône chaînon = clé étrangère · NN = obligatoire · survol d’une colonne ou d’un lien = la relation seule · <span class="lg up">bleu</span> = tables référencées par la sélection · <span class="lg down">orange</span> = tables qui la référencent ·
+            <span class="lg ref">en-tête vert</span> = table de référence · molette = zoom · double-clic = fiche · glisser = déplacer la vue · « Modifier » : ouvrir ce diagramme dans l'éditeur
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(W.Description)) { <div class="meta">@W.Description</div> }
+
+    <div class="dgwrap">
+        @if (showList)
+        {
+            <aside class="panel tables">
+                <button class="x" @onclick="() => showList = false" title="Fermer le panneau">✕</button>
+                <h4>Tables <small class="sch">@(All.Count - hiddenIds.Count)/@All.Count</small></h4>
+                <FilterInput @bind-Value="listQ" Placeholder="Filtrer…" />
+                @foreach (var g in Listed.GroupBy(t => t.Schema).OrderBy(g => g.Key))
+                {
+                    var members = g.ToList();
+                    <div class="grp"><b>@g.Key</b> <span class="sch">@members.Count(t => !hiddenIds.Contains(t.Id))/@members.Count</span>
+                        <button class="eye @(members.All(t => hiddenIds.Contains(t.Id)) ? "off" : "")" @onclick="() => ToggleHidden(members)" title="Afficher ou masquer le schéma">👁</button></div>
+                    @foreach (var t in members)
+                    {
+                        var one = t;
+                        <div class="tl @(hiddenIds.Contains(t.Id) ? "off" : "")">
+                            <a href="javascript:void(0)" @onclick="() => Focus(one.Id)" title="@t.Label">@t.Code</a>
+                            <button class="eye @(hiddenIds.Contains(t.Id) ? "off" : "")" @onclick="() => ToggleHidden(new() { one })" title="Afficher ou masquer">👁</button>
+                        </div>
+                    }
+                }
+                @if (hiddenIds.Count > 0) { <div class="row"><button @onclick="ShowAll">Tout afficher</button></div> }
+            </aside>
+        }
+        <svg @ref="svg" class="dg" viewBox="0 0 1000 600" preserveAspectRatio="xMinYMin meet"></svg>
+
+        @if (sel != "" && SelT is { } st)
+        {
+            <aside class="panel">
+                <button class="x" @onclick="ClosePanel" title="Fermer le panneau">✕</button>
+                <h4>@st.Code <small class="sch">@st.Schema</small></h4>
+                <CategoryBadge Category="st.Category()" />
+                @if (st.Label != "") { <div class="meta">@st.Label</div> }
+                @if (st.Comment != "" && st.Comment != st.Label) { <p class="meta">@Cut(st.Comment, 220)</p> }
+                <div class="row"><a href="@Urls.Table(st.Id)">Ouvrir la fiche</a></div>
+                <h5>Référence (@Parents.Count)</h5>
+                @foreach (var x in Parents.Take(40)) { <div class="nb up">@NbRow(x)</div> }
+                <h5>Référencée par (@Children.Count)</h5>
+                @foreach (var x in Children.Take(40)) { <div class="nb down">@NbRow(x)</div> }
+                @if (Children.Count > 40) { <div class="meta">… + @(Children.Count - 40) autres (fiche)</div> }
+            </aside>
+        }
+    </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string Code { get; set; } = "";
+    // /diagrammes/CODE?colonnes=cles|donnees|aucune&libelles=1&sel=SCHEMA.TABLE
+    [SupplyParameterFromQuery(Name = "colonnes")] public string? ColQ { get; set; }
+    [SupplyParameterFromQuery(Name = "libelles")] public string? LibQ { get; set; }
+    [SupplyParameterFromQuery(Name = "sel")] public string? SelQ { get; set; }
+    string pushed = "";
+
+    DiagramDef? W;
+    [CascadingParameter(Name = "CanEdit")] bool CanEdit { get; set; }
+    void Edit() => Nav.NavigateTo("editeur#" + Uri.EscapeDataString(W!.Code), forceLoad: true);
+
+    ElementReference svg;
+    IJSObjectReference? mod;
+    DotNetObjectReference<DiagramEditor>? self;
+    static readonly int[] MaxChoices = { 10, 15, 20, 30, 50, 0 };
+    static readonly int[] TxtChoices = { 100, 125, 150, 175 };
+    [SupplyParameterFromQuery(Name = "texte")] public string? TxtQ { get; set; }
+    [SupplyParameterFromQuery(Name = "max")] public string? MaxQ { get; set; }
+    [SupplyParameterFromQuery(Name = "version")] public string? VersionQ { get; set; }
+    DiagramViewOptions def = new();                  // réglages enregistrés avec le diagramme ; l'adresse ne porte que les écarts
+    int maxCols = 20, txt = 100, linkCount;
+    bool showTypes = true, spreadOn, showList;
+    string listQ = "";
+    readonly HashSet<string> hiddenIds = new(StringComparer.OrdinalIgnoreCase);
+    List<TableDef> All = new();
+    bool kKeys = true, kData = true, help, showLabels, needFit = true, needData = true, inited;
+    string sel = "", findQ = "", lastCode = "\0", version = "";
+    List<DiagramVersion> versions = new();
+    List<TableDef> Shown = new();
+
+    void OnTxt(ChangeEventArgs e) { txt = int.TryParse(e.Value?.ToString(), out var v) && TxtChoices.Contains(v) ? v : def.Text; needData = needFit = true; }
+    void OnMax(ChangeEventArgs e) { maxCols = int.TryParse(e.Value?.ToString(), out var v) ? v : def.Max; needData = true; }
+    void OnVersion(ChangeEventArgs e) { version = e.Value?.ToString() ?? ""; sel = ""; Load(); needFit = true; }
+
+    static string Cut(string s, int n) => s.Length > n ? s[..(n - 1)] + "…" : s;
+    TableDef? SelT => sel == "" ? null : Store.Table(sel);
+    string SelCode => SelT?.Code ?? "";
+
+    protected override void OnParametersSet()
+    {
+        if (lastCode == Code) return;
+        lastCode = Code; needFit = true; sel = ""; version = VersionQ ?? ""; hiddenIds.Clear(); listQ = ""; spreadOn = false;
+        versions = Store.Versions.List(Code);
+        Load();
+        if (W is null) return;
+        (kKeys, kData) = ColQ switch { "aucune" => (false, false), "cles" => (true, false), "donnees" => (false, true), "tout" => (true, true), _ => (def.Keys, def.Data) };
+        showLabels = LibQ is null ? def.Labels : LibQ is "1" or "true";
+        showTypes = def.Types;
+        txt = int.TryParse(TxtQ, out var tq) && TxtChoices.Contains(tq) ? tq : def.Text;
+        maxCols = int.TryParse(MaxQ, out var mq) && MaxChoices.Contains(mq) ? mq : def.Max;
+        if (SelQ != null && Shown.Any(t => t.Id.Equals(SelQ, StringComparison.OrdinalIgnoreCase))) sel = SelQ;
+    }
+
+    void Load()
+    {
+        var saved = version == "" ? null : versions.FirstOrDefault(v => v.Version == version);
+        if (saved is null) version = "";
+        W = saved?.Diagram ?? Store.Diagram(Code);
+        needData = true; Shown = new(); All = new(); linkCount = 0;
+        if (W is null) return;
+        W.Code = Store.Diagram(Code)?.Code ?? Code;
+        def = W.View ?? new();
+        All = W.Tables.Where(t => !t.Hidden).Select(t => Store.Table(t.Id)).OfType<TableDef>().OrderBy(t => t.Code).ToList();
+        Count();
+    }
+
+    // tables affichées et nombre de liens entre elles (une ligne par clé étrangère)
+    void Count()
+    {
+        Shown = All.Where(t => !hiddenIds.Contains(t.Id)).ToList();
+        var ids = Shown.Select(t => t.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var hidden = (W!.Links ?? new()).Where(l => l.Fk && l.Hidden).Select(l => l.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        linkCount = Shown.SelectMany(t => t.ForeignKeys.Where(f => !f.ParentId.Equals(t.Id, StringComparison.OrdinalIgnoreCase) && ids.Contains(f.ParentId)).Select(f => $"fk:{t.Id}>{f.ParentId}"))
+            .Count(id => !hidden.Contains(id)) + (W.Links ?? new()).Count(l => !l.Fk);
+    }
+
+    IEnumerable<TableDef> Listed { get { var t = Hl.Terms(listQ); return All.Where(n => t.Length == 0 || Hl.Match(n.Schema + " " + n.Code + " " + n.Label, t)); } }
+
+    void ToggleHidden(List<TableDef> tables)
+    {
+        var hide = !tables.All(t => hiddenIds.Contains(t.Id));
+        foreach (var t in tables) if (hide) hiddenIds.Add(t.Id); else hiddenIds.Remove(t.Id);
+        if (hiddenIds.Contains(sel)) sel = "";
+        Count(); needData = true;
+    }
+    void ShowAll() { hiddenIds.Clear(); Count(); needData = true; }
+    void ToggleTypes() { showTypes = !showTypes; needData = true; }
+    void ToggleSpread() { spreadOn = !spreadOn; needData = needFit = true; }
+
+    List<TableDef> FindResults
+    {
+        get
+        {
+            var t = Hl.Terms(findQ); if (t.Length == 0) return new();
+            return Shown.Where(n => Hl.Match(n.Code + " " + n.Label, t)).Take(8).ToList();
+        }
+    }
+
+    record Nb(string Id, string Code, string Label, bool InDiagram);
+    bool InW(string id) => W != null && W.Tables.Any(t => t.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
+    List<Nb> Parents => SelT is null ? new() : SelT.ForeignKeys.Where(f => !f.ParentId.Equals(SelT.Id, StringComparison.OrdinalIgnoreCase)).Select(f => f.ParentId).Distinct()
+        .Select(id => Store.Table(id)).Where(t => t != null).Select(t => new Nb(t!.Id, t.Code, t.Label, InW(t.Id))).ToList();
+    List<Nb> Children => SelT is null ? new() : Store.ReferencedBy(SelT.Id).Where(x => x.Child.Id != SelT.Id).Select(x => x.Child).DistinctBy(t => t.Id)
+        .Select(t => new Nb(t.Id, t.Code, t.Label, InW(t.Id))).ToList();
+
+    RenderFragment NbRow(Nb x) => b =>
+    {
+        b.OpenElement(0, "span");
+        if (x.InDiagram)
+        {
+            b.OpenElement(1, "a"); b.AddAttribute(2, "href", "javascript:void(0)");
+            b.AddAttribute(3, "onclick", EventCallback.Factory.Create(this, () => Focus(x.Id))); b.AddContent(4, x.Code); b.CloseElement();
+        }
+        else
+        {
+            b.OpenElement(5, "span"); b.AddAttribute(6, "class", "meta"); b.AddContent(7, x.Code); b.CloseElement();
+        }
+        if (x.Label != "") { b.OpenElement(12, "span"); b.AddAttribute(13, "class", "sch"); b.AddContent(14, " " + Cut(x.Label, 30)); b.CloseElement(); }
+        b.CloseElement();
+    };
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (W is null) return;
+        var cols = kKeys == def.Keys && kData == def.Data ? null : kKeys && kData ? "tout" : !kKeys && !kData ? "aucune" : kKeys ? "cles" : "donnees";
+        pushed = await Url.Sync(pushed, ("version", version), ("colonnes", cols), ("libelles", showLabels == def.Labels ? null : showLabels ? "1" : "0"),
+            ("max", maxCols == def.Max ? null : maxCols.ToString()), ("texte", txt == def.Text ? null : txt.ToString()), ("sel", sel));
+        try
+        {
+            if (!inited)
+            {
+                mod = await JS.InvokeAsync<IJSObjectReference>("import", new Uri(new Uri(Nav.BaseUri), "_content/Schemathena.Web/diagram-view.js").ToString());
+                self = DotNetObjectReference.Create(this);
+                await mod.InvokeVoidAsync("init", svg, self);
+                inited = true;
+            }
+            if (needData)
+            {
+                needData = false;
+                var view = new DiagramViewOptions { Keys = kKeys, Data = kData, Labels = showLabels, Types = showTypes, Max = maxCols, Text = txt };
+                var json = JsonSerializer.Serialize(new { diagram = W, tables = Shown.Select(TableView.Of), view, spread = spreadOn }, ModelStore.Json);
+                var fit = needFit; needFit = false;
+                await mod!.InvokeVoidAsync("setData", svg, json, fit);
+                await mod!.InvokeVoidAsync("setSelection", svg, sel);
+            }
+        }
+        // page quittée / connexion fermée pendant le rendu : sans gravité, on ignore (sinon le circuit plante)
+        catch (ObjectDisposedException) { }
+        catch (JSDisconnectedException) { }
+        catch (TaskCanceledException) { }
+    }
+
+    [JSInvokable] public Task OnSelect(string id) { if (sel != id) { sel = id; return InvokeAsync(StateHasChanged); } return Task.CompletedTask; }
+    [JSInvokable] public void OnOpen(string id) => InvokeAsync(() => Nav.NavigateTo(Urls.Table(id)));
+    void SetCols(bool keys, bool data) { kKeys = keys; kData = data; needData = true; }
+    // « Clés » et « Données » se cumulent : un clic sur l'un ajoute/retire ce type sans toucher à l'autre
+    void ToggleKind(int k) { if (k == 0) kKeys = !kKeys; else kData = !kData; needData = true; }
+    async Task ClosePanel() { sel = ""; if (mod != null) await mod.InvokeVoidAsync("setSelection", svg, sel); }
+    void ToggleLabels() { showLabels = !showLabels; needData = true; }
+
+    async Task Fit() { if (mod != null) await mod!.InvokeVoidAsync("fit", svg); }
+    async Task Zoom(double f) { if (mod != null) await mod.InvokeVoidAsync("zoom", svg, f); }
+    async Task FocusSel() { if (mod != null && sel != "") await mod.InvokeVoidAsync("centerOn", svg, sel); }
+    async Task ExportPng() { if (mod != null && W != null) await mod.InvokeVoidAsync("exportPng", svg, W.Code); }
+    async Task ExportSvg() { if (mod != null && W != null) await mod.InvokeVoidAsync("exportSvg", svg, W.Code); }
+
+    async Task Focus(string id)
+    {
+        if (hiddenIds.Remove(id)) { Count(); needData = true; }
+        sel = id; findQ = "";
+        if (mod != null) { await mod.InvokeVoidAsync("setSelection", svg, sel); await mod.InvokeVoidAsync("centerOn", svg, id); }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        self?.Dispose();
+        if (mod != null) { try { await mod.DisposeAsync(); } catch { } }
+    }
+}

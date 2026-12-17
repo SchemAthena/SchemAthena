@@ -1,11 +1,11 @@
-# StructuraDB
+# SchemAthena
 
 [Français](README.md) · **English**
 
 A data dictionary and database diagram tool: browse tables, edit diagrams, track model versions, and sync from Oracle.
 It runs on .NET 10 with an embedded SQLite database. **The user interface and detailed documentation are in French.**
 
-![A StructuraDB diagram](docs/images/diagramme.jpg)
+![A SchemAthena diagram](docs/images/diagramme.jpg)
 
 ## Install
 
@@ -17,25 +17,25 @@ and open <http://localhost:5080>. .NET is included.
 You need the .NET 10 SDK or later. Load the demo model, then start the site:
 
 ```powershell
-dotnet run --project src/StructuraDB.App -- import samples/demo-model --data ./data
+dotnet run --project src/Schemathena.App -- import samples/demo-model --data ./data
 ```
 ```powershell
-dotnet run --project src/StructuraDB.App -- serve --data ./data
+dotnet run --project src/Schemathena.App -- serve --data ./data
 ```
 
 Open <http://localhost:5080>.
 
 ## Before you expose it
 
-StructuraDB has no user accounts. Anyone who can reach the site can read the model. By default, only the host machine
-can edit. Behind a reverse proxy on the same machine, set `StructuraDB:Editing` to `None` or add authentication.
+SchemAthena has no user accounts. Anyone who can reach the site can read the model. By default, only the host machine
+can edit. Behind a reverse proxy on the same machine, set `Schemathena:Editing` to `None` or add authentication.
 
 ## Embed it in an ASP.NET Core app
 
 ```csharp
-builder.AddStructuraDB(o => o.CanEdit = ctx => ctx.User.IsInRole("dba"));
+builder.AddSchemathena(o => o.CanEdit = ctx => ctx.User.IsInRole("dba"));
 var app = builder.Build();
-app.MapStructuraDB("/structura");
+app.MapSchemathena("/schemathena");
 ```
 
 ## More

@@ -1,0 +1,32 @@
+@page "/historique"
+@using System.Text.RegularExpressions
+@using Markdig
+@inject ModelStore Store
+
+<PageTitle>Historique</PageTitle>
+
+@if (html is null)
+{
+    <p class="empty">Aucune version pour l'instant. Créez la première depuis <b>Administration</b> ou avec <code>schemathena version</code>.</p>
+}
+else
+{
+    <article class="md">@((MarkupString)html)</article>
+}
+
+@code {
+    // DisableHtml : les commentaires de version ne peuvent pas injecter de balises
+    static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().DisableHtml().Build();
+    static readonly Regex DiffBlock = new("<pre><code class=\"language-diff\">(.*?)</code></pre>", RegexOptions.Singleline);
+    string? html;
+
+    protected override void OnInitialized()
+    {
+        var entries = Store.Log.All();
+        if (entries.Count > 0) html = DiffBlock.Replace(Markdown.ToHtml(ChangeLog.Markdown(entries), Pipeline), Colorize);
+    }
+
+    // une ligne par écart, colorée selon son signe
+    static string Colorize(Match block) => "<ul class=\"chg\">" + string.Concat(block.Groups[1].Value.Split('\n', StringSplitOptions.RemoveEmptyEntries)
+        .Select(l => $"<li class=\"{(l.StartsWith('+') ? "add" : l.StartsWith('-') ? "del" : "mod")}\">{l}</li>")) + "</ul>";
+}

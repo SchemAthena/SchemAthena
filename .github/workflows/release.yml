@@ -29,21 +29,21 @@ jobs:
           awk -v v="$version" '/^## /{on = ($2 == v); next} on' CHANGELOG.md > notes.md
           grep -q '[^[:space:]]' notes.md || { echo "::error::CHANGELOG.md n'a pas de section $version"; exit 1; }
           echo "VERSION=$version" >> "$GITHUB_ENV"
-      - run: dotnet test StructuraDB.slnx -c Release
+      - run: dotnet test Schemathena.slnx -c Release
       - name: Construire les fichiers
         run: |
           mkdir dist
           for rid in win-x64 linux-x64; do
-            dotnet publish src/StructuraDB.App -c Release -r "$rid" --self-contained -o "out/structuradb-$VERSION-$rid"
+            dotnet publish src/Schemathena.App -c Release -r "$rid" --self-contained -o "out/schemathena-$VERSION-$rid"
           done
-          (cd out && zip -qr "../dist/structuradb-$VERSION-win-x64.zip" "structuradb-$VERSION-win-x64")
-          tar -C out -czf "dist/structuradb-$VERSION-linux-x64.tar.gz" "structuradb-$VERSION-linux-x64"
-          dotnet pack StructuraDB.slnx -c Release -o dist
+          (cd out && zip -qr "../dist/schemathena-$VERSION-win-x64.zip" "schemathena-$VERSION-win-x64")
+          tar -C out -czf "dist/schemathena-$VERSION-linux-x64.tar.gz" "schemathena-$VERSION-linux-x64"
+          dotnet pack Schemathena.slnx -c Release -o dist
           (cd dist && sha256sum * > SHA256SUMS.txt)
       - name: Créer le brouillon
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag --title "StructuraDB $VERSION" --notes-file notes.md
+        run: gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag --title "SchemAthena $VERSION" --notes-file notes.md
 
   docker:
     if: github.event_name == 'release'

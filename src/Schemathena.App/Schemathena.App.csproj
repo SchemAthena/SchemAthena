@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <AssemblyName>schemathena</AssemblyName>   <!-- la commande ; aucune bibliothèque ne doit donc s'appeler Schemathena.dll -->
+    <RootNamespace>Schemathena.App</RootNamespace>
+    <!-- dotnet run part de la racine de la solution : les chemins relatifs sont ceux que l'on tape. -->
+    <RunWorkingDirectory>$(MSBuildThisFileDirectory)../..</RunWorkingDirectory>
+    <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Schemathena.Web\Schemathena.Web.csproj" />
+    <ProjectReference Include="..\Schemathena.Oracle\Schemathena.Oracle.csproj" />
+  </ItemGroup>
+
+  <!-- Licences jointes à ce que l'on distribue (celle d'Oracle l'exige). -->
+  <ItemGroup>
+    <PackageReference Include="Oracle.ManagedDataAccess.Core" GeneratePathProperty="true" />
+    <None Include="..\..\LICENSE" Link="licenses\LICENSE.txt" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.md" Link="licenses\THIRD-PARTY-NOTICES.md" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(PkgOracle_ManagedDataAccess_Core)\LICENSE.txt" Link="licenses\Oracle.ManagedDataAccess.Core.txt" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

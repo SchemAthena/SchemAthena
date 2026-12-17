@@ -4,6 +4,8 @@ Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## À venir
 
+- **StructuraDB devient SchemAthena.** La base existante est reprise, mais la configuration, la commande et l'API
+  d'intégration changent de nom : voir [Mettre à jour](docs/installation.md#depuis-structuradb-100).
 - Graphe des dépendances refait : niveaux successifs, choix du sens, zoom, déplacement, clés, export SVG et PNG.
 - Choix du thème clair, sombre ou automatique dans l'en-tête.
 - Modèle de démo : une version initiale vide et une version 1 avec ses tables.

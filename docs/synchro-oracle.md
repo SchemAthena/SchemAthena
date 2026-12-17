@@ -4,7 +4,7 @@ La synchro lit le catalogue Oracle (vues `ALL_*`) et met le modèle à jour. Ell
 n'a pas besoin de client Oracle.
 
 ```powershell
-structura sync <utilisateur> <hote:port/service> <SCHEMA1,SCHEMA2> --dry-run
+schemathena sync <utilisateur> <hote:port/service> <SCHEMA1,SCHEMA2> --dry-run
 ```
 
 Le mot de passe est demandé à l'écran, ou lu dans la variable `ORACLE_PASSWORD`. Il n'est pas enregistré.
@@ -22,7 +22,7 @@ Chaque exécution écrit un rapport Markdown dans le dossier `reports` du réper
 - **Le modèle est conservé** pour les libellés, les commentaires saisis et les valeurs par défaut. Un commentaire
   Oracle ne remplit qu'un commentaire vide.
 - Une table absente de la base est signalée, et supprimée seulement avec `--prune`. Une table créée à la main dans
-  StructuraDB n'est jamais supprimée par `--prune`.
+  SchemAthena n'est jamais supprimée par `--prune`.
 - Si aucune table n'est visible pour un schéma (droits insuffisants, le plus souvent), il est ignoré.
 
 Les [noms de schéma](configuration.md#noms-de-schéma) et les [tables ignorées](configuration.md#tables-ignorées)
@@ -33,9 +33,9 @@ se règlent dans l'administration.
 Sans accès direct à la base :
 
 ```powershell
-structura sync-csv <dossier> <SCHEMA1,SCHEMA2>
+schemathena sync-csv <dossier> <SCHEMA1,SCHEMA2>
 ```
 
 Le dossier contient un sous-dossier par schéma, avec `tables.csv`, `columns.csv`, `pk.csv`, `fk.csv` et
 `indexes.csv` (UTF-8, séparateur virgule, noms de colonnes en première ligne). Les requêtes qui produisent ces
-fichiers, avec les colonnes attendues, sont dans [RowSources.cs](../src/StructuraDB.Oracle/RowSources.cs).
+fichiers, avec les colonnes attendues, sont dans [RowSources.cs](../src/Schemathena.Oracle/RowSources.cs).

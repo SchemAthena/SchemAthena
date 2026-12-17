@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Schemathena.Core/Schemathena.Core.csproj" />
+    <Project Path="src/Schemathena.Data/Schemathena.Data.csproj" />
+    <Project Path="src/Schemathena.Oracle/Schemathena.Oracle.csproj" />
+    <Project Path="src/Schemathena.Web/Schemathena.Web.csproj" />
+    <Project Path="src/Schemathena.App/Schemathena.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Schemathena.Tests/Schemathena.Tests.csproj" />
+  </Folder>
+</Solution>

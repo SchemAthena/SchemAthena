@@ -4,7 +4,7 @@
 
 ### SweetAlert2 11.26.28
 
-Fichier : `src/StructuraDB/wwwroot/lib/sweetalert2.all.min.js` — <https://github.com/sweetalert2/sweetalert2>
+Fichier : `src/Schemathena.Web/wwwroot/lib/sweetalert2.all.min.js` — <https://github.com/sweetalert2/sweetalert2>
 
 ```text
 The MIT License (MIT)

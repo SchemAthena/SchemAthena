@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Schemathena.Web\Schemathena.Web.csproj" />
+    <ProjectReference Include="..\..\src\Schemathena.Oracle\Schemathena.Oracle.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\samples\demo-model\**" LinkBase="demo-model" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

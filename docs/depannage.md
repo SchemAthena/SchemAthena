@@ -2,7 +2,7 @@
 
 ## « Modification non autorisée depuis ce poste »
 
-Par défaut, seule la machine qui héberge StructuraDB peut modifier, et seulement par `localhost` ou `127.0.0.1`.
+Par défaut, seule la machine qui héberge SchemAthena peut modifier, et seulement par `localhost` ou `127.0.0.1`.
 Ouvrez le site à cette adresse, ou changez les [droits de modification](configuration.md#droits-de-modification).
 
 ## Le port est déjà utilisé
@@ -10,7 +10,7 @@ Ouvrez le site à cette adresse, ou changez les [droits de modification](configu
 Choisissez-en un autre :
 
 ```powershell
-.\structura.exe serve --urls http://localhost:8090
+.\schemathena.exe serve --urls http://localhost:8090
 ```
 
 ## Le site est vide alors que j'ai importé un modèle

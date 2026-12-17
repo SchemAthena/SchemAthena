@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <RootNamespace>Schemathena</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <Description>SchemAthena : dictionnaire de données et diagrammes, à intégrer dans une application ASP.NET Core.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\Schemathena.Core\Schemathena.Core.csproj" />
+    <ProjectReference Include="..\Schemathena.Data\Schemathena.Data.csproj" />
+    <PackageReference Include="Markdig" />
+    <!-- Apporte blazor.web.js à l'application hôte, même si elle n'a aucun composant Razor à elle. -->
+    <PackageReference Include="Microsoft.AspNetCore.App.Internal.Assets" />
+  </ItemGroup>
+
+  <!-- Pages de l'éditeur et de l'administration, servies par la bibliothèque. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Pages\*.html" LogicalName="%(Filename).html" />
+  </ItemGroup>
+
+</Project>

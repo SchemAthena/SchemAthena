@@ -21,7 +21,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Version de StructuraDB
+      label: Version de SchemAthena
       placeholder: 1.0.0
     validations:
       required: true
