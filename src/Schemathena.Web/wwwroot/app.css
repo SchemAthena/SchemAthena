@@ -1,0 +1,277 @@
+/* ============ SchemAthena — feuille de style ============ */
+
+*{box-sizing:border-box}
+html,body{margin:0;font:14px/1.5 var(--sans);background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased}
+body{background:
+  radial-gradient(900px 380px at 12% -80px,color-mix(in srgb,var(--ac) 14%,transparent),transparent 70%),
+  radial-gradient(700px 320px at 92% -60px,color-mix(in srgb,var(--ac2) 10%,transparent),transparent 70%),var(--bg);
+  background-attachment:fixed}
+::selection{background:color-mix(in srgb,var(--ac) 28%,transparent)}
+a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:2px}
+mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
+code{font-family:var(--mono)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:6px}
+*{scrollbar-width:thin;scrollbar-color:var(--bd2) transparent}
+
+main{max-width:1500px;margin:0 auto;padding:6px 24px 70px}
+
+/* ---------- formulaires et boutons ---------- */
+input,textarea,select,button{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--bd2);border-radius:8px;padding:6px 10px;transition:border-color .15s,box-shadow .15s,background .15s}
+input:hover,textarea:hover,select:hover{border-color:color-mix(in srgb,var(--ac) 40%,var(--bd2))}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent)}
+input::placeholder,textarea::placeholder{color:var(--mut);opacity:.8}
+textarea{width:100%;min-height:64px;resize:vertical}
+button{cursor:pointer;font-weight:500;background:var(--surface);box-shadow:0 1px 0 rgba(26,31,51,.04)}
+button:hover:not(:disabled){background:var(--surface2);border-color:var(--bd2)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:default;box-shadow:none}
+
+button.on{background:var(--ac-soft);color:var(--ac);border-color:color-mix(in srgb,var(--ac) 45%,transparent)}
+
+select{padding-right:28px}
+
+/* ---------- titres, textes ---------- */
+h2{display:flex;align-items:baseline;gap:10px;margin:14px 0 6px;font:700 24px var(--mono);letter-spacing:-.02em}
+h2 small{font:600 11px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ac);background:var(--ac-soft);padding:2px 9px;border-radius:999px}
+h3{display:flex;align-items:center;gap:8px;margin:26px 0 10px;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+h3::after{content:"";flex:1;height:1px;background:var(--bd)}
+h3 small{text-transform:none;letter-spacing:0;font-weight:400}
+.meta{color:var(--mut);font-size:12.5px}.sch{color:var(--mut);font-size:11px;font-weight:500}
+
+p.meta a{font-weight:500}
+
+/* ---------- mise en page ---------- */
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+
+/* ---------- tableaux ---------- */
+td b{font-family:var(--mono);font-size:12.5px;font-weight:600}
+td input{width:100%;padding:3px 6px;border-color:transparent;background:transparent;border-radius:6px}
+td input:hover{background:var(--surface2);border-color:transparent}td input:focus{background:var(--surface)}
+
+/* ---------- suggestions (recherche / ajout) ---------- */
+.sug{position:absolute;z-index:30;min-width:320px;max-height:280px;overflow:auto;padding:4px;background:var(--surface);border:1px solid var(--bd2);border-radius:10px;box-shadow:var(--shadow-lg)}
+.sug div{padding:6px 10px;border-radius:6px;cursor:pointer}.sug div:hover{background:var(--ac-soft)}
+
+/* ---------- diagrammes : barres d'outils ---------- */
+.seg{display:inline-flex;padding:3px;background:var(--surface2);border:1px solid var(--bd);border-radius:10px}
+.seg button{border:0;border-radius:7px;background:transparent;box-shadow:none;padding:5px 14px;color:var(--mut)}
+.seg button:hover:not(:disabled){background:var(--surface);color:var(--fg)}
+.seg button.on{background:var(--surface);color:var(--ac);box-shadow:var(--shadow);font-weight:600}
+
+.lg.up{color:var(--up);font-weight:600}.lg.down{color:var(--down);font-weight:600}
+
+/* ---------- diagrammes : canevas ---------- */
+.dgwrap{display:flex;gap:14px;align-items:stretch}
+.dg{display:block;width:100%;height:calc(100vh - 330px);min-height:440px;border:1px solid var(--bd);border-radius:var(--radius);cursor:grab;user-select:none;box-shadow:var(--shadow);
+  background-color:var(--surface);background-image:radial-gradient(color-mix(in srgb,var(--mut) 30%,transparent) 1px,transparent 1px);background-size:22px 22px}
+.dgwrap .dg{flex:1;min-width:0}
+.dg:active{cursor:grabbing}
+.dg .node{cursor:inherit}
+
+/* graphe des dépendances d'une table ; le dessin lui-même est dans diagram.css */
+.dg.graph{height:calc(100vh - 430px);min-height:360px}
+.dg.graph .node[role=link]{cursor:pointer}
+.dg.graph .node:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.graphbar>button{flex:none}
+.graphinfo{margin:-6px 0 10px}
+
+/* ---------- panneau de sélection ---------- */
+.panel{width:300px;flex:none;max-height:calc(100vh - 330px);min-height:200px;overflow:auto;padding:4px 16px 14px;background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius);box-shadow:var(--shadow)}
+.panel h4{display:flex;align-items:baseline;gap:8px;margin:12px 0 2px;font:700 16px var(--mono)}
+.panel h5{margin:16px 0 6px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.nb{margin:1px 0;padding:3px 8px 3px 10px;font:12px var(--mono);border-left:3px solid transparent;border-radius:0 6px 6px 0}.nb:hover{background:var(--surface2)}
+.nb.up{border-color:var(--up)}.nb.down{border-color:var(--down)}
+
+/* ---------- erreurs ---------- */
+#blazor-error-ui{display:none;position:fixed;inset:auto 16px 16px 16px;z-index:99;padding:12px 16px;background:var(--surface);color:var(--fg);border:1px solid var(--bad);border-left-width:5px;border-radius:var(--radius);box-shadow:var(--shadow-lg)}
+#blazor-error-ui .dismiss{cursor:pointer;float:right}
+
+/* ---------- petits écrans ---------- */
+@media(max-width:1000px){
+  main{padding:4px 14px 60px}
+  .dgwrap{flex-direction:column}.panel{width:auto;max-height:none}
+  .dg{height:calc(100vh - 360px);min-height:360px}
+  h2{font-size:20px;flex-wrap:wrap}
+}
+
+/* ---------- diagramme plein écran ---------- */
+main:has(.dgpage){max-width:none;padding:0 12px 12px}
+.dgpage{display:flex;flex-direction:column;height:calc(100vh - 58px);min-height:420px}
+.tb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 2px 6px}
+
+.tb button,.tb input{padding:3px 10px;font-size:12.5px}
+.tb .seg{padding:2px}.tb .seg button{padding:3px 10px}
+.tb .tt{font:700 16px var(--mono);letter-spacing:-.02em}
+.tb .back{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--surface2);color:var(--fg);font-size:16px}
+.tb .back:hover{background:var(--ac-soft);text-decoration:none}
+
+.tb .sep{width:1px;align-self:stretch;margin:2px 4px;background:var(--bd2)}
+.tb .cnt{margin-left:auto}
+
+.fnd{position:relative;display:inline-block}.fnd input{width:130px}.fnd .sug{top:calc(100% + 4px);left:0}
+.helpbox{margin:0 2px 6px;padding:8px 12px;font-size:12.5px;line-height:1.7;background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius);box-shadow:var(--shadow)}
+.dgwrap{position:relative;flex:1;min-height:0}
+.dgwrap .dg{height:100%;min-height:0}
+.panel{position:absolute;right:12px;top:12px;width:min(300px,90%);max-height:calc(100% - 24px);min-height:0;box-shadow:var(--shadow-lg)}
+.panel .x{position:absolute;right:8px;top:8px;padding:0 7px;font-size:12px;border-radius:999px}
+.lg.ref{color:var(--ok);font-weight:600}
+
+.tlabel{font-size:16px;font-weight:600;margin:0 0 4px}
+.sysrow td{color:var(--mut)}
+@media(max-width:1000px){.dgwrap{flex-direction:row}.dgpage{height:calc(100vh - 110px)}.tb .cnt{margin-left:0}}
+
+/* onglets des résultats de recherche */
+.tabs{display:flex;gap:4px;margin:6px 0 0;border-bottom:1px solid var(--bd)}
+.tabs button{display:inline-flex;align-items:center;gap:8px;margin-bottom:-1px;padding:8px 16px;font-weight:600;color:var(--mut);background:transparent;border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;box-shadow:none}
+.tabs button:hover:not(:disabled){background:var(--surface2);color:var(--fg);border-color:transparent}
+.tabs button.on{color:var(--ac);background:var(--surface);border-color:var(--bd);box-shadow:0 -2px 0 var(--ac) inset}
+.tabs .n{padding:0 8px;font:600 11.5px var(--sans);color:var(--mut);background:var(--surface2);border-radius:999px;font-variant-numeric:tabular-nums}
+.tabs button.on .n{color:var(--ac);background:var(--ac-soft)}
+.tabpanel{padding-top:14px}
+.tabpanel table{border-top-left-radius:0}
+
+/* ---------- ajustements généraux ---------- */
+:root{--wrap:1480px;--pad:28px}
+html,body{font-size:14px;letter-spacing:.005em}
+main{max-width:var(--wrap);padding:22px var(--pad) 80px}
+main:has(.dgpage){padding:0 16px 14px}
+
+/* onglets */
+.tabs{margin-top:0;gap:2px}
+.tabs button{padding:10px 18px;font-size:13.5px}
+.tabpanel{padding-top:18px}
+td:first-child{white-space:nowrap}
+td .sch{margin:0 2px 0 8px;padding:1px 7px;font:600 10px var(--sans);letter-spacing:.03em;color:var(--mut);background:var(--surface2);border:1px solid var(--bd);border-radius:999px;vertical-align:1px}
+
+/* titres et textes de page */
+h2{margin:4px 0 8px;font-size:26px}
+.tlabel{margin:2px 0 6px;font-size:17px}
+p.meta{max-width:80ch;line-height:1.55}
+h3{margin:30px 0 12px}
+
+/* états vides */
+.tabpanel>p.meta{padding:28px;text-align:center;background:var(--surface);border:1px dashed var(--bd2);border-radius:var(--radius);max-width:none}
+/* champs et boutons : hauteur homogène */
+button,input,select{min-height:32px}
+.tb button,.tb input{min-height:28px}
+
+/* retour */
+main>p.meta:first-child a{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:13px}
+@media(max-width:1000px){:root{--pad:14px}.bar{flex-wrap:wrap}}
+
+/* ---- historique ---- */
+
+.step{padding:12px 0;border-bottom:1px solid var(--bd)}
+.step:last-child{border-bottom:0}
+.step .when{font-size:13.5px;margin-bottom:4px;padding:2px 8px;border-left:3px solid #94a3b8;border-radius:3px;font-weight:600;display:flex;align-items:center;gap:8px}
+.chg{list-style:none;margin:0;padding:0;font:12.5px/1.65 var(--mono, ui-monospace,Consolas,monospace)}
+.chg li{padding:1px 8px;border-left:3px solid transparent;border-radius:3px}
+.chg li.add{color:#0a7a3d;background:color-mix(in srgb,#16a34a 10%,transparent);border-left-color:#16a34a}
+.chg li.del{color:#b4232a;background:color-mix(in srgb,#dc2626 9%,transparent);border-left-color:#dc2626}
+.chg li.mod{color:#8a5a00;background:color-mix(in srgb,#d97706 10%,transparent);border-left-color:#d97706}
+.chg-add{color:#0a7a3d;font-weight:600;margin:2px 0}.chg-del{color:#b4232a;font-weight:600;margin:2px 0}
+:root[data-theme=dark] :is(.chg li.add,.chg-add){color:#4ade80}:root[data-theme=dark] :is(.chg li.del,.chg-del){color:#f87171}:root[data-theme=dark] .chg li.mod{color:#fbbf24}
+
+/* ---- historique : CHANGELOG.md ---- */
+.md{padding:4px 24px 20px;background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius);box-shadow:var(--shadow)}
+.md h1{font-size:22px;margin:14px 0 6px}
+.md h2{margin:22px 0 8px;padding-bottom:6px;font:700 16px var(--sans);color:var(--ac);border-bottom:1px solid var(--bd)}
+.md p{margin:6px 0}
+
+/* ---- relations (liste) ---- */
+.relsec{margin:0 0 26px}
+.relhead{display:flex;align-items:baseline;gap:10px;margin:16px 0 8px}
+.relhead h3{margin:0;font-size:15px}
+.relhead .n{padding:0 8px;font:600 11.5px var(--sans);color:var(--ac);background:var(--ac-soft);border-radius:999px}
+.rj{font:12px/1.6 ui-monospace,Consolas,monospace;color:var(--mut);white-space:nowrap}
+.relsec td .sch{margin-left:6px}
+
+
+/* ---- export ---- */
+.dlgroup{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
+
+/* ---- mise en page identique sur toutes les pages : pleine largeur, mêmes marges que les diagrammes ---- */
+:root{--pad:20px}
+main,main:has(.dgpage){max-width:none;padding-inline:var(--pad)}
+main{padding-top:16px;padding-bottom:40px}
+main:has(.dgpage){padding-top:0;padding-bottom:14px}
+@media(max-width:1000px){:root{--pad:12px}}
+
+
+.pagetitle{margin:0 0 12px;font-size:20px}.pagetitle .n{font-size:13px;color:var(--mut);font-weight:400;margin-left:6px}
+
+
+/* ---- Export : bouton unique + fenêtre de choix ---- */
+.dlbtn{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;font:600 13px var(--sans);color:var(--ac);background:var(--ac-soft);border:1px solid transparent;border-radius:8px;text-decoration:none;cursor:pointer}
+.dlbtn:hover{border-color:var(--ac);text-decoration:none}
+.dlbtn .xl{flex:none}
+.modal-bg{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--surface);border-radius:14px;box-shadow:0 24px 60px rgba(15,23,42,.35);width:min(460px,100%);padding:22px 24px;max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 14px;font-size:17px}
+.modal .grp{margin:14px 0 6px;font:700 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.modal .opt{display:flex;align-items:center;gap:10px;padding:9px 12px;margin:4px 0;border:1px solid var(--bd);border-radius:10px;cursor:pointer}
+.modal .opt:hover{border-color:var(--ac)}
+.modal .opt:has(input:checked){border-color:var(--ac);background:var(--ac-soft)}
+.modal .opt small{display:block;color:var(--mut);font-size:12px}
+.modal .opt .ico{display:inline-flex}
+.modal .opt .ico .xl{width:26px;height:26px}
+.modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.modal .btn2{padding:6px 14px;font:600 13px var(--sans);border:1px solid var(--bd2);border-radius:8px;background:var(--surface);cursor:pointer}
+.modal .dlbtn.go{background:var(--ac);color:#fff}
+
+.tb .mx{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut)}
+.tb .mx select{padding:3px 6px;font-size:12.5px}
+
+/* ---- Type de table : étiquettes et filtre multiple ---- */
+.cat{display:inline-block;padding:1px 9px;font:600 11px var(--sans);white-space:nowrap;border-radius:999px;border:1px solid var(--bd);color:var(--mut);background:var(--surface2);text-transform:none;letter-spacing:.02em}
+.cat.ref{color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,transparent);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.cats{display:inline-flex;gap:6px;flex-wrap:wrap}
+.cats button{padding:4px 12px;font:600 12.5px var(--sans);border-radius:999px;border:1px dashed var(--bd2);background:transparent;color:var(--mut);box-shadow:none;cursor:pointer}
+.cats button.on{border-style:solid;color:var(--ac);background:var(--ac-soft);border-color:var(--ac)}
+.cats button.on.ref{color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,transparent);border-color:var(--ok)}
+.cats button.on::before{content:"✓ "}
+
+/* panneau « Tables » d'un diagramme */
+.panel.tables{left:12px;right:auto;display:flex;flex-direction:column;gap:2px}
+.panel.tables > *{flex:none}
+.panel.tables .grp,.panel.tables .tl{display:flex;align-items:center;gap:6px}
+.panel.tables .grp{margin-top:8px}
+.panel.tables .grp b{flex:0 0 auto}
+.panel.tables .grp .eye{margin-left:auto}
+.panel.tables .tl{padding:1px 0 1px 10px}
+.panel.tables .tl a{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.panel.tables .eye{border:0;background:none;padding:0 4px;cursor:pointer}
+.panel.tables .off a,.panel.tables .eye.off{opacity:.35}
+p.edit{float:right;margin:0}
+h1:focus{outline:none}
+
+/* ---------- liste à gauche, contenu à droite (tables, diagrammes), comme l'éditeur ---------- */
+body:has(.split){height:100vh;display:flex;flex-direction:column;overflow:hidden}
+body:has(.split)>header{flex:none}
+body:has(.split)>main{flex:1;min-height:0;display:flex;max-width:none;margin:0;padding:0}
+.split{display:flex;flex:1;min-width:0}
+.side{width:270px;flex:none;display:flex;flex-direction:column;min-height:0;padding-top:10px;background:var(--surface);border-right:1px solid var(--bd)}
+.side .sf{display:flex;gap:6px;padding:0 10px 8px}
+.side .sf input,.side .sf select{flex:1;min-width:0;height:34px}
+.side .add{display:flex;align-items:center;justify-content:center;width:34px;height:34px;flex:none;border-radius:8px;background:var(--ac);color:#fff;font-size:18px}
+.side .add:hover{text-decoration:none;filter:brightness(1.08)}
+.side .items{flex:1;overflow:auto;border-top:1px solid var(--bd)}
+.side .d{display:flex;justify-content:space-between;align-items:center;gap:8px;height:28px;padding:0 12px 0 14px;color:var(--fg);font-size:13px;white-space:nowrap}
+.side .d>span:first-child{overflow:hidden;text-overflow:ellipsis}
+.side .d .meta{flex:none;font-size:11px}
+.side .d:hover{background:var(--surface2);text-decoration:none}
+.side .d.on{background:var(--ac-soft);color:var(--ac);font-weight:600}
+.side .grp{display:flex;justify-content:space-between;align-items:center;width:100%;height:28px;min-height:28px;padding:0 12px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);background:transparent;border:0;border-radius:0;box-shadow:none}
+.side .foot{padding:8px 12px;border-top:1px solid var(--bd)}
+.content{flex:1;min-width:0;overflow:auto;padding:16px 20px 40px}
+.content:has(.dgpage){display:flex;flex-direction:column;overflow:hidden;padding:0 16px 14px}
+.content .dgpage{flex:1;height:auto;min-height:0}
+.titlebar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.titlebar .pagetitle{margin:0}
+@media(max-width:800px){.side{width:200px}}
+/* arborescence : éléments en retrait sous leur schéma */
+.side .d.leaf{position:relative;padding-left:32px}
+.side .d.leaf::before{content:"";position:absolute;left:18px;top:0;bottom:0;border-left:1px solid var(--bd2)}
+.side .d.leaf::after{content:"";position:absolute;left:18px;top:50%;width:8px;border-top:1px solid var(--bd2)}
+.nothing{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:50vh;text-align:center}
+.nothing b{font-size:16px}

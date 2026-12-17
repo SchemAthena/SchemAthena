@@ -1,0 +1,41 @@
+@inject IJSRuntime JS
+@* Pied de grille : nombre de lignes par page (mémorisé dans le navigateur) et navigation. *@
+@if (Total > Schemathena.Components.Paging.Sizes[0])
+{
+    var pages = P.Pages(Total);
+    <div class="pager">
+        <span class="count">@((P.Page - 1) * P.Size + 1)–@Math.Min(P.Page * P.Size, Total) sur @Total</span>
+        <label>Par page <select @onchange="OnSize">
+            @foreach (var s in Schemathena.Components.Paging.Sizes) { <option value="@s" selected="@(s == P.Size)">@s</option> }
+        </select></label>
+        <button type="button" title="Première page" disabled="@(P.Page <= 1)" @onclick="() => Go(1)">«</button>
+        <button type="button" title="Page précédente" disabled="@(P.Page <= 1)" @onclick="() => Go(P.Page - 1)">‹</button>
+        <span>Page @P.Page / @pages</span>
+        <button type="button" title="Page suivante" disabled="@(P.Page >= pages)" @onclick="() => Go(P.Page + 1)">›</button>
+        <button type="button" title="Dernière page" disabled="@(P.Page >= pages)" @onclick="() => Go(pages)">»</button>
+    </div>
+}
+
+@code {
+    const string Key = "schemathena.pageSize";   // partagée avec l'administration
+    [Parameter, EditorRequired] public Paging P { get; set; } = default!;
+    [Parameter] public int Total { get; set; }
+    [Parameter] public EventCallback Changed { get; set; }
+
+    Task Go(int page) { P.Page = page; return Changed.InvokeAsync(); }
+
+    async Task OnSize(ChangeEventArgs e)
+    {
+        if (!int.TryParse(e.Value?.ToString(), out var size) || !Schemathena.Components.Paging.Sizes.Contains(size)) return;
+        P.Size = size; P.Page = 1;
+        await JS.InvokeVoidAsync("localStorage.setItem", Key, size.ToString());
+        await Changed.InvokeAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var saved = await JS.InvokeAsync<string?>("localStorage.getItem", Key);
+        if (int.TryParse(saved, out var size) && size != P.Size && Schemathena.Components.Paging.Sizes.Contains(size)) { P.Size = size; await Changed.InvokeAsync(); }
+    }
+}

@@ -1,0 +1,64 @@
+@* Bouton « Exporter » unique : ouvre une fenêtre qui demande quoi exporter (portée + format) puis propose le téléchargement. *@
+<button type="button" class="dlbtn" title="Exporter le dictionnaire de données" @onclick="() => open = true">
+    <img class="xl" src="_content/Schemathena.Web/icons/excel.svg" alt="" width="20" height="20" /> Exporter
+</button>
+
+@if (open)
+{
+    <div class="modal-bg" @onclick="Close" @onkeydown="Key">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="exp-t" @onclick:stopPropagation="true">
+            <h3 id="exp-t">Exporter le dictionnaire de données</h3>
+
+            <div class="grp">Que voulez-vous exporter ?</div>
+            @for (var i = 0; i < Scopes.Count; i++)
+            {
+                var k = i;
+                <label class="opt"><input type="radio" name="exp-scope" checked="@(scope == k)" @onchange="() => scope = k" />
+                    <span><b>@Scopes[k].Label</b>@if (Scopes[k].Detail != null) { <small>@Scopes[k].Detail</small> }</span></label>
+            }
+
+            <div class="grp">Format</div>
+            @for (var i = 0; i < Formats.Length; i++)
+            {
+                var k = i; var f = Formats[k];
+                <label class="opt"><input type="radio" name="exp-fmt" checked="@(fmt == k)" @onchange="() => fmt = k" />
+                    <span class="ico"><img class="xl" src="@(f.Excel ? "_content/Schemathena.Web/icons/excel.svg" : "_content/Schemathena.Web/icons/csv.svg")" alt="" /></span>
+                    <span><b>@f.Label</b><small>@f.Detail</small></span></label>
+            }
+
+            <div class="actions">
+                <button type="button" class="btn2" @onclick="Close">Annuler</button>
+                <a class="dlbtn go" href="@Url" download data-enhance-nav="false" @onclick="Close">Télécharger</a>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    /// <summary>Portées proposées : libellé, détail (ex. nombre de tables) et paramètres d'adresse (schema=…&amp;filtre=… ou table=…).</summary>
+    [Parameter, EditorRequired] public List<ExportScope> Scopes { get; set; } = new();
+
+    public record ExportScope(string Label, string? Detail, string Query);
+    record Fmt(string Label, string Detail, string Path, bool Excel);
+    static readonly Fmt[] Formats =
+    {
+        new("Excel (.xlsx)", "2 feuilles : Tables et Colonnes", "xlsx", true),
+        new("CSV — colonnes", "une ligne par colonne", "csv", false),
+        new("CSV — tables", "une ligne par table", "csv&vue=tables", false),
+    };
+
+    bool open; int scope, fmt;
+
+    string Url
+    {
+        get
+        {
+            var s = Scopes.Count == 0 ? "" : Scopes[Math.Min(scope, Scopes.Count - 1)].Query;
+            var p = Formats[fmt].Path.Split("&", 2);
+            return $"export/dictionnaire/{p[0]}?{s}{(p.Length > 1 ? "&" + p[1] : "")}";
+        }
+    }
+
+    void Close() => open = false;
+    void Key(KeyboardEventArgs e) { if (e.Key == "Escape") Close(); }
+}

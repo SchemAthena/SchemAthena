@@ -8,13 +8,13 @@ Pour un changement important, ouvrez d'abord une issue afin d'en discuter.
 Il faut le SDK .NET 10 ou plus récent. Aucun outil JavaScript n'est nécessaire.
 
 ```powershell
-dotnet test StructuraDB.slnx
+dotnet test Schemathena.slnx
 ```
 ```powershell
-dotnet run --project src/StructuraDB.App -- import samples/demo-model --data ./data
+dotnet run --project src/Schemathena.App -- import samples/demo-model --data ./data
 ```
 ```powershell
-dotnet run --project src/StructuraDB.App -- serve --data ./data
+dotnet run --project src/Schemathena.App -- serve --data ./data
 ```
 
 ## Proposer un changement

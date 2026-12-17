@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <base href="__BASE__">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SchemAthena — Éditeur de diagrammes</title>
+  <link rel="icon" type="image/svg+xml" href="_content/Schemathena.Web/favicon.svg">
+  <script src="_content/Schemathena.Web/theme.js"></script>
+  <link rel="stylesheet" href="_content/Schemathena.Web/header.css">
+  <link rel="stylesheet" href="_content/Schemathena.Web/diagram.css">
+  <link rel="stylesheet" href="_content/Schemathena.Web/editor/editor.css">
+  <link rel="stylesheet" href="_content/Schemathena.Web/popups.css">
+</head>
+<body>
+__HEADER__
+  <div id="app">
+  <aside id="side">
+    <div class="row"><input id="filter" placeholder="Filtrer…" autocomplete="off"><button id="bnew" class="pri" title="Nouveau diagramme">+</button></div>
+    <div id="list"></div>
+    <div class="foot"><span id="model" class="meta"></span><button id="breload" title="Relire la base (après une synchro ou un import)">⟳</button></div>
+  </aside>
+
+  <section id="main">
+    <div id="bar">
+      <b id="title">Aucun diagramme ouvert</b>
+      <a id="bshow" title="Voir en consultation" hidden>Voir</a>
+      <span class="sep"></span>
+      <button id="bsave" class="pri" title="Enregistrer (Ctrl+S)">Enregistrer</button>
+      <button id="bundo" title="Annuler (Ctrl+Z)">↶</button>
+      <button id="bredo" title="Rétablir (Ctrl+Y)">↷</button>
+      <span class="sep"></span>
+      <span class="seg" id="tools">
+        <button data-tool="select" title="Sélectionner / déplacer (V)">➚ Sélection</button>
+        <button data-tool="link" title="Créer un lien : cliquer l'origine puis la destination (L)">⤳ Lien</button>
+        <button data-tool="group" title="Groupe : dessiner un cadre ; le déplacer emporte son contenu (G)">⬚ Groupe</button>
+        <button data-tool="rect" title="Rectangle (R)">▭</button>
+        <button data-tool="ellipse" title="Ellipse (E)">◯</button>
+        <button data-tool="note" title="Note / commentaire (N)">🗈 Note</button>
+        <button data-tool="text" title="Texte libre (T)">A Texte</button>
+      </span>
+      <span class="sep"></span>
+      <button id="badd" title="Ajouter des tables (A)">+ Tables</button>
+      <button id="bnewtable" title="Créer une table et l'ajouter au diagramme">Nouvelle table</button>
+      <button id="brelated" title="Ajouter les tables liées à la sélection">+ Liées</button>
+      <button id="bdel" title="Retirer la sélection du diagramme (Suppr)">✕</button>
+      <span class="sep"></span>
+      <button id="bspread" title="Écarter les tables qui se chevauchent (annulable)">Aérer</button>
+      <button id="bfit" title="Voir tout le diagramme">Ajuster</button>
+      <button id="bzin" title="Zoom +">＋</button>
+      <button id="bzout" title="Zoom −">－</button>
+      <label class="chk" title="Aligner sur une grille de 10"><input type="checkbox" id="snap" checked> Grille</label>
+      <span class="sep"></span>
+      <button id="bversions">Versions</button>
+      <button id="bsvg" title="Télécharger en SVG">SVG</button>
+      <button id="bpng" title="Télécharger en image PNG">PNG</button>
+    </div>
+    <div id="viewbar">
+      <span class="meta">Affichage :</span>
+      <label class="chk"><input type="checkbox" id="vkeys"> Clés</label>
+      <label class="chk"><input type="checkbox" id="vdata"> Données</label>
+      <label class="chk"><input type="checkbox" id="vtypes"> Types</label>
+      <label class="chk"><input type="checkbox" id="vlabels"> Libellés</label>
+      <label>Lignes max <select id="vmax"><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="30">30</option><option value="50">50</option><option value="0">Toutes</option></select></label>
+      <label>Texte <select id="vtext"><option value="100">100 %</option><option value="125">125 %</option><option value="150">150 %</option><option value="175">175 %</option></select></label>
+      <span class="meta" id="hint"></span>
+    </div>
+    <div id="stage">
+      <svg id="svg" viewBox="0 0 1000 600" preserveAspectRatio="xMinYMin meet" tabindex="0"></svg>
+      <aside id="props"></aside>
+    </div>
+  </section>
+  </div>
+
+  <div id="toast"></div>
+  <script src="_content/Schemathena.Web/lib/sweetalert2.all.min.js"></script>
+  <script type="module" src="_content/Schemathena.Web/editor/editor.js"></script>
+</body>
+</html>

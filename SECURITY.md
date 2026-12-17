@@ -7,7 +7,7 @@ précisant la version, les étapes pour reproduire et l'effet constaté.
 
 Seule la dernière version reçoit des corrections.
 
-## À savoir avant d'exposer StructuraDB
+## À savoir avant d'exposer SchemAthena
 
 - Il n'y a pas de comptes utilisateurs : la consultation est ouverte à quiconque atteint le site.
 - Par défaut, seule la machine hôte peut modifier. Derrière un relais, lisez

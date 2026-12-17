@@ -1,11 +1,11 @@
-# StructuraDB
+# SchemAthena
 
 **Français** · [English](README.en.md)
 
 Dictionnaire de données et diagrammes de bases : consultez les tables, dessinez les diagrammes, suivez les versions
 du modèle et synchronisez-le depuis Oracle. Le tout en .NET 10, avec une base SQLite embarquée.
 
-![Un diagramme dans StructuraDB](docs/images/diagramme.jpg)
+![Un diagramme dans SchemAthena](docs/images/diagramme.jpg)
 
 - **Consulter** : recherche, fiches de tables, relations, export du dictionnaire.
 - **Dessiner** : éditeur de diagrammes dans le navigateur, export SVG et PNG.
@@ -16,7 +16,7 @@ du modèle et synchronisez-le depuis Oracle. Le tout en .NET 10, avec une base S
 ## Installer
 
 Téléchargez l'exécutable pour Windows ou Linux sur la
-[page des versions](https://github.com/mikuznewycz/StructuraDB/releases), lancez-le et ouvrez <http://localhost:5080>.
+[page des versions](https://github.com/mikuznewycz/SchemAthena/releases), lancez-le et ouvrez <http://localhost:5080>.
 Docker et les autres possibilités sont décrits dans [Installation](docs/installation.md).
 
 ## Démarrer depuis les sources
@@ -25,10 +25,10 @@ Il faut le [SDK .NET 10](https://dotnet.microsoft.com/download) ou plus récent.
 puis lancez le site :
 
 ```powershell
-dotnet run --project src/StructuraDB.App -- import samples/demo-model --data ./data
+dotnet run --project src/Schemathena.App -- import samples/demo-model --data ./data
 ```
 ```powershell
-dotnet run --project src/StructuraDB.App -- serve --data ./data
+dotnet run --project src/Schemathena.App -- serve --data ./data
 ```
 
 Le site est sur <http://localhost:5080>. Pour partir de zéro, sautez l'import et créez vos tables dans
@@ -46,14 +46,14 @@ Le site est sur <http://localhost:8020>, accessible depuis votre machine seuleme
 ### Exécutable autonome
 
 ```powershell
-dotnet publish src/StructuraDB.App -c Release -r win-x64 --self-contained -o publish
+dotnet publish src/Schemathena.App -c Release -r win-x64 --self-contained -o publish
 ```
 
-Rien à installer sur le poste cible : lancez `publish\structura.exe`. La base est créée dans `publish\data`.
+Rien à installer sur le poste cible : lancez `publish\schemathena.exe`. La base est créée dans `publish\data`.
 
 ## Avant d'exposer le site
 
-StructuraDB n'a pas de comptes utilisateurs. La consultation est ouverte à quiconque atteint le site, et seule la
+SchemAthena n'a pas de comptes utilisateurs. La consultation est ouverte à quiconque atteint le site, et seule la
 machine hôte peut modifier par défaut. Derrière un relais ou sur un réseau, lisez
 [Droits de modification](docs/configuration.md#droits-de-modification).
 
@@ -61,16 +61,16 @@ machine hôte peut modifier par défaut. Derrière un relais ou sur un réseau, 
 
 | Commande | Effet |
 |---|---|
-| `structura [serve]` | lance le site |
-| `structura import <dossier\|zip> [--replace]` | charge un modèle |
-| `structura export <dossier\|fichier.zip>` | écrit le modèle (sauvegarde, git) |
-| `structura version [--comment …] [--version …] [--dry-run] [--force]` | fige une version du modèle |
-| `structura sync <utilisateur> <hote:port/service> <SCHEMAS> [--dry-run] [--prune]` | synchronise depuis Oracle |
-| `structura sync-csv <dossier> <SCHEMAS> [--dry-run] [--prune]` | synchronise depuis des CSV |
-| `structura normalize-schemas` | applique les noms de schéma aux tables présentes |
+| `schemathena [serve]` | lance le site |
+| `schemathena import <dossier\|zip> [--replace]` | charge un modèle |
+| `schemathena export <dossier\|fichier.zip>` | écrit le modèle (sauvegarde, git) |
+| `schemathena version [--comment …] [--version …] [--dry-run] [--force]` | fige une version du modèle |
+| `schemathena sync <utilisateur> <hote:port/service> <SCHEMAS> [--dry-run] [--prune]` | synchronise depuis Oracle |
+| `schemathena sync-csv <dossier> <SCHEMAS> [--dry-run] [--prune]` | synchronise depuis des CSV |
+| `schemathena normalize-schemas` | applique les noms de schéma aux tables présentes |
 
 Options communes : `--data <dossier>`, `--db <connexion>`, `--provider <nom>`.
-Depuis les sources, remplacez `structura` par `dotnet run --project src/StructuraDB.App --`.
+Depuis les sources, remplacez `schemathena` par `dotnet run --project src/Schemathena.App --`.
 
 ## Documentation
 
@@ -86,11 +86,11 @@ Depuis les sources, remplacez `structura` par `dotnet run --project src/Structur
 
 | Dossier | Contenu |
 |---|---|
-| `src/StructuraDB.Core` | modèle, comparaison, versions, export |
-| `src/StructuraDB.Data` | base embarquée et fournisseurs de bases |
-| `src/StructuraDB.Oracle` | lecture du catalogue Oracle et fusion |
-| `src/StructuraDB` | bibliothèque intégrable : pages, éditeur, administration |
-| `src/StructuraDB.App` | exécutable `structura` |
+| `src/Schemathena.Core` | modèle, comparaison, versions, export |
+| `src/Schemathena.Data` | base embarquée et fournisseurs de bases |
+| `src/Schemathena.Oracle` | lecture du catalogue Oracle et fusion |
+| `src/Schemathena.Web` | bibliothèque intégrable : pages, éditeur, administration |
+| `src/Schemathena.App` | exécutable `schemathena` |
 | `samples` | modèle de démonstration |
 | `tests` | tests automatisés |
 

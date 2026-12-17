@@ -1,0 +1,31 @@
+<header>
+    <a class="brand" href="tables">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+            <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f46e5" /><stop offset="1" stop-color="#7c3aed" /></linearGradient></defs>
+            <rect width="32" height="32" rx="8" fill="url(#lg)" />
+            <path d="M10 11h12M10 11v10M22 11v10M10 21h12" stroke="#fff" stroke-opacity=".55" stroke-width="1.5" fill="none" />
+            <circle cx="10" cy="11" r="3" fill="#fff" /><circle cx="22" cy="11" r="3" fill="#fff" /><circle cx="10" cy="21" r="3" fill="#fff" /><circle cx="22" cy="21" r="3" fill="#fff" />
+        </svg>
+        SchemAthena
+    </a>
+    <nav>
+        <a href="tables">Tables</a>
+        <a href="diagrammes">Diagrammes</a>
+        <a href="historique">Historique</a>
+        <a href="admin">Administration</a>
+    </nav>
+    <form class="search" action="tables" method="get" role="search">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6" /><path d="M14 14l4 4" /></svg>
+        <input type="search" name="q" placeholder="Rechercher…" autocomplete="off">
+    </form>
+    <details class="theme">
+        <summary title="Thème : clair, sombre ou automatique" aria-label="Choisir le thème">
+            <img class="t-light" src="_content/Schemathena.Web/icons/theme-light.svg" alt="" /><img class="t-dark" src="_content/Schemathena.Web/icons/theme-dark.svg" alt="" /><img class="t-auto" src="_content/Schemathena.Web/icons/theme-auto.svg" alt="" />
+        </summary>
+        <div class="choices" role="group" aria-label="Thème">
+            <button type="button" data-set-theme="light"><img src="_content/Schemathena.Web/icons/theme-light.svg" alt="" />Clair</button>
+            <button type="button" data-set-theme="dark"><img src="_content/Schemathena.Web/icons/theme-dark.svg" alt="" />Sombre</button>
+            <button type="button" data-set-theme="auto" title="Suit le réglage du système"><img src="_content/Schemathena.Web/icons/theme-auto.svg" alt="" />Auto</button>
+        </div>
+    </details>
+</header>

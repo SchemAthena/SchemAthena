@@ -1,25 +1,25 @@
 # Configuration
 
-StructuraDB a deux sortes de réglages : ceux de l'application (où est la base, qui peut modifier) et ceux du modèle
+SchemAthena a deux sortes de réglages : ceux de l'application (où est la base, qui peut modifier) et ceux du modèle
 (conventions de nommage), enregistrés dans la base avec les tables.
 
 ## Réglages de l'application
 
-Section `StructuraDB` de `appsettings.json`, ou variables d'environnement (`StructuraDB__Editing=None`).
+Section `Schemathena` de `appsettings.json`, ou variables d'environnement (`Schemathena__Editing=None`).
 
 | Clé | Défaut | Rôle |
 |---|---|---|
 | `Provider` | `sqlite` | moteur de base |
-| `ConnectionString` | vide | vide = fichier `structuradb.db` dans `DataDirectory` |
+| `ConnectionString` | vide | vide = fichier `schemathena.db` dans `DataDirectory` (ou `structuradb.db`, l'ancien nom, s'il y est seul) |
 | `DataDirectory` | `data` | relatif au dossier de l'application |
 | `Editing` | `Local` | qui peut modifier, voir ci-dessous |
-| `Path` | vide | chemin de montage, exécutable seul (par exemple `/structura`) |
+| `Path` | vide | chemin de montage, exécutable seul (par exemple `/schemathena`) |
 
 L'adresse d'écoute est la clé `Urls`, hors de la section (`http://localhost:5080` par défaut), ou l'option `--urls`.
 
 ## Droits de modification
 
-StructuraDB n'a **pas de comptes utilisateurs**. La consultation est ouverte à quiconque atteint le site.
+SchemAthena n'a **pas de comptes utilisateurs**. La consultation est ouverte à quiconque atteint le site.
 L'éditeur et l'administration dépendent de `Editing` :
 
 | Valeur | Qui peut modifier |
@@ -69,7 +69,7 @@ Un nom exact passe avant un motif, puis le premier motif l'emporte. La correspon
 suivantes ; pour l'appliquer aux tables déjà présentes :
 
 ```powershell
-structura normalize-schemas
+schemathena normalize-schemas
 ```
 
 ## Tables ignorées
@@ -86,7 +86,7 @@ Dans une application hôte, une base gérée par EF Core s'ajoute en référenç
 DatabaseProviders.Register("sqlserver", (options, cs) => options.UseSqlServer(cs));
 ```
 
-avec `Provider=sqlserver` et `ConnectionString`. La table `StructuraDocuments` est créée au besoin. Seul SQLite est
+avec `Provider=sqlserver` et `ConnectionString`. La table `SchemathenaDocuments` est créée au besoin. Seul SQLite est
 fourni et testé. Pour un stockage non relationnel, implémentez `IDocumentStore` (cinq méthodes) et affectez `o.Store`.
 
 Pour passer d'une base à l'autre : `export`, puis `import`.

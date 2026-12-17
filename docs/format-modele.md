@@ -32,7 +32,7 @@ Une table, réduite à l'essentiel :
 ## Import
 
 ```powershell
-structura import <dossier|fichier.zip>
+schemathena import <dossier|fichier.zip>
 ```
 
 L'import complète la base et écrase les éléments de même nom. Avec `--replace`, tout ce qui n'est pas dans la source
@@ -41,7 +41,7 @@ est supprimé. Si un fichier est illisible, rien n'est importé.
 ## Export
 
 ```powershell
-structura export <dossier|fichier.zip>
+schemathena export <dossier|fichier.zip>
 ```
 
 L'export vers un dossier ne supprime pas les fichiers déjà présents : videz-le d'abord pour que les suppressions

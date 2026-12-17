@@ -1,15 +1,15 @@
 services:
-  structuradb:
+  schemathena:
     build: .
-    image: structuradb
+    image: schemathena
     ports:
       - "127.0.0.1:8020:8080"   # accessible depuis cette machine seulement
     environment:
       # Vu du conteneur, les requêtes ne sont jamais « locales » : la modification est ouverte à tous ceux
       # qui atteignent le port, d'où le port lié à 127.0.0.1 ci-dessus. Pour l'exposer au réseau, passer à None.
-      StructuraDB__Editing: Everyone
+      Schemathena__Editing: Everyone
     volumes:
-      - structuradb-data:/data
+      - structuradb-data:/data   # nom d'origine, gardé pour retrouver les données existantes
 
 volumes:
   structuradb-data:

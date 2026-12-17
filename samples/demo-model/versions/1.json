@@ -1,0 +1,80 @@
+{
+  "version": "1",
+  "date": "2026-12-17T18:57:59.9596321+01:00",
+  "comment": "Tables du modèle de démo",
+  "initial": false,
+  "tables": 8,
+  "diagrams": 2,
+  "items": [
+    {
+      "kind": "table",
+      "id": "STOCK.ENTREPOT",
+      "op": "added",
+      "columns": 3,
+      "lines": []
+    },
+    {
+      "kind": "table",
+      "id": "STOCK.NIVEAU_STOCK",
+      "op": "added",
+      "columns": 4,
+      "lines": []
+    },
+    {
+      "kind": "table",
+      "id": "VENTES.CATEGORIE",
+      "op": "added",
+      "columns": 4,
+      "lines": []
+    },
+    {
+      "kind": "table",
+      "id": "VENTES.CLIENT",
+      "op": "added",
+      "columns": 6,
+      "lines": []
+    },
+    {
+      "kind": "table",
+      "id": "VENTES.COMMANDE",
+      "op": "added",
+      "columns": 6,
+      "lines": []
+    },
+    {
+      "kind": "table",
+      "id": "VENTES.LIGNE_COMMANDE",
+      "op": "added",
+      "columns": 5,
+      "lines": []
+    },
+    {
+      "kind": "table",
+      "id": "VENTES.PAYS",
+      "op": "added",
+      "columns": 3,
+      "lines": []
+    },
+    {
+      "kind": "table",
+      "id": "VENTES.PRODUIT",
+      "op": "added",
+      "columns": 7,
+      "lines": []
+    },
+    {
+      "kind": "diagram",
+      "id": "COMMANDES",
+      "op": "added",
+      "columns": 6,
+      "lines": []
+    },
+    {
+      "kind": "diagram",
+      "id": "STOCKS",
+      "op": "added",
+      "columns": 3,
+      "lines": []
+    }
+  ]
+}
