@@ -1,15 +1,15 @@
 @* Bouton « Exporter » unique : ouvre une fenêtre qui demande quoi exporter (portée + format) puis propose le téléchargement. *@
-<button type="button" class="dlbtn" title="Exporter le dictionnaire de données" @onclick="() => open = true">
-    <img class="xl" src="_content/Schemathena.Web/icons/excel.svg" alt="" width="20" height="20" /> Exporter
+<button type="button" class="dlbtn" title="@Tr("export.title")" @onclick="() => open = true">
+    <img class="xl" src="_content/Schemathena.Web/icons/excel.svg" alt="" width="20" height="20" /> @Tr("export.button")
 </button>
 
 @if (open)
 {
     <div class="modal-bg" @onclick="Close" @onkeydown="Key">
         <div class="modal" role="dialog" aria-modal="true" aria-labelledby="exp-t" @onclick:stopPropagation="true">
-            <h3 id="exp-t">Exporter le dictionnaire de données</h3>
+            <h3 id="exp-t">@Tr("export.title")</h3>
 
-            <div class="grp">Que voulez-vous exporter ?</div>
+            <div class="grp">@Tr("export.what")</div>
             @for (var i = 0; i < Scopes.Count; i++)
             {
                 var k = i;
@@ -17,18 +17,18 @@
                     <span><b>@Scopes[k].Label</b>@if (Scopes[k].Detail != null) { <small>@Scopes[k].Detail</small> }</span></label>
             }
 
-            <div class="grp">Format</div>
+            <div class="grp">@Tr("export.format")</div>
             @for (var i = 0; i < Formats.Length; i++)
             {
                 var k = i; var f = Formats[k];
                 <label class="opt"><input type="radio" name="exp-fmt" checked="@(fmt == k)" @onchange="() => fmt = k" />
                     <span class="ico"><img class="xl" src="@(f.Excel ? "_content/Schemathena.Web/icons/excel.svg" : "_content/Schemathena.Web/icons/csv.svg")" alt="" /></span>
-                    <span><b>@f.Label</b><small>@f.Detail</small></span></label>
+                    <span><b>@Tr(f.Label)</b><small>@Tr(f.Detail)</small></span></label>
             }
 
             <div class="actions">
-                <button type="button" class="btn2" @onclick="Close">Annuler</button>
-                <a class="dlbtn go" href="@Url" download data-enhance-nav="false" @onclick="Close">Télécharger</a>
+                <button type="button" class="btn2" @onclick="Close">@Tr("common.cancel")</button>
+                <a class="dlbtn go" href="@Url" download data-enhance-nav="false" @onclick="Close">@Tr("export.download")</a>
             </div>
         </div>
     </div>
@@ -42,9 +42,9 @@
     record Fmt(string Label, string Detail, string Path, bool Excel);
     static readonly Fmt[] Formats =
     {
-        new("Excel (.xlsx)", "2 feuilles : Tables et Colonnes", "xlsx", true),
-        new("CSV — colonnes", "une ligne par colonne", "csv", false),
-        new("CSV — tables", "une ligne par table", "csv&vue=tables", false),
+        new("export.xlsx", "export.xlsxDetail", "xlsx", true),
+        new("export.csvColumns", "export.csvColumnsDetail", "csv", false),
+        new("export.csvTables", "export.csvTablesDetail", "csv&vue=tables", false),
     };
 
     bool open; int scope, fmt;

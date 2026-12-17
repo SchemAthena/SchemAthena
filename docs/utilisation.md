@@ -22,6 +22,11 @@ téléchargent l'image.
 Le bouton illustré, en haut à droite, propose **Clair**, **Sombre** ou **Auto** (réglage du système). Le choix est mémorisé
 dans le navigateur.
 
+## Changer de langue
+
+Le bouton **EN** (ou **FR**), à côté du thème, passe l'interface en anglais (ou en français) et revient à la même page.
+Le choix est mémorisé dans un cookie. La langue par défaut se règle dans la [configuration](configuration.md#langue).
+
 ## Lire un diagramme
 
 | Geste ou signe | Effet ou sens |

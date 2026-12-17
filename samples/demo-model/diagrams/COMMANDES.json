@@ -4,12 +4,6 @@
   "description": "Du client à la ligne de commande.",
   "tables": [
     {
-      "id": "VENTES.PAYS",
-      "x": 20,
-      "y": 20,
-      "width": 240
-    },
-    {
       "id": "VENTES.CLIENT",
       "x": 340,
       "y": 20,

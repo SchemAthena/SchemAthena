@@ -4,15 +4,15 @@
 {
     var pages = P.Pages(Total);
     <div class="pager">
-        <span class="count">@((P.Page - 1) * P.Size + 1)–@Math.Min(P.Page * P.Size, Total) sur @Total</span>
-        <label>Par page <select @onchange="OnSize">
+        <span class="count">@Tr("pager.range", (P.Page - 1) * P.Size + 1, Math.Min(P.Page * P.Size, Total), Total)</span>
+        <label>@Tr("pager.perPage") <select @onchange="OnSize">
             @foreach (var s in Schemathena.Components.Paging.Sizes) { <option value="@s" selected="@(s == P.Size)">@s</option> }
         </select></label>
-        <button type="button" title="Première page" disabled="@(P.Page <= 1)" @onclick="() => Go(1)">«</button>
-        <button type="button" title="Page précédente" disabled="@(P.Page <= 1)" @onclick="() => Go(P.Page - 1)">‹</button>
-        <span>Page @P.Page / @pages</span>
-        <button type="button" title="Page suivante" disabled="@(P.Page >= pages)" @onclick="() => Go(P.Page + 1)">›</button>
-        <button type="button" title="Dernière page" disabled="@(P.Page >= pages)" @onclick="() => Go(pages)">»</button>
+        <button type="button" title="@Tr("pager.first")" disabled="@(P.Page <= 1)" @onclick="() => Go(1)">«</button>
+        <button type="button" title="@Tr("pager.previous")" disabled="@(P.Page <= 1)" @onclick="() => Go(P.Page - 1)">‹</button>
+        <span>@Tr("pager.page", P.Page, pages)</span>
+        <button type="button" title="@Tr("pager.next")" disabled="@(P.Page >= pages)" @onclick="() => Go(P.Page + 1)">›</button>
+        <button type="button" title="@Tr("pager.last")" disabled="@(P.Page >= pages)" @onclick="() => Go(pages)">»</button>
     </div>
 }
 

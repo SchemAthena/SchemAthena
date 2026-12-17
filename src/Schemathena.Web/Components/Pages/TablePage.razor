@@ -8,13 +8,13 @@
 
 @if (T is null)
 {
-    <p class="meta"><a href="tables">← Tables</a></p>
-    <p>Table introuvable : @Id</p>
+    <p class="meta"><a href="tables">← @Tr("common.tables")</a></p>
+    <p>@Tr("table.notFound", Id)</p>
 }
 else
 {
     var cols = T.Visible(keys, data, system);
-    @if (CanEdit) { <p class="edit"><FullLink Href="@("admin#table=" + Uri.EscapeDataString(T.Id))">✎ Modifier la table</FullLink></p> }
+    @if (CanEdit) { <p class="edit"><FullLink Href="@("admin#table=" + Uri.EscapeDataString(T.Id))">✎ @Tr("admin.editTable")</FullLink></p> }
     <h2>
         @T.Code <small>@T.Schema</small>
         <small><CategoryBadge Category="T.Category()" /></small>
@@ -26,26 +26,26 @@ else
     var by = Store.ReferencedBy(T.Id).Where(x => x.Child.Id != T.Id).GroupBy(x => x.Child.Id).ToList();
     var ds = Store.DiagramsOf(T.Id).OrderBy(d => d.Code).ToList();
     <div class="tabs" role="tablist">
-        <button role="tab" class="@(tab == "c" ? "on" : "")" @onclick='() => SetTab("c")'>Colonnes <span class="n">@T.Columns.Count</span></button>
-        <button role="tab" class="@(tab == "i" ? "on" : "")" @onclick='() => SetTab("i")'>Index <span class="n">@T.Indexes.Count</span></button>
-        <button role="tab" class="@(tab == "r" ? "on" : "")" @onclick='() => SetTab("r")'>Références <span class="n">@(T.ForeignKeys.Select(f => f.ParentId).Distinct(StringComparer.OrdinalIgnoreCase).Count() + by.Count)</span></button>
-        <button role="tab" class="@(tab == "g" ? "on" : "")" @onclick='() => SetTab("g")'>Graphe</button>
-        <button role="tab" class="@(tab == "d" ? "on" : "")" @onclick='() => SetTab("d")'>Diagrammes <span class="n">@ds.Count</span></button>
-        <button role="tab" class="@(tab == "h" ? "on" : "")" @onclick='() => SetTab("h")'>Historique</button>
+        <button role="tab" class="@(tab == "c" ? "on" : "")" @onclick='() => SetTab("c")'>@Tr("common.columns") <span class="n">@T.Columns.Count</span></button>
+        <button role="tab" class="@(tab == "i" ? "on" : "")" @onclick='() => SetTab("i")'>@Tr("common.index") <span class="n">@T.Indexes.Count</span></button>
+        <button role="tab" class="@(tab == "r" ? "on" : "")" @onclick='() => SetTab("r")'>@Tr("table.references") <span class="n">@(T.ForeignKeys.Select(f => f.ParentId).Distinct(StringComparer.OrdinalIgnoreCase).Count() + by.Count)</span></button>
+        <button role="tab" class="@(tab == "g" ? "on" : "")" @onclick='() => SetTab("g")'>@Tr("table.graph")</button>
+        <button role="tab" class="@(tab == "d" ? "on" : "")" @onclick='() => SetTab("d")'>@Tr("nav.diagrams") <span class="n">@ds.Count</span></button>
+        <button role="tab" class="@(tab == "h" ? "on" : "")" @onclick='() => SetTab("h")'>@Tr("nav.history")</button>
     </div>
     <div class="tabpanel">
     @if (tab == "c")
     {
         <div class="bar" style="margin-top:0">
             <span class="seg">
-                <button class="@(keys ? "on" : "")" @onclick="() => Toggle(0)" title="Clés primaires et étrangères">Clés</button>
-                <button class="@(data ? "on" : "")" @onclick="() => Toggle(1)" title="Colonnes de données">Données</button>
-                <button class="@(system ? "on" : "")" @onclick="() => Toggle(2)" title="@(Conventions.Current.SystemColumns.Count > 0 ? string.Join(", ", Conventions.Current.SystemColumns) : "Aucune colonne système définie")">Système</button>
+                <button class="@(keys ? "on" : "")" @onclick="() => Toggle(0)" title="@Tr("common.keysTitle")">@Tr("common.keys")</button>
+                <button class="@(data ? "on" : "")" @onclick="() => Toggle(1)" title="@Tr("common.dataTitle")">@Tr("common.data")</button>
+                <button class="@(system ? "on" : "")" @onclick="() => Toggle(2)" title="@(Conventions.Current.SystemColumns.Count > 0 ? string.Join(", ", Conventions.Current.SystemColumns) : Tr("table.noSystem"))">@Tr("common.system")</button>
             </span>
-            <span class="dlgroup"><ExportButton Scopes="@(new List<ExportButton.ExportScope> { new("Cette table", T.Id, "table=" + Uri.EscapeDataString(T.Id)) })" /></span>
+            <span class="dlgroup"><ExportButton Scopes="@(new List<ExportButton.ExportScope> { new(Tr("table.thisTable"), T.Id, "table=" + Uri.EscapeDataString(T.Id)) })" /></span>
         </div>
         <table>
-            <thead><tr><SortTh S="so" Key="colonne" Label="Colonne" Changed="Resort" /><SortTh S="so" Key="libelle" Label="Libellé" Changed="Resort" /><SortTh S="so" Key="type" Label="Type" Changed="Resort" /><SortTh S="so" Key="null" Label="Null" Changed="Resort" /><th>Index</th><th>FK →</th><SortTh S="so" Key="commentaire" Label="Commentaire" Changed="Resort" /></tr></thead>
+            <thead><tr><SortTh S="so" Key="colonne" Label="@Tr("common.column")" Changed="Resort" /><SortTh S="so" Key="libelle" Label="@Tr("common.label")" Changed="Resort" /><SortTh S="so" Key="type" Label="@Tr("common.type")" Changed="Resort" /><SortTh S="so" Key="null" Label="Null" Changed="Resort" /><th>@Tr("common.index")</th><th>FK →</th><SortTh S="so" Key="commentaire" Label="@Tr("common.comment")" Changed="Resort" /></tr></thead>
             <tbody>
             @foreach (var col in pg.Slice(so.Apply(cols, CK).ToList(), string.Join("|", Id, Shown, so.ToParam())))
             {
@@ -60,7 +60,7 @@ else
                         {
                             var p = f.Columns.First(x => x.Child == col.Code).Parent;
                             @if (Store.Table(f.ParentId) != null) { <div><a href="@Urls.Table(f.ParentId)">@f.ParentTable.@p</a></div> }
-                            else { <div><i title="hors périmètre">@f.ParentId.@p</i></div> }
+                            else { <div><i title="@Tr("common.outOfScope")">@f.ParentId.@p</i></div> }
                         }
                     </td>
                     <td>@col.Comment</td>
@@ -72,15 +72,15 @@ else
     }
     else if (tab == "i")
     {
-        @if (T.Indexes.Count == 0) { <p class="meta">Aucun index.</p> }
+        @if (T.Indexes.Count == 0) { <p class="meta">@Tr("table.noIndex")</p> }
         else
         {
             <table>
-                <thead><tr><SortTh S="so" Key="index" Label="Index" Changed="Resort" /><SortTh S="so" Key="unique" Label="Unique" Changed="Resort" /><th>Colonnes (dans l’ordre)</th></tr></thead>
+                <thead><tr><SortTh S="so" Key="index" Label="@Tr("common.index")" Changed="Resort" /><SortTh S="so" Key="unique" Label="@Tr("table.unique")" Changed="Resort" /><th>@Tr("table.indexColumns")</th></tr></thead>
                 <tbody>
                 @foreach (var ix in so.Apply(T.Indexes, IK))
                 {
-                    <tr><td>@(ix.Unique ? "🔹 " : "🔸 ")@ix.Name</td><td>@(ix.Unique ? "Oui" : "")</td><td>@string.Join(", ", ix.Columns)</td></tr>
+                    <tr><td>@(ix.Unique ? "🔹 " : "🔸 ")@ix.Name</td><td>@(ix.Unique ? Tr("common.yes") : "")</td><td>@string.Join(", ", ix.Columns)</td></tr>
                 }
                 </tbody>
             </table>
@@ -93,26 +93,26 @@ else
     else if (tab == "g")
     {
         <Relations Table="T" Cap="relCap" Direction="relDir" Depth="relDepth" Keys="relKeys" OnOpen="OpenGraph">
-            <span class="seg" title="Sens des relations à suivre">
-                <button class="@(relDir == GraphDirection.Up ? "on" : "")" @onclick="() => relDir = GraphDirection.Up" title="Ce que la table référence">← Référencées</button>
-                <button class="@(relDir == GraphDirection.Both ? "on" : "")" @onclick="() => relDir = GraphDirection.Both">Les deux</button>
-                <button class="@(relDir == GraphDirection.Down ? "on" : "")" @onclick="() => relDir = GraphDirection.Down" title="Ce qui référence la table">La référencent →</button>
+            <span class="seg" title="@Tr("table.directionTitle")">
+                <button class="@(relDir == GraphDirection.Up ? "on" : "")" @onclick="() => relDir = GraphDirection.Up" title="@Tr("table.upTitle")">← @Tr("graph.up")</button>
+                <button class="@(relDir == GraphDirection.Both ? "on" : "")" @onclick="() => relDir = GraphDirection.Both">@Tr("table.both")</button>
+                <button class="@(relDir == GraphDirection.Down ? "on" : "")" @onclick="() => relDir = GraphDirection.Down" title="@Tr("table.downTitle")">@Tr("graph.down") →</button>
             </span>
-            <span class="meta">Niveaux</span>
+            <span class="meta">@Tr("table.levels")</span>
             <span class="seg">
                 @foreach (var n in Enumerable.Range(1, DependencyGraph.MaxDepth))
                 {
-                    <button class="@(relDepth == n ? "on" : "")" @onclick="() => relDepth = n" title="@(n == 1 ? "Relations directes" : "Relations jusqu'à " + n + " tables de distance")">@n</button>
+                    <button class="@(relDepth == n ? "on" : "")" @onclick="() => relDepth = n" title="@(n == 1 ? Tr("table.direct") : Tr("table.distance", n))">@n</button>
                 }
             </span>
-            <span class="meta">Tables par niveau</span>
+            <span class="meta">@Tr("table.perLevel")</span>
             <span class="seg">
                 @foreach (var c in new[] { 15, 30, 60, 1000 })
                 {
-                    <button class="@(relCap == c ? "on" : "")" @onclick="() => SetCap(c)">@(c == 1000 ? "Toutes" : c.ToString())</button>
+                    <button class="@(relCap == c ? "on" : "")" @onclick="() => SetCap(c)">@(c == 1000 ? Tr("common.all") : c.ToString())</button>
                 }
             </span>
-            <button class="@(relKeys ? "on" : "")" @onclick="() => relKeys = !relKeys" title="Afficher les clés primaires et étrangères">Clés</button>
+            <button class="@(relKeys ? "on" : "")" @onclick="() => relKeys = !relKeys" title="@Tr("table.showKeys")">@Tr("common.keys")</button>
         </Relations>
     }
     else if (tab == "h")
@@ -121,11 +121,11 @@ else
     }
     else
     {
-        @if (ds.Count == 0) { <p class="meta">Cette table n'est dans aucun diagramme.</p> }
+        @if (ds.Count == 0) { <p class="meta">@Tr("table.noDiagram")</p> }
         else
         {
             <table>
-                <thead><tr><SortTh S="so" Key="code" Label="Diagramme" Changed="Resort" /><SortTh S="so" Key="nom" Label="Nom" Changed="Resort" /><SortTh S="so" Key="tables" Label="Tables" Changed="Resort" Class="num" /></tr></thead>
+                <thead><tr><SortTh S="so" Key="code" Label="@Tr("common.diagram")" Changed="Resort" /><SortTh S="so" Key="nom" Label="@Tr("common.name")" Changed="Resort" /><SortTh S="so" Key="tables" Label="@Tr("common.tables")" Changed="Resort" Class="num" /></tr></thead>
                 <tbody>
                 @foreach (var d in so.Apply(ds, DK)) { <tr><td><a href="@Urls.Diagram(d.Code)">@d.Code</a></td><td>@d.Name</td><td class="num">@d.Tables.Count</td></tr> }
                 </tbody>
@@ -207,5 +207,5 @@ else
         return comp.Count > 0 ? s + " " + string.Join(",", comp) : s;
     }
 
-    string IndexTip(ColumnDef c) => string.Join(" ; ", IndexHits(c).Select(x => x.Ix.Name + (x.Ix.Unique ? " (unique)" : "") + " — colonne " + (x.Pos + 1) + "/" + x.Ix.Columns.Count));
+    string IndexTip(ColumnDef c) => string.Join(" ; ", IndexHits(c).Select(x => x.Ix.Name + (x.Ix.Unique ? " (" + Tr("table.unique").ToLowerInvariant() + ")" : "") + " — " + Tr("table.columnPos", x.Pos + 1, x.Ix.Columns.Count)));
 }

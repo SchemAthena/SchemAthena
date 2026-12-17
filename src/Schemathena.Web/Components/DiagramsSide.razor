@@ -5,12 +5,12 @@
 
 <aside class="side">
     <div class="sf">
-        <FilterInput @bind-Value="Filter" Placeholder="Filtrer…" />
-        @if (CanEdit) { <FullLink class="add" Href="admin#newdiagram" title="Nouveau diagramme">+</FullLink> }
+        <FilterInput @bind-Value="Filter" Placeholder="@Tr("common.filter")" />
+        @if (CanEdit) { <FullLink class="add" Href="admin#newdiagram" title="@Tr("common.newDiagram")">+</FullLink> }
     </div>
     <div class="sf">
-        <select value="@State.DiagramSchema" @onchange="OnSchema" aria-label="Schéma">
-            <option value="">Tous les schémas</option>
+        <select value="@State.DiagramSchema" @onchange="OnSchema" aria-label="@Tr("common.schema")">
+            <option value="">@Tr("common.allSchemas")</option>
             @foreach (var s in Store.Diagrams.Select(d => d.CategoryName).Distinct().Order()) { <option value="@s">@s</option> }
         </select>
     </div>
@@ -30,7 +30,7 @@
             }
         }
     </div>
-    <div class="foot meta">@rows.Count diagramme(s)</div>
+    <div class="foot meta">@Tr("common.diagramsCount", rows.Count)</div>
 </aside>
 
 @code {

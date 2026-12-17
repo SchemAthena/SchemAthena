@@ -23,7 +23,7 @@ public static class SchemaNames
     {
         var map = JsonSerializer.Deserialize<Dictionary<string, string?>>(json) ?? new();
         if (map.Any(x => string.IsNullOrWhiteSpace(x.Key) || string.IsNullOrWhiteSpace(x.Value)))
-            throw new JsonException("Un nom de compte ou de schéma est vide.");
+            throw new JsonException(Texts.Tr("err.emptySchemaName"));
         return map.Select(x => (x.Key.Trim(), x.Value!.Trim().ToUpperInvariant())).ToList();
     }
 

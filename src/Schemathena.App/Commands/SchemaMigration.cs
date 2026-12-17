@@ -23,7 +23,7 @@ internal static class SchemaMigration
                 {
                     var (from, to) = (t.Id, schema + "." + t.Code);
                     if (store.Table(to) is { } other && other != t)
-                        Console.WriteLine($"  ⚠ {from} conservée : {to} existe déjà.");
+                        Console.WriteLine("  ⚠ " + Texts.Tr("cli.migrateKept", from, to));
                     else
                     {
                         store.RemoveTable(from);
@@ -35,7 +35,7 @@ internal static class SchemaMigration
                 if (changed) store.SaveTable(t);
             }
         });
-        Console.WriteLine($"{moved} tables déplacées, {fks} clés étrangères corrigées.");
+        Console.WriteLine(Texts.Tr("cli.migrated", moved, fks));
         return 0;
     }
 }

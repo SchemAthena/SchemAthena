@@ -62,7 +62,7 @@ public class ModelStore
         static void Read<T>(IDocumentStore s, string collection)
         {
             foreach (var d in s.All(collection))
-                try { _ = JsonSerializer.Deserialize<T>(d.Content, Json) ?? throw new JsonException("document vide"); }
+                try { _ = JsonSerializer.Deserialize<T>(d.Content, Json) ?? throw new JsonException(Texts.Tr("err.emptyDocument")); }
                 catch (JsonException e) { throw new JsonException($"{collection}/{d.Key} : {e.Message}", e); }
         }
         Read<TableDef>(source, Collections.Tables);

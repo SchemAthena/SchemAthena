@@ -25,10 +25,10 @@ public class DependencyGraphTests
     public void Depth_follows_relations_in_the_chosen_direction_only()
     {
         var store = Samples.Demo();
-        var up = DependencyGraph.Build(store, store.Table("VENTES.COMMANDE")!, GraphDirection.Up, 3, 15);
-        Assert.Equal(new Dictionary<string, int> { ["VENTES.COMMANDE"] = 0, ["VENTES.CLIENT"] = -1, ["VENTES.PAYS"] = -2 }, Levels(up));
-        var down = DependencyGraph.Build(store, store.Table("VENTES.PAYS")!, GraphDirection.Down, 3, 15);
-        Assert.Equal(3, Levels(down)["VENTES.LIGNE_COMMANDE"]);
+        var up = DependencyGraph.Build(store, store.Table("VENTES.LIGNE_COMMANDE")!, GraphDirection.Up, 3, 15);
+        Assert.Equal(new Dictionary<string, int> { ["VENTES.LIGNE_COMMANDE"] = 0, ["VENTES.COMMANDE"] = -1, ["VENTES.PRODUIT"] = -1, ["VENTES.CLIENT"] = -2, ["VENTES.CATEGORIE"] = -2 }, Levels(up));
+        var down = DependencyGraph.Build(store, store.Table("VENTES.CATEGORIE")!, GraphDirection.Down, 3, 15);
+        Assert.Equal(2,Levels(down)["VENTES.LIGNE_COMMANDE"]);
     }
 
     [Fact]

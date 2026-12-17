@@ -2,6 +2,20 @@
 
 Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## 2.1.0
+
+**Docker :** le volume `structuradb-data` devient `schemathena-data`. Avant la mise à jour, copiez vos données :
+`docker run --rm -v structuradb-data:/from -v schemathena-data:/to alpine cp -a /from/. /to/`
+
+- Interface en anglais ou en français : bouton **EN** / **FR** dans l'en-tête (choix gardé dans un cookie), langue par
+  défaut avec le réglage `Schemathena:Language` ou l'option `--lang`. Les textes sont dans
+  `src/Schemathena.Core/Resources/i18n/{fr,en}.json`.
+- Ligne de commande, rapport de synchro, exports et historique dans la langue choisie.
+- Documentation en anglais dans `docs/en`.
+- En-tête : drapeau sur le bouton de langue, icônes soleil / lune / auto pour le thème.
+- Historique : une ligne par table ajoutée, supprimée ou ignorée (`+`, `-`, `~`) et compteurs colorés dans le résumé.
+- Modèle de démo : version 2 (table et colonne ajoutées, table et colonne supprimées).
+
 ## 2.0.0
 
 **StructuraDB devient SchemAthena.** Sauvegardez votre modèle avant la mise à jour, puis suivez

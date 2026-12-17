@@ -36,7 +36,7 @@ internal static class AdminEndpoints
                 var p = Versioning.Preview(store, r.Version, r.Comment);
                 if (commit)
                 {
-                    if (Versioning.IsEmpty(p) && !r.Force) return Results.Text("Aucun changement depuis la dernière version : rien à versionner.", statusCode: 409);
+                    if (Versioning.IsEmpty(p) && !r.Force) return Results.Text(Texts.Tr("err.noChange"), statusCode: 409);
                     Versioning.Commit(store, p);
                 }
                 return Results.Json(new { p.Version, p.Summary, empty = Versioning.IsEmpty(p), items = p.Entry.Items.Take(500) }, ModelStore.Json);
@@ -56,12 +56,12 @@ internal static class AdminEndpoints
             buffer.Position = 0;
             MemoryDocumentStore source;
             try { source = Exchange.Unzip(buffer); }
-            catch (InvalidDataException) { return Results.Text("Ce fichier n'est pas une archive zip.", statusCode: 400); }
+            catch (InvalidDataException) { return Results.Text(Texts.Tr("err.notZip"), statusCode: 400); }
             if (Collections.All.All(c => !source.All(c).Any()))
-                return Results.Text("Rien à importer dans l'archive (dossiers « tables/ », « diagrams/ »… attendus).", statusCode: 400);
+                return Results.Text(Texts.Tr("err.nothingToImport"), statusCode: 400);
             int count;
             try { count = store.Import(source, replace == true); }
-            catch (System.Text.Json.JsonException e) { return Results.Text("Fichier illisible dans l'archive : " + e.Message, statusCode: 400); }
+            catch (System.Text.Json.JsonException e) { return Results.Text(Texts.Tr("err.unreadable", e.Message), statusCode: 400); }
             return Results.Json(new { documents = count, tables = store.Tables.Count, diagrams = store.Diagrams.Count });
         });
         api.MapPost("/reload", () => { store.Load(); return Results.Ok(); });
@@ -77,7 +77,7 @@ internal static class AdminEndpoints
             else
             {
                 try { if (name == SchemaNames.Setting) SchemaNames.Parse(text); else Conventions.Parse(text); }
-                catch (System.Text.Json.JsonException e) { return Results.Text("Réglage invalide : " + e.Message, statusCode: 400); }
+                catch (System.Text.Json.JsonException e) { return Results.Text(Texts.Tr("err.invalidSetting", e.Message), statusCode: 400); }
                 store.Documents.Put(Collections.Settings, name, text);
             }
             store.Load();

@@ -34,7 +34,12 @@ Le wiki est recopié depuis `docs` à chaque changement sur `main`.
 
 ## Règles du projet
 
-- L'interface, les messages et les commentaires sont en français ; les noms dans le code sont en anglais.
+- L'interface et les messages sont traduits : aucun texte visible écrit en dur. Ajoutez la clé dans
+  `src/Schemathena.Core/Resources/i18n/fr.json` **et** `en.json`, puis utilisez `Tr("clé")` (C#, Razor),
+  `{{clé}}` (pages HTML de `Pages/`) ou `t('clé')` (scripts, importé de `i18n.js`). Voir
+  [Langue](docs/configuration.md#langue).
+- Les commentaires sont en français ; les noms dans le code sont en anglais.
+- La documentation existe en français (`docs/`) et en anglais (`docs/en/`) : mettez les deux à jour.
 - Rien de propre à une organisation dans le code : noms de schéma et conventions passent par les
   [réglages du modèle](docs/configuration.md).
 - N'utilisez que des données fictives dans les exemples, les tests et les captures d'écran.

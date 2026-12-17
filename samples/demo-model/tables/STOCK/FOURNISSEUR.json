@@ -1,0 +1,14 @@
+{
+  "schema": "STOCK",
+  "code": "FOURNISSEUR",
+  "label": "Fournisseur",
+  "comment": "Fournisseurs qui approvisionnent les entrepôts.",
+  "columns": [
+    { "code": "ID_FOURNISSEUR", "type": "NUMBER(6)", "mandatory": true, "label": "Identifiant", "comment": "", "default": "" },
+    { "code": "NOM", "type": "VARCHAR2(120 CHAR)", "mandatory": true, "label": "Raison sociale", "comment": "", "default": "" },
+    { "code": "EMAIL", "type": "VARCHAR2(200 CHAR)", "mandatory": false, "label": "E-mail de contact", "comment": "", "default": "" }
+  ],
+  "pk": [ "ID_FOURNISSEUR" ],
+  "indexes": [ { "name": "PK_FOURNISSEUR", "unique": true, "columns": [ "ID_FOURNISSEUR" ] } ],
+  "foreignKeys": []
+}

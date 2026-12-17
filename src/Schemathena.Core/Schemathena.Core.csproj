@@ -5,4 +5,9 @@
     <Description>SchemAthena : modèle, comparaison, versions et export.</Description>
   </PropertyGroup>
 
+  <!-- Traductions de l'interface (une langue par fichier), lues par Texts. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\i18n\*.json" LogicalName="Schemathena.i18n.%(Filename).json" />
+  </ItemGroup>
+
 </Project>

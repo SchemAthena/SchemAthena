@@ -34,6 +34,8 @@ public class SchemathenaOptions
     /// <summary>Dossier de la base embarquée, relatif à la racine de l'application.</summary>
     public string DataDirectory { get; set; } = "data";
     public EditingMode Editing { get; set; } = EditingMode.Local;
+    /// <summary>Langue de l'interface par défaut : « fr » ou « en ». Chaque visiteur peut en changer depuis l'en-tête (cookie).</summary>
+    public string Language { get; set; } = "fr";
     /// <summary>Règle propre à l'hôte, prioritaire sur Editing : ctx => ctx.User.IsInRole("dba").</summary>
     public Func<HttpContext, bool>? CanEdit { get; set; }
     /// <summary>Stockage fourni par l'hôte, à la place d'une base.</summary>
@@ -44,7 +46,7 @@ public class SchemathenaOptions
         if (Store != null) return Store;
         if (!string.IsNullOrWhiteSpace(ConnectionString)) return DatabaseProviders.Open(Provider, ConnectionString);
         if (!Provider.Equals("sqlite", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException($"La base « {Provider} » demande une chaîne de connexion ({Section}:ConnectionString).");
+            throw new InvalidOperationException(Texts.Tr("err.connectionString", Provider, Section));
         string file = Path.Combine(root, DataDirectory, "schemathena.db"), old = Path.Combine(root, DataDirectory, "structuradb.db");
         return DatabaseProviders.OpenSqliteFile(!File.Exists(file) && File.Exists(old) ? old : file);   // base d'avant le changement de nom
     }
@@ -53,7 +55,7 @@ public class SchemathenaOptions
     public static void RejectOldSection(IConfiguration configuration)
     {
         if (configuration.GetSection("StructuraDB").Exists())
-            throw new InvalidOperationException($"StructuraDB s'appelle maintenant SchemAthena : renommez la section « StructuraDB » de la configuration en « {Section} » (variables d'environnement : StructuraDB__… en {Section}__…).");
+            throw new InvalidOperationException(Texts.Tr("err.oldSection", Section));
     }
 }
 
@@ -87,6 +89,7 @@ public static class SchemathenaSetup
         var services = builder.Services;
         var options = services.AddOptions<SchemathenaOptions>().Bind(builder.Configuration.GetSection(SchemathenaOptions.Section));
         if (configure != null) options.Configure(configure);
+        options.PostConfigure(o => Texts.DefaultLanguage = Texts.Normalize(o.Language) ?? "fr");
         services.AddRazorComponents().AddInteractiveServerComponents();
         services.AddSingleton(sp =>
             new ModelStore(sp.GetRequiredService<IOptions<SchemathenaOptions>>().Value.OpenStore(sp.GetRequiredService<IHostEnvironment>().ContentRootPath)));
@@ -105,6 +108,7 @@ public static class SchemathenaSetup
         path = path.TrimEnd('/');
         if (path == "")
         {
+            app.Use(Localization.Middleware);
             app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
             app.UseAntiforgery();
             Endpoints(app);
@@ -114,6 +118,7 @@ public static class SchemathenaSetup
         {
             // l'hôte a pu associer une de ses routes (page « attrape-tout ») : on route à nouveau dans la branche
             branch.Use((ctx, next) => { ctx.SetEndpoint(null); ctx.Request.RouteValues.Clear(); return next(); });
+            branch.Use(Localization.Middleware);
             branch.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
             branch.UseRouting();
             branch.UseAntiforgery();
@@ -125,6 +130,7 @@ public static class SchemathenaSetup
     private static void Endpoints(IEndpointRouteBuilder e)
     {
         e.MapStaticAssets();
+        e.MapLocalization();
         e.MapExport();
         e.MapEditor();
         e.MapAdmin();

@@ -68,4 +68,4 @@ la lira plus, d'où l'intérêt de la sauvegarde. À changer à la main :
   `Schemathena__…` (l'application refuse de démarrer sinon) ;
 - la commande `structura` devient `schemathena` ;
 - dans une application hôte : `AddSchemathena`, `MapSchemathena`, et le paquet `Schemathena.Web` à la place de `StructuraDB` ;
-- avec `docker run`, gardez le nom de votre volume actuel (`-v structuradb-data:/data`).
+- avec `docker run`, utilisez le volume `schemathena-data` (`-v schemathena-data:/data`) après y avoir copié `structuradb-data` (voir le CHANGELOG 2.1.0).

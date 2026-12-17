@@ -17,7 +17,7 @@ internal static class EditorEndpoints
 
         // code : lettres (accents compris), chiffres, espace, . _ -
         var validCode = new Regex(@"^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,79}$");
-        IResult Invalid() => Results.BadRequest("Code invalide : lettres, chiffres, espace, point, tiret ou soulignement (80 caractères au plus).");
+        IResult Invalid() => Results.BadRequest(Texts.Tr("err.invalidCode"));
 
         var api = app.MapProtected("/editeur/api");
         api.MapGet("/info", () => new { tables = store.Tables.Count });
@@ -30,7 +30,7 @@ internal static class EditorEndpoints
         {
             if (!validCode.IsMatch(code)) return Invalid();
             var existing = store.Diagram(code);
-            if (create == true && existing != null) return Results.Conflict($"Le diagramme {existing.Code} existe déjà.");
+            if (create == true && existing != null) return Results.Conflict(Texts.Tr("err.diagramExists", existing.Code));
             d.Code = existing?.Code ?? code;
             store.SaveDiagram(d);
             return Results.Ok();
@@ -39,7 +39,7 @@ internal static class EditorEndpoints
         {
             if (store.Diagram(code) is not { } d) return Results.NotFound();
             if (!validCode.IsMatch(to)) return Invalid();
-            if (!code.Equals(to, StringComparison.OrdinalIgnoreCase) && store.Diagram(to) != null) return Results.Conflict($"Le diagramme {to} existe déjà.");
+            if (!code.Equals(to, StringComparison.OrdinalIgnoreCase) && store.Diagram(to) != null) return Results.Conflict(Texts.Tr("err.diagramExists", to));
             store.RenameDiagram(d.Code, to);
             return Results.Ok();
         });

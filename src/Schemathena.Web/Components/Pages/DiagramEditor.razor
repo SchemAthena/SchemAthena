@@ -11,56 +11,56 @@
 
 @if (W is null)
 {
-    <p class="meta"><a href="diagrammes">← Diagrammes</a></p>
-    <p>Diagramme introuvable : @Code</p>
+    <p class="meta"><a href="diagrammes">← @Tr("nav.diagrams")</a></p>
+    <p>@Tr("diagram.notFound", Code)</p>
 }
 else
 {
     <div class="dgpage">
     <div class="tb">
-        <a class="back" href="diagrammes" title="Retour à la liste des diagrammes">←</a>
+        <a class="back" href="diagrammes" title="@Tr("diagram.back")">←</a>
         <b class="tt">@W.Code</b>
         <span class="meta">@W.Name</span>
         <span class="cat">@W.CategoryName</span>
         @if (versions.Count > 0)
         {
-            <label class="mx" title="Version enregistrée du diagramme (la structure des tables affichée reste celle d'aujourd'hui)">Version
+            <label class="mx" title="@Tr("diagram.versionTitle")">@Tr("common.version")
                 <select value="@version" @onchange="OnVersion">
-                    <option value="">Actuelle</option>
+                    <option value="">@Tr("diagram.current")</option>
                     @foreach (var v in versions) { <option value="@v.Version" title="@v.Comment">@v.Version@(v.Comment == "" ? "" : " — " + Cut(v.Comment, 40))</option> }
                 </select>
             </label>
         }
-        @if (CanEdit) { <button class="on" @onclick="Edit" title="Ouvrir ce diagramme dans l'éditeur">Modifier</button> }
+        @if (CanEdit) { <button class="on" @onclick="Edit" title="@Tr("diagram.editTitle")">@Tr("common.edit")</button> }
         <span class="sep"></span>
-        <span class="seg" title="Colonnes affichées dans les tables (les colonnes système ne sont jamais affichées)">
-            <button class="@(kKeys && kData ? "on" : "")" @onclick="() => SetCols(true, true)" title="Toutes les colonnes (hors colonnes système)">Tout</button>
-            <button class="@(!kKeys && !kData ? "on" : "")" @onclick="() => SetCols(false, false)" title="Seulement l'en-tête de chaque table">Rien</button>
-            <button class="@(kKeys ? "on" : "")" @onclick="() => ToggleKind(0)" title="Clés primaires et étrangères (cumulable avec Données)">Clés</button>
-            <button class="@(kData ? "on" : "")" @onclick="() => ToggleKind(1)" title="Colonnes de données (cumulable avec Clés)">Données</button>
+        <span class="seg" title="@Tr("diagram.colsTitle")">
+            <button class="@(kKeys && kData ? "on" : "")" @onclick="() => SetCols(true, true)" title="@Tr("diagram.allTitle")">@Tr("diagram.allCols")</button>
+            <button class="@(!kKeys && !kData ? "on" : "")" @onclick="() => SetCols(false, false)" title="@Tr("diagram.noneTitle")">@Tr("diagram.noCols")</button>
+            <button class="@(kKeys ? "on" : "")" @onclick="() => ToggleKind(0)" title="@Tr("diagram.keysTitle")">@Tr("common.keys")</button>
+            <button class="@(kData ? "on" : "")" @onclick="() => ToggleKind(1)" title="@Tr("diagram.dataTitle")">@Tr("common.data")</button>
         </span>
-        <label class="mx" title="Nombre maximum de colonnes affichées par table (au-delà : défilement à la molette ou à la barre sur la table)">Lignes max
+        <label class="mx" title="@Tr("diagram.maxTitle")">@Tr("common.maxRows")
             <select value="@maxCols" @onchange="OnMax">
-                @foreach (var m in MaxChoices) { <option value="@m">@(m == 0 ? "Toutes" : m.ToString())</option> }
+                @foreach (var m in MaxChoices) { <option value="@m">@(m == 0 ? Tr("common.all") : m.ToString())</option> }
             </select>
         </label>
-        <label class="mx" title="Taille du texte dans les tables (les tables grandissent, leurs positions restent)">Texte
+        <label class="mx" title="@Tr("diagram.textTitle")">@Tr("common.text")
             <select value="@txt" @onchange="OnTxt">
                 @foreach (var m in TxtChoices) { <option value="@m">@m %</option> }
             </select>
         </label>
-        <button class="@(showTypes ? "on" : "")" @onclick="ToggleTypes" title="Type des colonnes et « NN » (obligatoire)">Types</button>
-        <button class="@(showLabels ? "on" : "")" @onclick="ToggleLabels" title="Afficher les libellés">Libellés</button>
-        <button class="@(spreadOn ? "on" : "")" @onclick="ToggleSpread" title="Écarter les tables qui se chevauchent (affichage seulement)">Aérer</button>
-        <button class="@(showList ? "on" : "")" @onclick="() => showList = !showList" title="Liste des tables : masquer, retrouver">Tables</button>
+        <button class="@(showTypes ? "on" : "")" @onclick="ToggleTypes" title="@Tr("diagram.typesTitle")">@Tr("common.types")</button>
+        <button class="@(showLabels ? "on" : "")" @onclick="ToggleLabels" title="@Tr("diagram.labelsTitle")">@Tr("common.labels")</button>
+        <button class="@(spreadOn ? "on" : "")" @onclick="ToggleSpread" title="@Tr("diagram.spreadTitle")">@Tr("common.spread")</button>
+        <button class="@(showList ? "on" : "")" @onclick="() => showList = !showList" title="@Tr("diagram.listTitle")">@Tr("common.tables")</button>
         <span class="seg">
-            <button @onclick="Fit" title="Voir tout le diagramme">Ajuster</button>
-            <button @onclick="() => Zoom(0.8)" title="Zoom +">＋</button>
-            <button @onclick="() => Zoom(1.25)" title="Zoom −">－</button>
-            <button @onclick="FocusSel" disabled="@(sel == "")" title="Centrer sur la table sélectionnée">⌖</button>
+            <button @onclick="Fit" title="@Tr("common.fitTitle")">@Tr("common.fit")</button>
+            <button @onclick="() => Zoom(0.8)" title="@Tr("common.zoomIn")">＋</button>
+            <button @onclick="() => Zoom(1.25)" title="@Tr("common.zoomOut")">－</button>
+            <button @onclick="FocusSel" disabled="@(sel == "")" title="@Tr("diagram.center")">⌖</button>
         </span>
         <span class="fnd">
-            <FilterInput @bind-Value="findQ" Placeholder="Trouver…" />
+            <FilterInput @bind-Value="findQ" Placeholder="@Tr("diagram.find")" />
             @if (FindResults.Count > 0)
             {
                 <div class="sug">
@@ -68,17 +68,17 @@ else
                 </div>
             }
         </span>
-        <span class="meta cnt">@Shown.Count tables · @linkCount liens</span>
-        <button @onclick="ExportSvg" title="Télécharger le diagramme en SVG">SVG</button>
-        <button @onclick="ExportPng" title="Télécharger le diagramme en image PNG">PNG</button>
-        <button class="@(help ? "on" : "")" @onclick="() => help = !help" title="Aide">?</button>
+        <span class="meta cnt">@Tr("diagram.count", Shown.Count, linkCount)</span>
+        <button @onclick="ExportSvg" title="@Tr("common.svgTitle")">SVG</button>
+        <button @onclick="ExportPng" title="@Tr("common.pngTitle")">PNG</button>
+        <button class="@(help ? "on" : "")" @onclick="() => help = !help" title="@Tr("diagram.help")">?</button>
     </div>
 
     @if (help)
     {
         <div class="helpbox">
-            icône clé = clé primaire · icône chaînon = clé étrangère · NN = obligatoire · survol d’une colonne ou d’un lien = la relation seule · <span class="lg up">bleu</span> = tables référencées par la sélection · <span class="lg down">orange</span> = tables qui la référencent ·
-            <span class="lg ref">en-tête vert</span> = table de référence · molette = zoom · double-clic = fiche · glisser = déplacer la vue · « Modifier » : ouvrir ce diagramme dans l'éditeur
+            @Tr("diagram.help1") <span class="lg up">@Tr("diagram.help.blue")</span> @Tr("diagram.help2") <span class="lg down">@Tr("diagram.help.orange")</span> @Tr("diagram.help3")
+            <span class="lg ref">@Tr("diagram.help.green")</span> @Tr("diagram.help4")
         </div>
     }
 
@@ -88,24 +88,24 @@ else
         @if (showList)
         {
             <aside class="panel tables">
-                <button class="x" @onclick="() => showList = false" title="Fermer le panneau">✕</button>
-                <h4>Tables <small class="sch">@(All.Count - hiddenIds.Count)/@All.Count</small></h4>
-                <FilterInput @bind-Value="listQ" Placeholder="Filtrer…" />
+                <button class="x" @onclick="() => showList = false" title="@Tr("diagram.closePanel")">✕</button>
+                <h4>@Tr("common.tables") <small class="sch">@(All.Count - hiddenIds.Count)/@All.Count</small></h4>
+                <FilterInput @bind-Value="listQ" Placeholder="@Tr("common.filter")" />
                 @foreach (var g in Listed.GroupBy(t => t.Schema).OrderBy(g => g.Key))
                 {
                     var members = g.ToList();
                     <div class="grp"><b>@g.Key</b> <span class="sch">@members.Count(t => !hiddenIds.Contains(t.Id))/@members.Count</span>
-                        <button class="eye @(members.All(t => hiddenIds.Contains(t.Id)) ? "off" : "")" @onclick="() => ToggleHidden(members)" title="Afficher ou masquer le schéma">👁</button></div>
+                        <button class="eye @(members.All(t => hiddenIds.Contains(t.Id)) ? "off" : "")" @onclick="() => ToggleHidden(members)" title="@Tr("diagram.toggleSchema")">👁</button></div>
                     @foreach (var t in members)
                     {
                         var one = t;
                         <div class="tl @(hiddenIds.Contains(t.Id) ? "off" : "")">
                             <a href="javascript:void(0)" @onclick="() => Focus(one.Id)" title="@t.Label">@t.Code</a>
-                            <button class="eye @(hiddenIds.Contains(t.Id) ? "off" : "")" @onclick="() => ToggleHidden(new() { one })" title="Afficher ou masquer">👁</button>
+                            <button class="eye @(hiddenIds.Contains(t.Id) ? "off" : "")" @onclick="() => ToggleHidden(new() { one })" title="@Tr("diagram.toggle")">👁</button>
                         </div>
                     }
                 }
-                @if (hiddenIds.Count > 0) { <div class="row"><button @onclick="ShowAll">Tout afficher</button></div> }
+                @if (hiddenIds.Count > 0) { <div class="row"><button @onclick="ShowAll">@Tr("diagram.showAll")</button></div> }
             </aside>
         }
         <svg @ref="svg" class="dg" viewBox="0 0 1000 600" preserveAspectRatio="xMinYMin meet"></svg>
@@ -113,17 +113,17 @@ else
         @if (sel != "" && SelT is { } st)
         {
             <aside class="panel">
-                <button class="x" @onclick="ClosePanel" title="Fermer le panneau">✕</button>
+                <button class="x" @onclick="ClosePanel" title="@Tr("diagram.closePanel")">✕</button>
                 <h4>@st.Code <small class="sch">@st.Schema</small></h4>
                 <CategoryBadge Category="st.Category()" />
                 @if (st.Label != "") { <div class="meta">@st.Label</div> }
                 @if (st.Comment != "" && st.Comment != st.Label) { <p class="meta">@Cut(st.Comment, 220)</p> }
-                <div class="row"><a href="@Urls.Table(st.Id)">Ouvrir la fiche</a></div>
-                <h5>Référence (@Parents.Count)</h5>
+                <div class="row"><a href="@Urls.Table(st.Id)">@Tr("diagram.openTable")</a></div>
+                <h5>@Tr("diagram.refsTo", Parents.Count)</h5>
                 @foreach (var x in Parents.Take(40)) { <div class="nb up">@NbRow(x)</div> }
-                <h5>Référencée par (@Children.Count)</h5>
+                <h5>@Tr("diagram.refsBy", Children.Count)</h5>
                 @foreach (var x in Children.Take(40)) { <div class="nb down">@NbRow(x)</div> }
-                @if (Children.Count > 40) { <div class="meta">… + @(Children.Count - 40) autres (fiche)</div> }
+                @if (Children.Count > 40) { <div class="meta">@Tr("diagram.more", Children.Count - 40)</div> }
             </aside>
         }
     </div>

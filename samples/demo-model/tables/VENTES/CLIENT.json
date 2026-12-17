@@ -43,14 +43,6 @@
       "label": "Créé le",
       "comment": "",
       "default": "SYSDATE"
-    },
-    {
-      "code": "UPDATED_AT",
-      "type": "DATE",
-      "mandatory": false,
-      "label": "Modifié le",
-      "comment": "",
-      "default": ""
     }
   ],
   "pk": [
@@ -79,18 +71,5 @@
       ]
     }
   ],
-  "foreignKeys": [
-    {
-      "name": "FK_CLIENT_PAYS",
-      "parentSchema": "VENTES",
-      "parentTable": "PAYS",
-      "columns": [
-        {
-          "child": "CODE_PAYS",
-          "parent": "CODE_PAYS"
-        }
-      ],
-      "onDelete": "NO ACTION"
-    }
-  ]
+  "foreignKeys": []
 }

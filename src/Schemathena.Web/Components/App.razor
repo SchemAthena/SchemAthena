@@ -1,7 +1,7 @@
 @inject NavigationManager Nav
 @inject SchemathenaAccess Access
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="@Texts.Language">
 
 <head>
     <meta charset="utf-8" />
@@ -10,6 +10,7 @@
     <ResourcePreloader />
     @* avant les styles : le bon thème dès le premier affichage *@
     <script src="@Assets["_content/Schemathena.Web/theme.js"]"></script>
+    <script src="texts.js"></script>
     <link rel="stylesheet" href="@Assets["_content/Schemathena.Web/header.css"]" />
     <link rel="stylesheet" href="@Assets["_content/Schemathena.Web/app.css"]" />
     <link rel="stylesheet" href="@Assets["_content/Schemathena.Web/grid.css"]" />

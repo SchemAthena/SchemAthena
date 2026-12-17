@@ -20,11 +20,11 @@ internal static class ExportEndpoints
                 .Where(t => !string.IsNullOrEmpty(table) || cats.Contains(t.Category()))
                 .Where(t => terms.Length == 0 || Hl.Match(t.Code + " " + t.Label + " " + t.Comment, terms))
                 .OrderBy(t => t.Schema).ThenBy(t => t.Code).ToList();
-            var name = "dictionnaire" + (!string.IsNullOrEmpty(table) ? "-" + table : !string.IsNullOrEmpty(schema) ? "-" + schema : "") + "-" + DateTime.Now.ToString("yyyy-MM-dd");
+            var name = Texts.Tr("xport.fileName") + (!string.IsNullOrEmpty(table) ? "-" + table : !string.IsNullOrEmpty(schema) ? "-" + schema : "") + "-" + DateTime.Now.ToString("yyyy-MM-dd");
             var cols = DictionaryExport.ColumnRows(tables); var tabs = DictionaryExport.TableRows(tables, store);
             return fmt.ToLowerInvariant() switch
             {
-                "xlsx" => Results.File(DictionaryExport.Xlsx(("Tables", DictionaryExport.TableHeaders, tabs), ("Colonnes", DictionaryExport.ColumnHeaders, cols)),
+                "xlsx" => Results.File(DictionaryExport.Xlsx((Texts.Tr("common.tables"), DictionaryExport.TableHeaders, tabs), (Texts.Tr("common.columns"), DictionaryExport.ColumnHeaders, cols)),
                             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", name + ".xlsx"),
                 "csv" => vue == "tables"
                             ? Results.File(DictionaryExport.Csv(DictionaryExport.TableHeaders, tabs), "text/csv; charset=utf-8", name + "-tables.csv")

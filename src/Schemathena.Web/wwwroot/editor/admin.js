@@ -1,4 +1,5 @@
 // Administration : tables, diagrammes, versions, import / export, tables ignorées, conventions.
+import { t as tx, locale } from '../i18n.js';
 import { h, api, ask, Popup, editTable, deleteTable, diagramForm, renameDiagram, deleteDiagram } from '../manage.js';
 
 const $ = (id) => document.getElementById(id);
@@ -41,9 +42,9 @@ function paged(key, rows, redraw) {
   const size = h('select', { onchange: (e) => { pageSize = +e.target.value; localStorage.setItem(SIZE_KEY, pageSize); Object.keys(pages).forEach((k) => (pages[k] = 1)); drawTables(); drawDiagrams(); drawVersions(); } },
     SIZES.map((n) => h('option', { value: n, selected: n === pageSize }, n)));
   $(key + 'pager').replaceChildren(...(rows.length <= SIZES[0] ? [] : [
-    h('span', { class: 'count' }, `${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, rows.length)} sur ${rows.length}`),
-    h('label', {}, 'Par page ', size),
-    go('«', 'Première page', 1), go('‹', 'Page précédente', page - 1), h('span', {}, `Page ${page} / ${count}`), go('›', 'Page suivante', page + 1), go('»', 'Dernière page', count),
+    h('span', { class: 'count' }, tx('pager.range', (page - 1) * pageSize + 1, Math.min(page * pageSize, rows.length), rows.length)),
+    h('label', {}, tx('pager.perPage') + ' ', size),
+    go('«', tx('pager.first'), 1), go('‹', tx('pager.previous'), page - 1), h('span', {}, tx('pager.page', page, count)), go('›', tx('pager.next'), page + 1), go('»', tx('pager.last'), count),
   ]));
   return rows.slice((page - 1) * pageSize, page * pageSize);
 }
@@ -54,17 +55,17 @@ function drawTables() {
   const schema = $('tschema').value, q = $('tfilter').value;
   const found = tables.filter((t) => (!schema || t.schema === schema) && matches(t.id + ' ' + t.label, q));
   $('trows').replaceChildren(...paged('t', found, drawTables).map((t) => h('tr', {},
-    h('td', {}, h('a', { href: 'tables/' + encodeURIComponent(t.schema) + '/' + encodeURIComponent(t.code) }, t.code), t.manual && h('span', { class: 'badge', title: 'Créée dans SchemAthena : la synchro ne la supprime pas' }, 'manuelle')),
+    h('td', {}, h('a', { href: 'tables/' + encodeURIComponent(t.schema) + '/' + encodeURIComponent(t.code) }, t.code), t.manual && h('span', { class: 'badge', title: tx('admin.manualTitle') }, tx('admin.manual'))),
     h('td', {}, t.schema), h('td', {}, t.label), h('td', { class: 'num' }, t.columns), h('td', { class: 'num' }, t.diagrams),
-    h('td', { class: 'act' }, button('edit', 'Modifier la table', () => openTable(t.id)), button('trash', 'Supprimer la table', async () => {
-      if (await deleteTable(t.id)) { toast('Table ' + t.id + ' supprimée'); await load(); }
+    h('td', { class: 'act' }, button('edit', tx('admin.editTable'), () => openTable(t.id)), button('trash', tx('admin.deleteTable'), async () => {
+      if (await deleteTable(t.id)) { toast(tx('editor.tableDeleted', t.id)); await load(); }
     }, 'danger')))));
-  if (!found.length) $('trows').append(empty(6, 'Aucune table.'));
+  if (!found.length) $('trows').append(empty(6, tx('admin.noTable')));
 }
 
 async function openTable(id) {
   const saved = await editTable(id, { schema: $('tschema').value });
-  if (saved) { toast('Table ' + saved + ' enregistrée'); await load(); }
+  if (saved) { toast(tx('editor.tableSaved', saved)); await load(); }
 }
 
 // ---------------------------------------------------------------- diagrammes
@@ -76,43 +77,43 @@ function drawDiagrams() {
   const only = $('dschema').value;
   const found = diagrams.filter((d) => (!only || d.category === only) && matches(d.code + ' ' + d.name + ' ' + d.category, $('dfilter').value));
   $('drows').replaceChildren(...paged('d', found, drawDiagrams).map((d) => h('tr', {},
-    h('td', {}, h('a', { href: 'editeur#' + encodeURIComponent(d.code), title: 'Ouvrir dans l’éditeur' }, d.code)),
+    h('td', {}, h('a', { href: 'editeur#' + encodeURIComponent(d.code), title: tx('admin.openInEditor') }, d.code)),
     h('td', {}, d.name), h('td', {}, d.category), h('td', { class: 'num' }, d.tables),
     h('td', { class: 'act' },
-      button('edit', 'Modifier le diagramme dans l’éditeur', () => (location.href = 'editeur#' + encodeURIComponent(d.code))),
-      button('info', 'Propriétés : nom, schéma, description', () => properties(d.code)),
-      button('rename', 'Renommer le code', async () => { const to = await renameDiagram(d.code); if (to) { toast('Renommé en ' + to); await load(); } }),
-      button('copy', 'Dupliquer le diagramme', () => create(d.code)),
-      button('trash', 'Supprimer le diagramme', async () => { if (await deleteDiagram(d.code)) { toast('Diagramme supprimé'); await load(); } }, 'danger')))));
-  if (!found.length) $('drows').append(empty(5, 'Aucun diagramme.'));
+      button('edit', tx('admin.editDiagram'), () => (location.href = 'editeur#' + encodeURIComponent(d.code))),
+      button('info', tx('admin.properties'), () => properties(d.code)),
+      button('rename', tx('admin.renameCode'), async () => { const to = await renameDiagram(d.code); if (to) { toast(tx('admin.renamed', to)); await load(); } }),
+      button('copy', tx('editor.duplicateDiagram'), () => create(d.code)),
+      button('trash', tx('admin.deleteDiagram'), async () => { if (await deleteDiagram(d.code)) { toast(tx('admin.diagramDeleted')); await load(); } }, 'danger')))));
+  if (!found.length) $('drows').append(empty(5, tx('admin.noDiagram')));
 }
 
 async function properties(code) {
   const d = await api(url(code));
   const row = diagrams.find((x) => x.code === d.code);
-  if (await diagramForm({ title: 'Diagramme ' + code, value: d, auto: row?.category, tables: d.tables.map((t) => t.id), categories: categories(), save: (v) => api(url(code), 'PUT', { ...d, ...v }) })) { toast('Enregistré'); await load(); }
+  if (await diagramForm({ title: tx('admin.diagramTitle', code), value: d, auto: row?.category, tables: d.tables.map((t) => t.id), categories: categories(), save: (v) => api(url(code), 'PUT', { ...d, ...v }) })) { toast(tx('common.saved')); await load(); }
 }
 
 /** Nouveau diagramme, ou copie de celui désigné. Les tables s'ajoutent ensuite dans l'éditeur. */
 async function create(from) {
   const source = from ? await api(url(from)) : null;
   const values = await diagramForm({
-    title: source ? 'Dupliquer le diagramme' : 'Nouveau diagramme', withCode: true, confirmButtonText: 'Créer', categories: categories(),
-    value: source ? { ...source, code: source.code + '_COPIE' } : {},
+    title: source ? tx('editor.duplicateDiagram') : tx('common.newDiagram'), withCode: true, confirmButtonText: tx('common.create'), categories: categories(),
+    value: source ? { ...source, code: source.code + tx('editor.copySuffix') } : {},
     save: (v) => api(url(v.code) + '?create=true', 'PUT', { ...(source || { tables: [] }), ...v }),
   });
   if (!values) return;
   await load();
-  if (await ask('Diagramme créé', `Ouvrir « ${values.code} » dans l’éditeur pour y placer les tables ?`, 'Ouvrir')) location.href = 'editeur#' + encodeURIComponent(values.code);
+  if (await ask(tx('admin.created'), tx('admin.openCreated', values.code), tx('common.open'))) location.href = 'editeur#' + encodeURIComponent(values.code);
 }
 
 // ---------------------------------------------------------------- versions
 
 async function version(createIt) {
   const r = await api(createIt ? 'admin/api/versions' : 'admin/api/versions/preview', 'POST', { version: $('vnum').value, comment: $('vcom').value, force: $('vforce').checked });
-  const lines = r.items.map((i) => `${i.op === 'added' ? '+' : i.op === 'removed' ? '-' : '~'} ${i.kind === 'diagram' ? 'diagramme ' : ''}${i.id}${i.lines.length ? '\n    ' + i.lines.join('\n    ') : ''}`);
-  $('vout').textContent = [`${createIt ? 'Version créée' : 'Prochaine version'} : ${r.version}`, r.summary, ...lines].join('\n');
-  if (createIt) { toast('Version ' + r.version + ' créée'); await load(); }
+  const lines = r.items.map((i) => `${i.op === 'added' ? '+' : i.op === 'removed' ? '-' : '~'} ${i.kind === 'diagram' ? tx('admin.diagramPrefix') + ' ' : ''}${i.id}${i.lines.length ? '\n    ' + i.lines.join('\n    ') : ''}`);
+  $('vout').textContent = [tx(createIt ? 'admin.versionCreated' : 'admin.nextVersion', r.version), r.summary, ...lines].join('\n');
+  if (createIt) { toast(tx('admin.versionCreatedToast', r.version)); await load(); }
 }
 
 async function loadVersions() {
@@ -122,9 +123,9 @@ async function loadVersions() {
 
 function drawVersions() {
   $('vrows').replaceChildren(...paged('v', versions, drawVersions).map((v) => h('tr', {},
-    h('td', {}, h('b', {}, v.version)), h('td', {}, new Date(v.date).toLocaleDateString('fr-FR')), h('td', {}, v.comment),
-    h('td', { class: 'num' }, v.tables), h('td', { class: 'num' }, v.diagrams), h('td', { class: 'num' }, v.initial ? 'initiale' : v.changes))));
-  if (!versions.length) $('vrows').append(empty(6, 'Aucune version.'));
+    h('td', {}, h('b', {}, v.version)), h('td', {}, new Date(v.date).toLocaleDateString(locale())), h('td', {}, v.comment),
+    h('td', { class: 'num' }, v.tables), h('td', { class: 'num' }, v.diagrams), h('td', { class: 'num' }, v.initial ? tx('admin.initial') : v.changes))));
+  if (!versions.length) $('vrows').append(empty(6, tx('admin.noVersion')));
 }
 
 // ---------------------------------------------------------------- import, tables ignorées
@@ -144,7 +145,7 @@ const SETTINGS = ['conventions', 'schema-names'];
 const loadSettings = () => Promise.all(SETTINGS.map(async (n) => { $('set-' + n).value = await raw('settings/' + n); }));
 async function saveSetting(name) {
   await raw('settings/' + name, 'PUT', $('set-' + name).value);
-  toast('Réglage enregistré');
+  toast(tx('admin.settingSaved'));
 }
 async function patterns() {
   $('newschema').hidden = !isNew();
@@ -153,12 +154,12 @@ async function patterns() {
 
 async function saveList() {
   const name = schema();
-  if (!name) return Popup.fire({ icon: 'info', title: 'Indiquez le nom du schéma', confirmButtonText: 'OK' });
-  if (!/^[\p{L}\p{N}_$#]+$/u.test(name)) return Popup.fire({ icon: 'warning', title: `« ${name} » n’est pas un nom de schéma`, text: 'Les motifs comme TMP_* s’écrivent dans la zone « Tables à ignorer ».', confirmButtonText: 'OK' });
+  if (!name) return Popup.fire({ icon: 'info', title: tx('admin.schemaRequired'), confirmButtonText: 'OK' });
+  if (!/^[\p{L}\p{N}_$#]+$/u.test(name)) return Popup.fire({ icon: 'warning', title: tx('admin.notSchema', name), text: tx('admin.notSchemaText'), confirmButtonText: 'OK' });
   const text = $('patterns').value;
-  if (isNew() && !text.trim()) return Popup.fire({ icon: 'info', title: 'Liste vide', text: 'Écrivez au moins un motif dans « Tables à ignorer ».', confirmButtonText: 'OK' });
+  if (isNew() && !text.trim()) return Popup.fire({ icon: 'info', title: tx('admin.emptyList'), text: tx('admin.emptyListText'), confirmButtonText: 'OK' });
   await ignoreList('PUT', text);
-  toast(text.trim() ? `Liste du schéma ${name} enregistrée` : `Liste du schéma ${name} supprimée`);
+  toast(tx(text.trim() ? 'admin.listSaved' : 'admin.listDeleted', name));
   await load();
   if ([...$('schema').options].some((o) => o.value === name)) $('schema').value = name;
   $('newschema').value = '';
@@ -167,14 +168,14 @@ async function saveList() {
 
 async function importFile() {
   const file = $('file').files[0];
-  if (!file) return toast('Choisissez une archive zip.', true);
-  if ($('replace').checked && !(await ask('Remplacer tout le contenu ?', 'Ce qui ne figure pas dans l’archive sera supprimé de la base.', 'Remplacer', true))) return;
-  Popup.fire({ title: 'Import en cours…', showConfirmButton: false, allowOutsideClick: false, allowEscapeKey: false, didOpen: () => window.Swal.showLoading() });
+  if (!file) return toast(tx('admin.chooseZip'), true);
+  if ($('replace').checked && !(await ask(tx('admin.replaceTitle'), tx('admin.replaceText'), tx('admin.replace'), true))) return;
+  Popup.fire({ title: tx('admin.importing'), showConfirmButton: false, allowOutsideClick: false, allowEscapeKey: false, didOpen: () => window.Swal.showLoading() });
   const r = await fetch('admin/api/import?replace=' + $('replace').checked, { method: 'POST', headers: { 'X-Editor': '1', 'Content-Type': 'application/zip' }, body: file });
-  if (!r.ok) return Popup.fire({ icon: 'error', title: 'Import impossible', text: await r.text(), confirmButtonText: 'Fermer' });
+  if (!r.ok) return Popup.fire({ icon: 'error', title: tx('admin.importFailed'), text: await r.text(), confirmButtonText: tx('common.close') });
   const x = await r.json();
   await load();
-  await Popup.fire({ icon: 'success', title: 'Import terminé', text: `${x.documents} documents : la base contient ${x.tables} tables et ${x.diagrams} diagrammes.` });
+  await Popup.fire({ icon: 'success', title: tx('admin.importDone'), text: tx('admin.importResult', x.documents, x.tables, x.diagrams) });
 }
 
 // ---------------------------------------------------------------- page
@@ -182,16 +183,16 @@ async function importFile() {
 async function load() {
   const [info, t, d] = await Promise.all([api('admin/api/info'), api('manage/api/tables'), api('editeur/api/diagrams')]);
   tables = t.items; diagrams = d;
-  $('info').textContent = `Base ${info.database} · ${info.schemas.length} schéma(s)`;
+  $('info').textContent = tx('admin.info', info.database, info.schemas.length);
   $('ntables').textContent = info.tables; $('ndiagrams').textContent = info.diagrams; $('nversions').textContent = info.versions;
   const keep = (select, first, values) => {
     const current = select.value === '*new*' ? null : select.value;
     select.replaceChildren(...(first ? [new Option(first, '')] : []), ...values.map((s) => new Option(s, s, false, s === current)));
   };
-  keep($('tschema'), 'Tous les schémas', t.schemas);
-  keep($('dschema'), 'Tous les schémas', [...new Set(d.map((x) => x.category))].sort());
+  keep($('tschema'), tx('common.allSchemas'), t.schemas);
+  keep($('dschema'), tx('common.allSchemas'), [...new Set(d.map((x) => x.category))].sort());
   keep($('schema'), null, info.schemas);
-  $('schema').add(new Option('+ Nouveau schéma…', NEW));
+  $('schema').add(new Option(tx('admin.newSchema'), NEW));
   drawTables(); drawDiagrams();
   await Promise.all([loadVersions(), patterns(), loadSettings()]);
 }

@@ -27,7 +27,7 @@ public static class Merger
 
     public static SchemaReport Apply(ModelStore store, string owner, Dictionary<string, TableDef> db, IgnoreList ignore, List<string> ignoredInDb, bool dryRun, bool prune)
     {
-        if (prune && db.Count == 0) { Console.WriteLine("  ! --prune ignoré : aucune table lue en base pour " + owner + " (droits ou schéma incorrect ?), rien n'est supprimé."); prune = false; }
+        if (prune && db.Count == 0) { Console.WriteLine("  ! " + Texts.Tr("cli.pruneIgnored", owner)); prune = false; }
         var rep = new SchemaReport { Owner = SchemaNames.Normalize(owner), InDb = db.Count, Pruned = prune && !dryRun };
         rep.Ignored.AddRange(ignoredInDb);
         var existing = store.Tables.Where(t => t.Schema.Equals(SchemaNames.Normalize(owner), StringComparison.OrdinalIgnoreCase)).ToDictionary(t => t.Code, StringComparer.OrdinalIgnoreCase);

@@ -1,13 +1,13 @@
 @inject ModelStore Store
 
-<div class="bar" style="margin-top:0"><FilterInput @bind-Value="filter" Placeholder="Filtrer…" /></div>
+<div class="bar" style="margin-top:0"><FilterInput @bind-Value="filter" Placeholder="@Tr("common.filter")" /></div>
 
 <section class="relsec">
-    <div class="relhead"><h3>Référence</h3><span class="n">@Up.Count</span><span class="meta">tables vers lesquelles cette table pointe</span></div>
+    <div class="relhead"><h3>@Tr("rel.references")</h3><span class="n">@Up.Count</span><span class="meta">@Tr("rel.referencesHelp")</span></div>
     @Rows(Up, true)
 </section>
 <section class="relsec">
-    <div class="relhead"><h3>Référencée par</h3><span class="n">@Down.Count</span><span class="meta">tables qui pointent vers celle-ci</span></div>
+    <div class="relhead"><h3>@Tr("rel.referencedBy")</h3><span class="n">@Down.Count</span><span class="meta">@Tr("rel.referencedByHelp")</span></div>
     @Rows(Down, false)
 </section>
 
@@ -23,7 +23,7 @@
     Rel Make(string id, string fallbackCode, string fallbackSchema, List<(string, string)> fks)
     {
         var t = Store.Table(id);
-        return new Rel(id, t?.Code ?? fallbackCode, t?.Schema ?? fallbackSchema, t?.Label ?? "hors périmètre", t != null, t == null ? null : t.Category(), fks);
+        return new Rel(id, t?.Code ?? fallbackCode, t?.Schema ?? fallbackSchema, t?.Label ?? Tr("common.outOfScope"), t != null, t == null ? null : t.Category(), fks);
     }
 
     List<Rel> Up => Table.ForeignKeys.GroupBy(f => f.ParentId, StringComparer.OrdinalIgnoreCase)
@@ -39,18 +39,18 @@
     bool Keep(Rel r) => filter.Trim() == "" || (r.Code + " " + r.Label + " " + string.Join(" ", r.Fks.Select(f => f.Name + " " + f.Cols))).Contains(filter.Trim(), StringComparison.OrdinalIgnoreCase);
 
     RenderFragment Rows(List<Rel> rows, bool up) => @<text>
-        @if (rows.Count == 0) { <p class="empty">Aucune.</p> }
+        @if (rows.Count == 0) { <p class="empty">@Tr("rel.none")</p> }
         else
         {
             <table>
-                <thead><tr><SortTh S="so" Key="table" Label="Table" Changed="Resort" /><SortTh S="so" Key="schema" Label="Schéma" Changed="Resort" /><SortTh S="so" Key="cat" Label="Type" Changed="Resort" /><SortTh S="so" Key="libelle" Label="Libellé" Changed="Resort" /><th>Jointure (@(up ? "cette table → référencée" : "table enfant → cette table"))</th></tr></thead>
+                <thead><tr><SortTh S="so" Key="table" Label="@Tr("common.table")" Changed="Resort" /><SortTh S="so" Key="schema" Label="@Tr("common.schema")" Changed="Resort" /><SortTh S="so" Key="cat" Label="@Tr("common.type")" Changed="Resort" /><SortTh S="so" Key="libelle" Label="@Tr("common.label")" Changed="Resort" /><th>@Tr(up ? "rel.joinUp" : "rel.joinDown")</th></tr></thead>
                 <tbody>
                 @foreach (var r in so.Apply(rows, RK))
                 {
                     <tr>
                         <td>
                             @if (r.Known) { <a href="@Urls.Table(r.Id)"><b>@r.Code</b></a> } else { <i>@r.Code</i> }
-                            @if (r.Id.Equals(Table.Id, StringComparison.OrdinalIgnoreCase)) { <span class="meta">(elle-même)</span> }
+                            @if (r.Id.Equals(Table.Id, StringComparison.OrdinalIgnoreCase)) { <span class="meta">@Tr("rel.itself")</span> }
                         </td>
                         <td>@r.Schema</td>
                         <td>@if (r.Cat is { } cat) { <CategoryBadge Category="cat" /> }</td>

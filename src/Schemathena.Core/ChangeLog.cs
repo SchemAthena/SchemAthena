@@ -151,27 +151,30 @@ public class ChangeLog
         sb.AppendLine("```\n");
     }
 
+    // compteur signé en code inline (`+8`) : lisible en Markdown, coloré par la page Historique
+    static string N(string sign, List<ChangeItem> l, string op) => $"`{sign}{l.Count(i => i.Op == op)}`";
+
     public static string Markdown(List<ChangeEntry> entries)
     {
-        var sb = new StringBuilder("# Historique du modèle\n\n_Généré automatiquement à chaque nouvelle version du modèle._\n");
+        var sb = new StringBuilder($"# {Texts.Tr("log.title")}\n\n_{Texts.Tr("log.generated")}_\n");
         foreach (var e in entries)
         {
             sb.AppendLine($"\n## {e.Version} — {e.Date:yyyy-MM-dd HH:mm}{(e.Comment != "" ? " — " + e.Comment : "")}\n");
-            if (e.Initial) { sb.AppendLine($"Version initiale : {e.Tables} tables, {e.Diagrams} diagrammes.\n"); continue; }
+            if (e.Initial) { sb.AppendLine(Texts.Tr("log.initial", e.Tables, e.Diagrams) + "\n"); continue; }
             var t = e.Items.Where(i => i.Kind == "table").ToList(); var d = e.Items.Where(i => i.Kind == "diagram").ToList();
             var parts = new List<string>();
-            if (t.Count > 0) parts.Add($"tables : {t.Count(i => i.Op == "added")} ajoutées, {t.Count(i => i.Op == "removed")} supprimées, {t.Count(i => i.Op == "modified")} modifiées, {t.Count(i => i.Op == "ignored")} ignorées");
-            if (d.Count > 0) parts.Add($"diagrammes : {d.Count(i => i.Op == "added")} ajoutés, {d.Count(i => i.Op == "removed")} supprimés, {d.Count(i => i.Op == "modified")} modifiés");
-            sb.AppendLine((parts.Count == 0 ? "Aucun changement." : string.Join(" · ", parts)) + $" ({e.Tables} tables, {e.Diagrams} diagrammes au total)\n");
-            foreach (var (op, label) in new[] { ("added", "Tables ajoutées"), ("removed", "Tables supprimées"), ("ignored", "Tables désormais ignorées") })
-            {
-                var l = t.Where(i => i.Op == op).ToList();
-                if (l.Count > 0) sb.AppendLine($"**{label} ({l.Count})** : {string.Join(", ", l.Select(i => i.Id))}\n");
-            }
+            if (t.Count > 0) parts.Add(Texts.Tr("log.tables", N("+", t, "added"), N("-", t, "removed"), N("~", t, "modified"), N("=", t, "ignored")));
+            if (d.Count > 0) parts.Add(Texts.Tr("log.diagrams", N("+", d, "added"), N("-", d, "removed"), N("~", d, "modified")));
+            sb.AppendLine((parts.Count == 0 ? Texts.Tr("log.noChange") : string.Join(" · ", parts)) + " " + Texts.Tr("log.total", e.Tables, e.Diagrams) + "\n");
+            // une ligne par table, comme les écarts : + ajoutée, - supprimée, ~ ignorée
+            var sign = new Dictionary<string, string> { ["added"] = "+ ", ["removed"] = "- ", ["ignored"] = "~ " };
+            var simple = t.Where(i => sign.ContainsKey(i.Op)).OrderBy(i => "+-~".IndexOf(sign[i.Op][0])).ThenBy(i => i.Id)
+                .Select(i => sign[i.Op] + Texts.Tr("diff.table") + " " + i.Id + (i.Op == "ignored" ? " " + Texts.Tr("log.ignoredSuffix") : "")).ToList();
+            if (simple.Count > 0) DiffBlock(sb, simple);
             foreach (var i in t.Where(i => i.Op == "modified")) { sb.AppendLine($"**~ {i.Id}**\n"); DiffBlock(sb, i.Lines); }
             foreach (var i in d)
             {
-                sb.AppendLine($"**{(i.Op == "added" ? "+" : i.Op == "removed" ? "−" : "~")} Diagramme {i.Id}** — {(i.Op == "added" ? "ajouté" : i.Op == "removed" ? "supprimé" : "modifié")}\n");
+                sb.AppendLine($"**{(i.Op == "added" ? "+" : i.Op == "removed" ? "−" : "~")} {Texts.Tr("common.diagram")} {i.Id}** — {Texts.Tr("log.diagram." + (i.Op is "added" or "removed" ? i.Op : "modified"))}\n");
                 DiffBlock(sb, i.Lines);
             }
         }

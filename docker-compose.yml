@@ -9,7 +9,7 @@ services:
       # qui atteignent le port, d'où le port lié à 127.0.0.1 ci-dessus. Pour l'exposer au réseau, passer à None.
       Schemathena__Editing: Everyone
     volumes:
-      - structuradb-data:/data   # nom d'origine, gardé pour retrouver les données existantes
+      - schemathena-data:/data
 
 volumes:
-  structuradb-data:
+  schemathena-data:
