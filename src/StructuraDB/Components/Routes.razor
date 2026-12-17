@@ -1,0 +1,12 @@
+﻿<CascadingValue Name="CanEdit" Value="CanEdit" IsFixed="true">
+<Router AppAssembly="typeof(Routes).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+    <Found Context="routeData">
+        <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+</Router>
+</CascadingValue>
+
+@code {
+    [Parameter] public bool CanEdit { get; set; }
+}

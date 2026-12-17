@@ -1,0 +1,57 @@
+@page "/diagrammes"
+@layout DiagramsLayout
+@implements IDisposable
+@inject BrowseState State
+@inject ModelStore Store
+@inject UrlQuery Url
+
+<PageTitle>Diagrammes</PageTitle>
+<h2 class="pagetitle">Diagrammes <span class="n">@Store.Diagrams.Count</span></h2>
+@{ var rows = List.ToList(); }
+@if (rows.Count == 0) { <p class="meta">Aucun diagramme ne correspond.</p> }
+else
+{
+    <table>
+        <thead><tr><SortTh S="so" Key="code" Label="Code" Changed="Resort" /><SortTh S="so" Key="nom" Label="Nom" Changed="Resort" /><SortTh S="so" Key="schema" Label="Schéma" Changed="Resort" /><SortTh S="so" Key="tables" Label="Tables" Changed="Resort" Class="num" />@if (CanEdit) { <th></th> }</tr></thead>
+        <tbody>
+        @foreach (var d in pg.Slice(rows, string.Join("|", filter, category, so.ToParam())))
+        {
+            <tr><td><a href="@Urls.Diagram(d.Code)">@d.Code</a></td><td>@d.Name</td><td>@d.CategoryName</td><td class="num">@d.Tables.Count</td>
+                @if (CanEdit) { <td class="act"><FullLink class="editbtn" Href="@("editeur#" + Uri.EscapeDataString(d.Code))" title="Modifier le diagramme" aria-label="@("Modifier " + d.Code)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3.5l3 3L7 16l-4 1 1-4z M11.5 5.5l3 3" /></svg></FullLink></td> }
+            </tr>
+        }
+        </tbody>
+    </table>
+    <Pager P="pg" Total="rows.Count" Changed="Resort" />
+}
+
+@code {
+    [CascadingParameter(Name = "CanEdit")] bool CanEdit { get; set; }
+    // /diagrammes?filtre=texte&schema=VENTES
+    [SupplyParameterFromQuery(Name = "schema")] public string? CategorieQ { get; set; }
+    [SupplyParameterFromQuery(Name = "filtre")] public string? FiltreQ { get; set; }
+    [SupplyParameterFromQuery(Name = "tri")] public string? TriQ { get; set; }
+    readonly Sorter so = new();
+    readonly Paging pg = new();
+    void Resort() { }
+    static readonly Dictionary<string, Func<DiagramDef, object?>> DK = new() { ["code"] = d => d.Code, ["nom"] = d => d.Name, ["schema"] = d => d.CategoryName, ["tables"] = d => d.Tables.Count };
+    string pushed = "", seen = "\0";
+    string filter { get => State.DiagramFilter; set => State.DiagramFilter = value; }
+    string category { get => State.DiagramSchema; set => State.DiagramSchema = value; }
+
+    protected override void OnInitialized() => State.Changed += Filtered;
+    void Filtered() => _ = InvokeAsync(StateHasChanged);
+    public void Dispose() => State.Changed -= Filtered;
+
+    protected override void OnParametersSet()
+    {
+        var sig = FiltreQ + "\u0001" + CategorieQ + "\u0001" + TriQ;
+        if (sig == seen) return;
+        seen = sig; filter = FiltreQ ?? ""; category = CategorieQ ?? ""; so.FromParam(TriQ);
+        State.Notify();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender) =>
+        pushed = await Url.Sync(pushed, ("filtre", filter), ("schema", category), ("tri", so.ToParam()));
+    IEnumerable<DiagramDef> List => so.Apply(State.Diagrams(Store).OrderBy(x => x.Code), DK);
+}

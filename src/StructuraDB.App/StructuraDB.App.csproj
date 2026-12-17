@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <AssemblyName>structura</AssemblyName>   <!-- « structuradb » heurterait StructuraDB.dll -->
+    <RootNamespace>StructuraDB.App</RootNamespace>
+    <!-- dotnet run part de la racine de la solution : les chemins relatifs sont ceux que l'on tape. -->
+    <RunWorkingDirectory>$(MSBuildThisFileDirectory)../..</RunWorkingDirectory>
+    <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StructuraDB\StructuraDB.csproj" />
+    <ProjectReference Include="..\StructuraDB.Oracle\StructuraDB.Oracle.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,71 @@
+@implements IDisposable
+@inject ModelStore Store
+@inject BrowseState State
+@inject NavigationManager Nav
+
+<aside class="side">
+    <div class="sf">
+        <FilterInput @bind-Value="Filter" Placeholder="Filtrer…" />
+        @if (CanEdit) { <FullLink class="add" Href="admin#newtable" title="Nouvelle table">+</FullLink> }
+    </div>
+    <div class="sf">
+        <select value="@State.Schema" @onchange="OnSchema" aria-label="Schéma">
+            <option value="">Tous les schémas</option>
+            @foreach (var s in Store.Schemas) { <option value="@s">@s</option> }
+        </select>
+    </div>
+    @{ var rows = Rows(out var count); }
+    <div class="items">
+        <Virtualize Items="rows" Context="r" ItemSize="28" OverscanCount="10">
+            @if (r.Table is { } t)
+            {
+                <a @key="t.Id" class="d leaf @(Selected == t.Id.ToUpperInvariant() ? "on" : "")" href="@Urls.Table(t.Id)" title="@t.Label"><span>@t.Code</span></a>
+            }
+            else
+            {
+                <button @key="r.Schema" type="button" class="grp" aria-expanded="@(r.Open ? "true" : "false")" @onclick="() => ToggleGroup(r.Schema)"><span>@(r.Open ? "▾" : "▸") @r.Schema</span><span>@r.Count</span></button>
+            }
+        </Virtualize>
+    </div>
+    <div class="foot meta">@count table(s)</div>
+</aside>
+
+@code {
+    [CascadingParameter(Name = "CanEdit")] bool CanEdit { get; set; }
+
+    string Filter { get => State.Filter; set { State.Filter = value; State.Notify(); } }
+    void OnSchema(ChangeEventArgs e) { State.Schema = e.Value?.ToString() ?? ""; State.Notify(); }
+    void ToggleGroup(string schema) { if (!State.ClosedGroups.Remove("t:" + schema)) State.ClosedGroups.Add("t:" + schema); }
+
+    // arbre aplati (schéma, puis ses tables) : la liste virtualisée ne dessine que les lignes visibles
+    record Row(string Schema, int Count, bool Open, TableDef? Table);
+    List<Row> Rows(out int count)
+    {
+        var rows = new List<Row>();
+        count = 0;
+        foreach (var g in State.Tables(Store).GroupBy(t => t.Schema).OrderBy(g => g.Key))
+        {
+            var members = g.OrderBy(t => t.Code).ToList();
+            var open = State.Filter != "" || !State.ClosedGroups.Contains("t:" + g.Key);
+            count += members.Count;
+            rows.Add(new(g.Key, members.Count, open, null));
+            if (open) rows.AddRange(members.Select(t => new Row(g.Key, 0, true, t)));
+        }
+        return rows;
+    }
+
+    // « tables/SCHEMA/CODE » → SCHEMA.CODE
+    string Selected
+    {
+        get
+        {
+            var parts = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Split('/');
+            return parts.Length == 3 ? (Uri.UnescapeDataString(parts[1]) + "." + Uri.UnescapeDataString(parts[2])).ToUpperInvariant() : "";
+        }
+    }
+
+    protected override void OnInitialized() { State.Changed += Redraw; Nav.LocationChanged += Moved; }
+    void Redraw() => _ = InvokeAsync(StateHasChanged);
+    void Moved(object? s, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) => Redraw();
+    public void Dispose() { State.Changed -= Redraw; Nav.LocationChanged -= Moved; }
+}

@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <Description>StructuraDB : modèle, comparaison, versions et export.</Description>
+  </PropertyGroup>
+
+</Project>

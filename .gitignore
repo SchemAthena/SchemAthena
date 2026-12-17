@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+*.user
+data/
+*.db
+reports/
+artifacts/
+publish/
+.env

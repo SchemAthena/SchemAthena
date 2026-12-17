@@ -1,0 +1,67 @@
+@inject ModelStore Store
+
+<div class="bar" style="margin-top:0"><FilterInput @bind-Value="filter" Placeholder="Filtrer…" /></div>
+
+<section class="relsec">
+    <div class="relhead"><h3>Référence</h3><span class="n">@Up.Count</span><span class="meta">tables vers lesquelles cette table pointe</span></div>
+    @Rows(Up, true)
+</section>
+<section class="relsec">
+    <div class="relhead"><h3>Référencée par</h3><span class="n">@Down.Count</span><span class="meta">tables qui pointent vers celle-ci</span></div>
+    @Rows(Down, false)
+</section>
+
+@code {
+    [Parameter, EditorRequired] public TableDef Table { get; set; } = default!;
+    string filter = "";
+    readonly Sorter so = new();
+    void Resort() { }
+    static readonly Dictionary<string, Func<Rel, object?>> RK = new() { ["table"] = r => r.Code, ["schema"] = r => r.Schema, ["cat"] = r => r.Cat?.Label(), ["libelle"] = r => r.Label };
+
+    record Rel(string Id, string Code, string Schema, string Label, bool Known, TableCategory? Cat, List<(string Name, string Cols)> Fks);
+
+    Rel Make(string id, string fallbackCode, string fallbackSchema, List<(string, string)> fks)
+    {
+        var t = Store.Table(id);
+        return new Rel(id, t?.Code ?? fallbackCode, t?.Schema ?? fallbackSchema, t?.Label ?? "hors périmètre", t != null, t == null ? null : t.Category(), fks);
+    }
+
+    List<Rel> Up => Table.ForeignKeys.GroupBy(f => f.ParentId, StringComparer.OrdinalIgnoreCase)
+        .Select(g => Make(g.Key, g.First().ParentTable, g.First().ParentSchema,
+            g.Select(f => (f.Name, string.Join(", ", f.Columns.Select(c => c.Child + " → " + c.Parent)))).ToList()))
+        .Where(Keep).OrderBy(r => r.Code).ToList();
+
+    List<Rel> Down => Store.ReferencedBy(Table.Id).GroupBy(x => x.Child.Id, StringComparer.OrdinalIgnoreCase)
+        .Select(g => Make(g.Key, g.First().Child.Code, g.First().Child.Schema,
+            g.Select(x => (x.Fk.Name, string.Join(", ", x.Fk.Columns.Select(c => c.Child + " → " + c.Parent)))).ToList()))
+        .Where(Keep).OrderBy(r => r.Code).ToList();
+
+    bool Keep(Rel r) => filter.Trim() == "" || (r.Code + " " + r.Label + " " + string.Join(" ", r.Fks.Select(f => f.Name + " " + f.Cols))).Contains(filter.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    RenderFragment Rows(List<Rel> rows, bool up) => @<text>
+        @if (rows.Count == 0) { <p class="empty">Aucune.</p> }
+        else
+        {
+            <table>
+                <thead><tr><SortTh S="so" Key="table" Label="Table" Changed="Resort" /><SortTh S="so" Key="schema" Label="Schéma" Changed="Resort" /><SortTh S="so" Key="cat" Label="Type" Changed="Resort" /><SortTh S="so" Key="libelle" Label="Libellé" Changed="Resort" /><th>Jointure (@(up ? "cette table → référencée" : "table enfant → cette table"))</th></tr></thead>
+                <tbody>
+                @foreach (var r in so.Apply(rows, RK))
+                {
+                    <tr>
+                        <td>
+                            @if (r.Known) { <a href="@Urls.Table(r.Id)"><b>@r.Code</b></a> } else { <i>@r.Code</i> }
+                            @if (r.Id.Equals(Table.Id, StringComparison.OrdinalIgnoreCase)) { <span class="meta">(elle-même)</span> }
+                        </td>
+                        <td>@r.Schema</td>
+                        <td>@if (r.Cat is { } cat) { <CategoryBadge Category="cat" /> }</td>
+                        <td>@r.Label</td>
+                        <td>
+                            @foreach (var f in r.Fks) { <div class="rj" title="@f.Name">@f.Cols</div> }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </text>;
+}

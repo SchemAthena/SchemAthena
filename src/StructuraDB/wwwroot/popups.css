@@ -1,0 +1,32 @@
+/* Contenu des popups (SweetAlert2) : formulaires et listes. */
+.swal2-popup{font-family:var(--sans);font-size:13.5px;border-radius:14px}
+.swal2-title{font-size:19px}
+.swal2-html-container{text-align:left}
+.fm{display:flex;flex-direction:column;gap:10px;color:var(--fg)}
+.fm label{display:flex;flex-direction:column;gap:3px;text-align:left}
+.fm label>span{font-size:12px;color:var(--mut)}
+.fm input:not([type=checkbox]),.fm select,.fm textarea{width:100%;min-height:32px;padding:5px 9px;font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--bd2);border-radius:7px}
+.fm textarea{min-height:56px;resize:vertical}
+.fm .cols3{display:grid;grid-template-columns:1fr 1.4fr 1.6fr;gap:10px}
+.fm h4{margin:8px 0 0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.fm .grid{max-height:32vh;overflow:auto;border:1px solid var(--bd);border-radius:8px}
+.fm .grid table{width:100%;border-collapse:collapse}
+.fm .grid th{position:sticky;top:0;z-index:1;padding:5px 6px;text-align:left;font-size:11px;color:var(--mut);background:var(--surface2)}
+.fm .grid td{padding:2px 4px;border-top:1px solid var(--bd)}
+.fm .grid td input:not([type=checkbox]){min-width:90px}
+.fm button{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--bd2);border-radius:7px;padding:4px 10px;cursor:pointer}
+.fm button.add{align-self:flex-start;color:var(--ac)}
+.fm button.x{padding:2px 7px;color:var(--bad);border-color:transparent}
+.fm .note{margin:4px 0 0;font-size:12px;color:var(--mut)}
+.fm .items{max-height:46vh;min-height:60px;overflow:auto;border:1px solid var(--bd);border-radius:8px}
+.fm .item{display:flex;flex-direction:row;align-items:center;gap:8px;padding:5px 10px;border-bottom:1px solid var(--bd)}
+.fm .item:last-child{border-bottom:0}
+.fm .item .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fm .row2{display:flex;gap:8px;align-items:center}
+.fm .meta{font-size:12px;color:var(--mut)}
+@media(max-width:700px){.fm .cols3{grid-template-columns:1fr}}
+.fm .grid td textarea{min-height:32px;height:32px;min-width:160px;resize:vertical;vertical-align:middle}
+.fm .chips{display:flex;flex-wrap:wrap;gap:5px;max-height:22vh;overflow:auto}
+.fm .chips span{padding:2px 8px;font-size:11.5px;color:var(--mut);background:var(--surface2);border:1px solid var(--bd);border-radius:999px}
+.fm label>select+input{margin-top:6px}
+.fm input[hidden]{display:none}

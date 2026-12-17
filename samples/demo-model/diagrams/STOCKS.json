@@ -1,0 +1,25 @@
+{
+  "code": "STOCKS",
+  "name": "Stocks",
+  "description": "Produits disponibles par entrepôt.",
+  "tables": [
+    {
+      "id": "STOCK.ENTREPOT",
+      "x": 20,
+      "y": 20,
+      "width": 240
+    },
+    {
+      "id": "STOCK.NIVEAU_STOCK",
+      "x": 340,
+      "y": 20,
+      "width": 240
+    },
+    {
+      "id": "VENTES.PRODUIT",
+      "x": 660,
+      "y": 20,
+      "width": 240
+    }
+  ]
+}

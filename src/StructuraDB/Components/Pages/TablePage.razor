@@ -1,0 +1,185 @@
+@page "/tables/{Schema}/{Code}"
+@layout TablesLayout
+@inject ModelStore Store
+@inject UrlQuery Url
+@inject NavigationManager Nav
+
+<PageTitle>@Id</PageTitle>
+
+@if (T is null)
+{
+    <p class="meta"><a href="tables">← Tables</a></p>
+    <p>Table introuvable : @Id</p>
+}
+else
+{
+    var cols = T.Visible(keys, data, system);
+    @if (CanEdit) { <p class="edit"><FullLink Href="@("admin#table=" + Uri.EscapeDataString(T.Id))">✎ Modifier la table</FullLink></p> }
+    <h2>
+        @T.Code <small>@T.Schema</small>
+        <small><CategoryBadge Category="T.Category()" /></small>
+    </h2>
+    @if (T.Label != "") { <div class="tlabel">@T.Label</div> }
+    @if (T.Comment != "" && T.Comment != T.Label) { <p class="meta">@T.Comment</p> }
+
+    var refs = T.ForeignKeys.Where(f => f.ParentId != T.Id).GroupBy(f => f.ParentId).ToList();
+    var by = Store.ReferencedBy(T.Id).Where(x => x.Child.Id != T.Id).GroupBy(x => x.Child.Id).ToList();
+    var ds = Store.DiagramsOf(T.Id).OrderBy(d => d.Code).ToList();
+    <div class="tabs" role="tablist">
+        <button role="tab" class="@(tab == "c" ? "on" : "")" @onclick='() => SetTab("c")'>Colonnes <span class="n">@T.Columns.Count</span></button>
+        <button role="tab" class="@(tab == "i" ? "on" : "")" @onclick='() => SetTab("i")'>Index <span class="n">@T.Indexes.Count</span></button>
+        <button role="tab" class="@(tab == "r" ? "on" : "")" @onclick='() => SetTab("r")'>Références <span class="n">@(T.ForeignKeys.Select(f => f.ParentId).Distinct(StringComparer.OrdinalIgnoreCase).Count() + by.Count)</span></button>
+        <button role="tab" class="@(tab == "g" ? "on" : "")" @onclick='() => SetTab("g")'>Graphe</button>
+        <button role="tab" class="@(tab == "d" ? "on" : "")" @onclick='() => SetTab("d")'>Diagrammes <span class="n">@ds.Count</span></button>
+        <button role="tab" class="@(tab == "h" ? "on" : "")" @onclick='() => SetTab("h")'>Historique</button>
+    </div>
+    <div class="tabpanel">
+    @if (tab == "c")
+    {
+        <div class="bar" style="margin-top:0">
+            <span class="seg">
+                <button class="@(keys ? "on" : "")" @onclick="() => Toggle(0)" title="Clés primaires et étrangères">Clés</button>
+                <button class="@(data ? "on" : "")" @onclick="() => Toggle(1)" title="Colonnes de données">Données</button>
+                <button class="@(system ? "on" : "")" @onclick="() => Toggle(2)" title="@(Conventions.Current.SystemColumns.Count > 0 ? string.Join(", ", Conventions.Current.SystemColumns) : "Aucune colonne système définie")">Système</button>
+            </span>
+            <span class="dlgroup"><ExportButton Scopes="@(new List<ExportButton.ExportScope> { new("Cette table", T.Id, "table=" + Uri.EscapeDataString(T.Id)) })" /></span>
+        </div>
+        <table>
+            <thead><tr><SortTh S="so" Key="colonne" Label="Colonne" Changed="Resort" /><SortTh S="so" Key="libelle" Label="Libellé" Changed="Resort" /><SortTh S="so" Key="type" Label="Type" Changed="Resort" /><SortTh S="so" Key="null" Label="Null" Changed="Resort" /><th>Index</th><th>FK →</th><SortTh S="so" Key="commentaire" Label="Commentaire" Changed="Resort" /></tr></thead>
+            <tbody>
+            @foreach (var col in pg.Slice(so.Apply(cols, CK).ToList(), string.Join("|", Id, Shown, so.ToParam())))
+            {
+                <tr class="@(T.Kind(col) == ColKind.System ? "sysrow" : "")">
+                    <td>@(T.Pk.Contains(col.Code) ? "🔑 " : "")<b>@col.Code</b></td>
+                    <td>@col.Label</td>
+                    <td>@col.Type</td>
+                    <td>@(col.Mandatory ? "NN" : "")</td>
+                    <td title="@IndexTip(col)">@IndexIcons(col)</td>
+                    <td>
+                        @foreach (var f in T.ForeignKeys.Where(f => f.Columns.Any(x => x.Child == col.Code)))
+                        {
+                            var p = f.Columns.First(x => x.Child == col.Code).Parent;
+                            @if (Store.Table(f.ParentId) != null) { <div><a href="@Urls.Table(f.ParentId)">@f.ParentTable.@p</a></div> }
+                            else { <div><i title="hors périmètre">@f.ParentId.@p</i></div> }
+                        }
+                    </td>
+                    <td>@col.Comment</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        <Pager P="pg" Total="cols.Count()" Changed="Resort" />
+    }
+    else if (tab == "i")
+    {
+        @if (T.Indexes.Count == 0) { <p class="meta">Aucun index.</p> }
+        else
+        {
+            <table>
+                <thead><tr><SortTh S="so" Key="index" Label="Index" Changed="Resort" /><SortTh S="so" Key="unique" Label="Unique" Changed="Resort" /><th>Colonnes (dans l’ordre)</th></tr></thead>
+                <tbody>
+                @foreach (var ix in so.Apply(T.Indexes, IK))
+                {
+                    <tr><td>@(ix.Unique ? "🔹 " : "🔸 ")@ix.Name</td><td>@(ix.Unique ? "Oui" : "")</td><td>@string.Join(", ", ix.Columns)</td></tr>
+                }
+                </tbody>
+            </table>
+        }
+    }
+    else if (tab == "r")
+    {
+        <RelationList Table="T" />
+    }
+    else if (tab == "g")
+    {
+        <div class="bar" style="margin-top:0">
+            <span class="meta">Tables affichées par côté</span>
+            <span class="seg">
+                @foreach (var c in new[] { 15, 30, 60, 1000 })
+                {
+                    <button class="@(relCap == c ? "on" : "")" @onclick="() => SetCap(c)">@(c == 1000 ? "Toutes" : c.ToString())</button>
+                }
+            </span>
+        </div>
+        <Relations Table="T" Cap="relCap" />
+    }
+    else if (tab == "h")
+    {
+        <TableHistoryView Id="@T.Id" />
+    }
+    else
+    {
+        @if (ds.Count == 0) { <p class="meta">Cette table n'est dans aucun diagramme.</p> }
+        else
+        {
+            <table>
+                <thead><tr><SortTh S="so" Key="code" Label="Diagramme" Changed="Resort" /><SortTh S="so" Key="nom" Label="Nom" Changed="Resort" /><SortTh S="so" Key="tables" Label="Tables" Changed="Resort" Class="num" /></tr></thead>
+                <tbody>
+                @foreach (var d in so.Apply(ds, DK)) { <tr><td><a href="@Urls.Diagram(d.Code)">@d.Code</a></td><td>@d.Name</td><td class="num">@d.Tables.Count</td></tr> }
+                </tbody>
+            </table>
+        }
+    }
+    </div>
+}
+
+@code {
+    [CascadingParameter(Name = "CanEdit")] bool CanEdit { get; set; }
+    [Parameter] public string Schema { get; set; } = "";
+    [Parameter] public string Code { get; set; } = "";
+    // /tables/SCHEMA/TABLE?onglet=references&afficher=cles,donnees,systeme&max=30
+    [SupplyParameterFromQuery(Name = "onglet")] public string? OngletQ { get; set; }
+    [SupplyParameterFromQuery(Name = "afficher")] public string? AfficherQ { get; set; }
+    [SupplyParameterFromQuery(Name = "max")] public string? MaxQ { get; set; }
+    string Id => Schema + "." + Code;
+    static readonly string[] TabNames = { "c:colonnes", "i:index", "r:references", "g:graphe", "d:diagrammes", "h:historique" };
+    static string TabCode(string? n) => TabNames.Select(x => x.Split(':')).FirstOrDefault(x => x[1] == n)?[0] ?? "c";
+    static string TabName(string c) => TabNames.Select(x => x.Split(':')).First(x => x[0] == c)[1];
+    string pushed = "", seen = "\0";
+    void SetTab(string t) { tab = t; so.Reset(); }
+    void Resort() { }
+    readonly Sorter so = new();
+    readonly Paging pg = new();
+    static readonly Dictionary<string, Func<ColumnDef, object?>> CK = new() { ["colonne"] = c => c.Code, ["libelle"] = c => c.Label, ["type"] = c => c.Type, ["null"] = c => c.Mandatory ? 1 : 0, ["commentaire"] = c => c.Comment };
+    static readonly Dictionary<string, Func<IndexDef, object?>> IK = new() { ["index"] = i => i.Name, ["unique"] = i => i.Unique ? 1 : 0 };
+    static readonly Dictionary<string, Func<DiagramDef, object?>> DK = new() { ["code"] = d => d.Code, ["nom"] = d => d.Name, ["tables"] = d => d.Tables.Count };
+    void SetCap(int c) => relCap = c;
+    void Toggle(int k) { if (k == 0) keys = !keys; else if (k == 1) data = !data; else system = !system; }
+    string Shown => string.Join(",", new[] { keys ? "cles" : null, data ? "donnees" : null, system ? "systeme" : null }.Where(x => x != null));
+    TableDef? T;
+    bool keys = true, data = true, system;   // colonnes système masquées par défaut
+    string tab = "c"; int relCap = 15;
+
+    protected override void OnParametersSet()
+    {
+        // adresse avec un nom de compte (voir SchemaNames) : redirigée vers le schéma du modèle
+        var norm = SchemaNames.Normalize(Schema);
+        if (norm != Schema) { Nav.NavigateTo(Urls.Table(norm + "." + Code) + new Uri(Nav.Uri).Query, replace: true); return; }
+        T = Store.Table(Id);
+        var sig = string.Join("\u0001", Id, OngletQ, AfficherQ, MaxQ);
+        if (sig == seen) return;
+        seen = sig;
+        tab = TabCode(OngletQ);
+        var a = (AfficherQ ?? "cles,donnees").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        keys = a.Contains("cles"); data = a.Contains("donnees"); system = a.Contains("systeme");
+        relCap = int.TryParse(MaxQ, out var m) && m is 15 or 30 or 60 or 1000 ? m : 15;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        pushed = await Url.Sync(pushed, ("onglet", tab == "c" ? null : TabName(tab)), ("afficher", Shown == "cles,donnees" ? null : Shown == "" ? "aucune" : Shown), ("max", relCap == 15 ? null : relCap.ToString()));
+    }
+
+    IEnumerable<(IndexDef Ix, int Pos)> IndexHits(ColumnDef c) =>
+        T!.Indexes.Select(ix => (ix, ix.Columns.IndexOf(c.Code))).Where(x => x.Item2 >= 0);
+
+    string IndexIcons(ColumnDef c)
+    {
+        var h = IndexHits(c).ToList(); if (h.Count == 0) return "";
+        var s = (h.Any(x => x.Ix.Unique) ? "🔹" : "") + (h.Any(x => !x.Ix.Unique) ? "🔸" : "");
+        var comp = h.Where(x => x.Ix.Columns.Count > 1).Select(x => (x.Pos + 1).ToString()).ToList();
+        return comp.Count > 0 ? s + " " + string.Join(",", comp) : s;
+    }
+
+    string IndexTip(ColumnDef c) => string.Join(" ; ", IndexHits(c).Select(x => x.Ix.Name + (x.Ix.Unique ? " (unique)" : "") + " — colonne " + (x.Pos + 1) + "/" + x.Ix.Columns.Count));
+}

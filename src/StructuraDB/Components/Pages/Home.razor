@@ -1,0 +1,167 @@
+@page "/"
+@page "/tables"
+@layout TablesLayout
+@implements IDisposable
+@inject BrowseState State
+@inject ModelStore Store
+@inject NavigationManager Nav
+@inject UrlQuery Url
+
+<PageTitle>Tables</PageTitle>
+<div class="titlebar">
+    <h2 class="pagetitle">@(terms.Length == 0 ? "Tables" : "Résultats") <span class="n">@(terms.Length == 0 ? Shown : th.Count)</span></h2>
+    <ExportButton Scopes="ExportScopes" />
+</div>
+
+@if (terms.Length == 0)
+{
+    <div class="nothing">
+        <b>Aucune table ouverte</b>
+        <p class="meta">Choisissez une table dans la liste de gauche pour afficher ses colonnes, index, références et diagrammes.</p>
+    </div>
+}
+else
+{
+    <div class="tabs" role="tablist">
+        <button role="tab" class="@(Tab == "t" ? "on" : "")" @onclick='() => SetTab("t")'>Tables <span class="n">@th.Count</span></button>
+        <button role="tab" class="@(Tab == "c" ? "on" : "")" @onclick='() => SetTab("c")'>Colonnes <span class="n">@ch.Count</span></button>
+        <button role="tab" class="@(Tab == "d" ? "on" : "")" @onclick='() => SetTab("d")'>Diagrammes <span class="n">@dh.Count</span></button>
+    </div>
+    <div class="tabpanel">
+    @if (Tab == "t")
+    {
+        @if (th.Count == 0) { <p class="meta">Aucune table ne correspond.</p> }
+        else
+        {
+        <table>
+            <thead><tr><SortTh S="so" Key="table" Label="Table" Changed="Resort" /><SortTh S="so" Key="schema" Label="Schéma" Changed="Resort" /><SortTh S="so" Key="cat" Label="Type" Changed="Resort" /><SortTh S="so" Key="libelle" Label="Libellé" Changed="Resort" /><SortTh S="so" Key="commentaire" Label="Commentaire" Changed="Resort" /></tr></thead>
+            <tbody>
+            @foreach (var t in pg.Slice(so.Apply(th, TK).ToList(), Found))
+            {
+                <tr><td><a href="@Urls.Table(t.Id)">@Hl.Of(t.Code, terms)</a></td><td>@t.Schema</td><td><CategoryBadge Category="t.Category()" /></td><td>@Hl.Of(t.Label, terms)</td><td>@Hl.Of(t.Comment, terms)</td></tr>
+            }
+            </tbody>
+        </table>
+        <Pager P="pg" Total="th.Count" Changed="Resort" />
+        }
+    }
+    else if (Tab == "c")
+    {
+        @if (ch.Count == 0) { <p class="meta">Aucune colonne ne correspond.</p> }
+        else
+        {
+        <table>
+            <thead><tr><SortTh S="so" Key="table" Label="Table" Changed="Resort" /><SortTh S="so" Key="schema" Label="Schéma" Changed="Resort" /><SortTh S="so" Key="colonne" Label="Colonne" Changed="Resort" /><SortTh S="so" Key="type" Label="Type" Changed="Resort" /><SortTh S="so" Key="libelle" Label="Libellé" Changed="Resort" /><SortTh S="so" Key="commentaire" Label="Commentaire" Changed="Resort" /></tr></thead>
+            <tbody>
+            @foreach (var (t, c) in pg.Slice(so.Apply(ch, CK).ToList(), Found))
+            {
+                <tr><td><a href="@Urls.Table(t.Id)">@t.Code</a></td><td>@t.Schema</td><td><a href="@Urls.Table(t.Id)">@Hl.Of(c.Code, terms)</a></td><td>@c.Type</td><td>@Hl.Of(c.Label, terms)</td><td>@Hl.Of(c.Comment, terms)</td></tr>
+            }
+            </tbody>
+        </table>
+        <Pager P="pg" Total="ch.Count" Changed="Resort" />
+        }
+    }
+    else
+    {
+        @if (dh.Count == 0) { <p class="meta">Aucun diagramme ne correspond.</p> }
+        else
+        {
+        <table>
+            <thead><tr><SortTh S="so" Key="code" Label="Diagramme" Changed="Resort" /><SortTh S="so" Key="nom" Label="Nom" Changed="Resort" /><SortTh S="so" Key="tables" Label="Tables" Changed="Resort" Class="num" /></tr></thead>
+            <tbody>
+            @foreach (var d in pg.Slice(so.Apply(dh, DK).ToList(), Found)) { <tr><td><a href="@Urls.Diagram(d.Code)">@Hl.Of(d.Code, terms)</a></td><td>@Hl.Of(d.Name, terms)</td><td class="num">@d.Tables.Count</td></tr> }
+            </tbody>
+        </table>
+        <Pager P="pg" Total="dh.Count" Changed="Resort" />
+        }
+    }
+    </div>
+}
+
+@code {
+    readonly Paging pg = new();
+    // ce qui change la liste des résultats de recherche (retour à la première page)
+    string Found => string.Join("|", Q, Tab, schema, so.ToParam());
+    // Paramètres d'adresse : /tables?schema=VENTES&filtre=texte  |  /tables?q=texte&onglet=colonnes
+    [SupplyParameterFromQuery(Name = "q")] public string? Q { get; set; }
+    [SupplyParameterFromQuery(Name = "schema")] public string? SchemaQ { get; set; }
+    [SupplyParameterFromQuery(Name = "filtre")] public string? FiltreQ { get; set; }
+    [SupplyParameterFromQuery(Name = "onglet")] public string? OngletQ { get; set; }
+    [SupplyParameterFromQuery(Name = "tri")] public string? TriQ { get; set; }
+
+    static readonly string[] TabNames = { "t:tables", "c:colonnes", "d:diagrammes" };
+    static string TabCode(string? name) => TabNames.Select(x => x.Split(':')).FirstOrDefault(x => x[1] == name)?[0] ?? "";
+    static string TabName(string code) => TabNames.Select(x => x.Split(':')).FirstOrDefault(x => x[0] == code)?[1] ?? "";
+
+    string tab = "", pushed = "", seen = "\0";
+    // filtres partagés avec la liste de gauche
+    string schema { get => State.Schema; set => State.Schema = value; }
+    string filter { get => State.Filter; set => State.Filter = value; }
+    string[] terms = Array.Empty<string>();
+    List<TableDef> th = new();
+    List<(TableDef, ColumnDef)> ch = new();
+    List<DiagramDef> dh = new();
+
+    protected override void OnInitialized() => State.Changed += Filtered;
+    void Filtered() { Search(); _ = InvokeAsync(StateHasChanged); }
+    public void Dispose() => State.Changed -= Filtered;
+    void SetTab(string t) { tab = t; so.Reset(); }
+    void Resort() { }
+    readonly Sorter so = new();
+    Dictionary<string, Func<TableDef, object?>> TK => new() { ["table"] = t => t.Code, ["schema"] = t => t.Schema, ["cat"] = t => t.Category().Label(), ["libelle"] = t => t.Label, ["commentaire"] = t => t.Comment == t.Label ? "" : t.Comment, ["colonnes"] = t => t.Columns.Count };
+    static readonly Dictionary<string, Func<(TableDef t, ColumnDef c), object?>> CK = new() { ["table"] = x => x.t.Code, ["schema"] = x => x.t.Schema, ["colonne"] = x => x.c.Code, ["type"] = x => x.c.Type, ["libelle"] = x => x.c.Label, ["commentaire"] = x => x.c.Comment };
+    static readonly Dictionary<string, Func<DiagramDef, object?>> DK = new() { ["code"] = d => d.Code, ["nom"] = d => d.Name, ["tables"] = d => d.Tables.Count };
+
+    IEnumerable<TableDef> Tables => Store.Tables.Where(t => schema == "" || t.Schema == schema);
+    int Shown { get { var f = Hl.Terms(filter); return Tables.Count(t => f.Length == 0 || Hl.Match(t.Code + " " + t.Label + " " + t.Comment, f)); } }
+    string Tab => tab != "" ? tab : th.Count > 0 ? "t" : ch.Count > 0 ? "c" : dh.Count > 0 ? "d" : "t";
+
+    List<ExportButton.ExportScope> ExportScopes
+    {
+        get
+        {
+            var shown = terms.Length > 0 ? th.Count : Shown;
+            var l = new List<ExportButton.ExportScope> { new("Les tables filtrées", $"{shown} table(s), selon les filtres actuels", Query()) };
+            if (schema != "" || filter != "" || terms.Length > 0)
+                l.Add(new("Toutes les tables", $"{Store.Tables.Count} tables, sans filtre", ""));
+            return l;
+        }
+    }
+    string Query() =>
+        $"schema={Uri.EscapeDataString(schema)}&filtre={Uri.EscapeDataString(terms.Length > 0 ? Q ?? "" : filter)}";
+
+    // chemin courant relatif à la base de l'application (sans requête), "" pour la racine
+    string RelPath() { var r = Nav.ToBaseRelativePath(Nav.Uri); var i = r.IndexOfAny(['?', '#']); return (i < 0 ? r : r[..i]).Trim('/'); }
+
+    protected override void OnParametersSet()
+    {
+        if (RelPath() == "") { Nav.NavigateTo(Urls.Tables + new Uri(Nav.Uri).Query, replace: true); return; }
+        // l'adresse a changé (lien, recherche, retour arrière…) : on reprend ses valeurs
+        var sig = string.Join("\u0001", Q, SchemaQ, FiltreQ, OngletQ, TriQ);
+        if (sig != seen)
+        {
+            seen = sig;
+            schema = SchemaQ ?? ""; filter = FiltreQ ?? ""; tab = TabCode(OngletQ); so.FromParam(TriQ);
+            if (!Store.Schemas.Contains(schema)) schema = "";
+            State.Notify();
+        }
+        Search();
+    }
+
+    void Search()
+    {
+        terms = Hl.Terms(Q);
+        if (terms.Length == 0) return;
+        var all = Tables.OrderBy(t => t.Code).ToList();
+        th = all.Where(t => Hl.Match(t.Code + " " + t.Label + " " + t.Comment, terms)).ToList();
+        ch = all.SelectMany(t => t.Columns.Select(c => (t, c))).Where(x => Hl.Match(x.c.Code + " " + x.c.Label + " " + x.c.Comment, terms)).ToList();
+        dh = Store.Diagrams.Where(d => Hl.Match(d.Code + " " + d.Name, terms)).OrderBy(d => d.Code).ToList();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (RelPath() != Urls.Tables) return;
+        pushed = await Url.Sync(pushed, ("q", Q), ("schema", schema), ("filtre", terms.Length == 0 ? filter : null), ("onglet", terms.Length > 0 && tab != "" ? TabName(tab) : null), ("tri", so.ToParam()));
+    }
+}

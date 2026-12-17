@@ -1,0 +1,66 @@
+using System.Text.Json;
+using StructuraDB.Core;
+using StructuraDB.Data;
+
+namespace StructuraDB.Tests;
+
+public class ExchangeTests
+{
+    private static List<string> Content(IDocumentStore s) =>
+        Collections.All.SelectMany(c => s.All(c).Select(d => $"{c}|{d.Key.ToUpperInvariant()}|{d.Content}")).Order().ToList();
+
+    [Fact]
+    public void Demo_model_is_complete()
+    {
+        var store = Samples.Demo();
+        Assert.Equal(8, store.Tables.Count);
+        Assert.Equal(2, store.Diagrams.Count);
+        Assert.All(store.Tables.SelectMany(t => t.ForeignKeys), f => Assert.NotNull(store.Table(f.ParentId)));
+        Assert.All(store.Diagrams.SelectMany(d => d.Tables), t => Assert.NotNull(store.Table(t.Id)));
+        Assert.True(store.Table("VENTES.PAYS")!.IsReference());
+    }
+
+    [Fact]
+    public void Zip_round_trip_keeps_everything_including_settings()
+    {
+        var store = Samples.Demo();
+        Versioning.Commit(store, Versioning.Preview(store, "Init", "départ"));
+        var back = Exchange.Unzip(new MemoryStream(Exchange.Zip(store.Documents)));
+        Assert.Equal(Content(store.Documents), Content(back));
+        Assert.NotNull(back.Get(Collections.Settings, Conventions.Setting));
+    }
+
+    [Fact]
+    public void Sqlite_round_trip_keeps_everything()
+    {
+        var dir = Directory.CreateTempSubdirectory("structuradb-tests-");
+        try
+        {
+            var db = new ModelStore(DatabaseProviders.Open("sqlite", $"Data Source={Path.Combine(dir.FullName, "t.db")};Pooling=False"));
+            db.Import(Samples.DemoFolder, replace: true);
+            Assert.Equal(Content(Samples.DemoFolder), Content(db.Documents));
+        }
+        finally { dir.Delete(recursive: true); }
+    }
+
+    [Theory]
+    [InlineData(Collections.Tables, "S/T")]
+    [InlineData(Collections.Settings, Conventions.Setting)]
+    public void Unreadable_import_leaves_the_model_untouched(string collection, string key)
+    {
+        var store = Samples.Demo();
+        var before = Content(store.Documents);
+        var bad = new MemoryDocumentStore();
+        bad.Put(collection, key, "{ cassé");
+        Assert.Throws<JsonException>(() => store.Import(bad, replace: true));
+        Assert.Equal(before, Content(store.Documents));
+        Assert.Equal(8, store.Tables.Count);
+    }
+
+    [Theory]
+    [InlineData("tables/../x.json")]
+    [InlineData("../tables/S/T.json")]
+    [InlineData("tables/S/T.exe")]
+    [InlineData("appsettings.json")]
+    public void Paths_outside_the_format_are_ignored(string path) => Assert.False(DocumentPaths.TryParse(path, out _, out _));
+}

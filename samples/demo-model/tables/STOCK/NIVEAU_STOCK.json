@@ -1,0 +1,80 @@
+{
+  "schema": "STOCK",
+  "code": "NIVEAU_STOCK",
+  "label": "Niveau de stock",
+  "comment": "Quantité disponible par produit et par entrepôt.",
+  "columns": [
+    {
+      "code": "ID_ENTREPOT",
+      "type": "NUMBER(4)",
+      "mandatory": true,
+      "label": "Entrepôt",
+      "comment": "",
+      "default": ""
+    },
+    {
+      "code": "ID_PRODUIT",
+      "type": "NUMBER(10)",
+      "mandatory": true,
+      "label": "Produit",
+      "comment": "",
+      "default": ""
+    },
+    {
+      "code": "QUANTITE",
+      "type": "NUMBER(10)",
+      "mandatory": true,
+      "label": "Quantité",
+      "comment": "",
+      "default": "0"
+    },
+    {
+      "code": "UPDATED_AT",
+      "type": "DATE",
+      "mandatory": false,
+      "label": "Modifié le",
+      "comment": "",
+      "default": ""
+    }
+  ],
+  "pk": [
+    "ID_ENTREPOT",
+    "ID_PRODUIT"
+  ],
+  "indexes": [
+    {
+      "name": "PK_NIVEAU_STOCK",
+      "unique": true,
+      "columns": [
+        "ID_ENTREPOT",
+        "ID_PRODUIT"
+      ]
+    }
+  ],
+  "foreignKeys": [
+    {
+      "name": "FK_STOCK_ENTREPOT",
+      "parentSchema": "STOCK",
+      "parentTable": "ENTREPOT",
+      "columns": [
+        {
+          "child": "ID_ENTREPOT",
+          "parent": "ID_ENTREPOT"
+        }
+      ],
+      "onDelete": "CASCADE"
+    },
+    {
+      "name": "FK_STOCK_PRODUIT",
+      "parentSchema": "VENTES",
+      "parentTable": "PRODUIT",
+      "columns": [
+        {
+          "child": "ID_PRODUIT",
+          "parent": "ID_PRODUIT"
+        }
+      ],
+      "onDelete": "CASCADE"
+    }
+  ]
+}

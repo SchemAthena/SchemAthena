@@ -1,0 +1,75 @@
+@inject ModelStore Store
+
+@if (nodes.Count > 1)
+{
+    <svg class="rel" viewBox="0 -12 @W @(H + 18)">
+        @foreach (var l in lines) { <line class="ln @(l.Dashed ? "d" : "")" x1="@l.X1" y1="@l.Y1" x2="@l.X2" y2="@l.Y2" /> }
+        @foreach (var n in nodes)
+        {
+            @if (n.Link)
+            {
+                <a href="@Urls.Table(n.Id)">
+                    <rect class="bx" x="@n.X" y="@n.Y" width="@BW" height="@BH" rx="4" />
+                    <text class="bt" x="@(n.X + 6)" y="@(n.Y + 14)">@Cut(n.Code, 24)</text>
+                    <text x="@(n.X + 6)" y="@(n.Y + 27)">@Cut(n.Label, 28)</text>
+                </a>
+            }
+            else
+            {
+                <g class="@(n.Current ? "cur" : "ext")">
+                    <rect class="bx" x="@n.X" y="@n.Y" width="@BW" height="@BH" rx="4" />
+                    <text class="bt" x="@(n.X + 6)" y="@(n.Y + 14)">@Cut(n.Code, 24)</text>
+                    <text x="@(n.X + 6)" y="@(n.Y + 27)">@Cut(n.Label, 28)</text>
+                </g>
+            }
+        }
+        @foreach (var note in notes) { <g><text class="sm" x="0" y="@note.Y">@note.Text</text></g> }
+    </svg>
+}
+
+@code {
+    [Parameter, EditorRequired] public TableDef Table { get; set; } = default!;
+
+    record Node(string Id, string Code, string Label, bool Link, bool Current, int X, int Y);
+    record Line(int X1, int Y1, int X2, int Y2, bool Dashed);
+    record Note(int Y, string Text);
+
+    [Parameter] public int Cap { get; set; } = 15;
+    const int Per = 5, BW = 164, BH = 34, GX = 14, GY = 34, W = Per * (BW + GX) - GX;
+    List<Node> nodes = new(); List<Line> lines = new(); List<Note> notes = new(); int H;
+
+    static string Cut(string s, int n) => s.Length > n ? s[..(n - 1)] + "…" : s;
+
+    protected override void OnParametersSet()
+    {
+        nodes = new(); lines = new(); notes = new();
+        var up = Table.ForeignKeys.Where(f => !f.ParentId.Equals(Table.Id, StringComparison.OrdinalIgnoreCase))
+            .DistinctBy(f => f.ParentId, StringComparer.OrdinalIgnoreCase)
+            .Select(f => Store.Table(f.ParentId) is { } p ? (Id: p.Id, Code: p.Code, Label: p.Label, Link: true) : (Id: f.ParentId, Code: f.ParentId, Label: "hors périmètre", Link: false)).ToList();
+        var down = Store.ReferencedBy(Table.Id).DistinctBy(x => x.Child.Id).Select(x => x.Child).ToList();
+
+        List<List<T>> Rows<T>(List<T> a) => a.Take(Cap).Chunk(Per).Select(c => c.ToList()).ToList();
+        int RowX(int len, int i) => (W - (len * (BW + GX) - GX)) / 2 + i * (BW + GX);
+        var ur = Rows(up); var dr = Rows(down);
+        int cy = ur.Count * (BH + GY), cx = (W - BW) / 2;
+
+        for (int ri = 0; ri < ur.Count; ri++)
+            for (int i = 0; i < ur[ri].Count; i++)
+            {
+                var n = ur[ri][i]; int x = RowX(ur[ri].Count, i), y = ri * (BH + GY);
+                nodes.Add(new Node(n.Id, n.Code, n.Label, n.Link, false, x, y));
+                lines.Add(new Line(x + BW / 2, y + BH, cx + BW / 2, cy, !n.Link));
+            }
+        for (int ri = 0; ri < dr.Count; ri++)
+            for (int i = 0; i < dr[ri].Count; i++)
+            {
+                var n = dr[ri][i]; int x = RowX(dr[ri].Count, i), y = cy + (BH + GY) * (ri + 1);
+                nodes.Add(new Node(n.Id, n.Code, n.Label, true, false, x, y));
+                lines.Add(new Line(x + BW / 2, y, cx + BW / 2, cy + BH, false));
+            }
+        nodes.Add(new Node(Table.Id, Table.Code, Table.Label, false, true, cx, cy));
+        H = cy + BH + dr.Count * (BH + GY) + 14;
+        if (up.Count > Cap) notes.Add(new Note(-4, $"… + {up.Count - Cap} autres tables référencées"));
+        if (down.Count > Cap) notes.Add(new Note(H, $"… + {down.Count - Cap} autres tables qui la référencent"));
+    }
+}

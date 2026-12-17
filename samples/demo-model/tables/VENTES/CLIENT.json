@@ -1,0 +1,96 @@
+{
+  "schema": "VENTES",
+  "code": "CLIENT",
+  "label": "Client",
+  "comment": "Personne ou société qui passe commande.",
+  "columns": [
+    {
+      "code": "ID_CLIENT",
+      "type": "NUMBER(10)",
+      "mandatory": true,
+      "label": "Identifiant",
+      "comment": "",
+      "default": ""
+    },
+    {
+      "code": "NOM",
+      "type": "VARCHAR2(120 CHAR)",
+      "mandatory": true,
+      "label": "Nom",
+      "comment": "",
+      "default": ""
+    },
+    {
+      "code": "EMAIL",
+      "type": "VARCHAR2(200 CHAR)",
+      "mandatory": false,
+      "label": "Courriel",
+      "comment": "Unique quand il est renseigné",
+      "default": ""
+    },
+    {
+      "code": "CODE_PAYS",
+      "type": "CHAR(2)",
+      "mandatory": true,
+      "label": "Pays",
+      "comment": "",
+      "default": ""
+    },
+    {
+      "code": "CREATED_AT",
+      "type": "DATE",
+      "mandatory": true,
+      "label": "Créé le",
+      "comment": "",
+      "default": "SYSDATE"
+    },
+    {
+      "code": "UPDATED_AT",
+      "type": "DATE",
+      "mandatory": false,
+      "label": "Modifié le",
+      "comment": "",
+      "default": ""
+    }
+  ],
+  "pk": [
+    "ID_CLIENT"
+  ],
+  "indexes": [
+    {
+      "name": "PK_CLIENT",
+      "unique": true,
+      "columns": [
+        "ID_CLIENT"
+      ]
+    },
+    {
+      "name": "UX_CLIENT_EMAIL",
+      "unique": true,
+      "columns": [
+        "EMAIL"
+      ]
+    },
+    {
+      "name": "IX_CLIENT_PAYS",
+      "unique": false,
+      "columns": [
+        "CODE_PAYS"
+      ]
+    }
+  ],
+  "foreignKeys": [
+    {
+      "name": "FK_CLIENT_PAYS",
+      "parentSchema": "VENTES",
+      "parentTable": "PAYS",
+      "columns": [
+        {
+          "child": "CODE_PAYS",
+          "parent": "CODE_PAYS"
+        }
+      ],
+      "onDelete": "NO ACTION"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+@implements IDisposable
+@* Champ de recherche/filtre sûr en frappe rapide : la valeur n'est renvoyée au parent qu'après une courte pause (debounce), et le champ
+   n'est jamais réécrit par le serveur pendant la saisie (sinon des lettres tapées entre-temps disparaissaient). *@
+<input @key="gen" value="@shown" placeholder="@Placeholder" style="@Style" class="@Class" @oninput="OnInput" @onkeydown="OnKey" />
+
+@code {
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public string? Style { get; set; }
+    [Parameter] public string? Class { get; set; }
+    /// <summary>Touche Entrée : reçoit le texte saisi (envoyé aussitôt, sans attendre la pause).</summary>
+    [Parameter] public EventCallback<string> OnEnter { get; set; }
+    [Parameter] public int Delay { get; set; } = 250;
+
+    string shown = "", last = "", current = "";
+    int gen;
+    bool init;
+    CancellationTokenSource? cts;
+
+    protected override void OnParametersSet()
+    {
+        var v = Value ?? "";
+        if (!init || v != last) { init = true; shown = last = current = v; gen++; } // valeur modifiée de l'extérieur (adresse, remise à zéro…) : on recrée le champ
+    }
+
+    async Task OnInput(ChangeEventArgs e)
+    {
+        current = e.Value?.ToString() ?? "";
+        cts?.Cancel(); cts = new CancellationTokenSource();
+        var t = cts.Token;
+        try { await Task.Delay(Delay, t); } catch (TaskCanceledException) { return; }
+        await Emit();
+    }
+
+    async Task Emit()
+    {
+        if (current == last) return;
+        last = current;
+        await ValueChanged.InvokeAsync(current);
+    }
+
+    async Task OnKey(KeyboardEventArgs e)
+    {
+        if (e.Key != "Enter") return;
+        cts?.Cancel();
+        await Emit();
+        await OnEnter.InvokeAsync(current);
+    }
+
+    public void Dispose() { cts?.Cancel(); cts?.Dispose(); }
+}

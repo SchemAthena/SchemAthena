@@ -1,0 +1,55 @@
+@implements IDisposable
+@inject ModelStore Store
+@inject BrowseState State
+@inject NavigationManager Nav
+
+<aside class="side">
+    <div class="sf">
+        <FilterInput @bind-Value="Filter" Placeholder="Filtrer…" />
+        @if (CanEdit) { <FullLink class="add" Href="admin#newdiagram" title="Nouveau diagramme">+</FullLink> }
+    </div>
+    <div class="sf">
+        <select value="@State.DiagramSchema" @onchange="OnSchema" aria-label="Schéma">
+            <option value="">Tous les schémas</option>
+            @foreach (var s in Store.Diagrams.Select(d => d.CategoryName).Distinct().Order()) { <option value="@s">@s</option> }
+        </select>
+    </div>
+    @{ var rows = State.Diagrams(Store).OrderBy(d => d.Code, StringComparer.OrdinalIgnoreCase).ToList(); }
+    <div class="items">
+        @foreach (var g in rows.GroupBy(d => d.CategoryName).OrderBy(g => g.Key))
+        {
+            var name = g.Key;
+            var open = State.DiagramFilter != "" || !State.ClosedGroups.Contains(name);
+            <button type="button" class="grp" @onclick="() => ToggleGroup(name)"><span>@(open ? "▾" : "▸") @name</span><span>@g.Count()</span></button>
+            if (open)
+            {
+                foreach (var d in g)
+                {
+                    <a @key="d.Code" class="d leaf @(string.Equals(Selected, d.Code, StringComparison.OrdinalIgnoreCase) ? "on" : "")" href="@Urls.Diagram(d.Code)" title="@d.Name"><span>@d.Code</span><span class="meta">@d.Tables.Count</span></a>
+                }
+            }
+        }
+    </div>
+    <div class="foot meta">@rows.Count diagramme(s)</div>
+</aside>
+
+@code {
+    [CascadingParameter(Name = "CanEdit")] bool CanEdit { get; set; }
+
+    string Filter { get => State.DiagramFilter; set { State.DiagramFilter = value; State.Notify(); } }
+    void OnSchema(ChangeEventArgs e) { State.DiagramSchema = e.Value?.ToString() ?? ""; State.Notify(); }
+    void ToggleGroup(string name) { if (!State.ClosedGroups.Remove(name)) State.ClosedGroups.Add(name); }
+    string Selected
+    {
+        get
+        {
+            var parts = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Split('/');
+            return parts.Length == 2 ? Uri.UnescapeDataString(parts[1]) : "";
+        }
+    }
+
+    protected override void OnInitialized() { State.Changed += Redraw; Nav.LocationChanged += Moved; }
+    void Redraw() => _ = InvokeAsync(StateHasChanged);
+    void Moved(object? s, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) => Redraw();
+    public void Dispose() { State.Changed -= Redraw; Nav.LocationChanged -= Moved; }
+}

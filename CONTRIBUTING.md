@@ -1,0 +1,35 @@
+# Contribuer
+
+Les signalements, idées et corrections sont bienvenus, en français ou en anglais.
+Pour un changement important, ouvrez d'abord une issue afin d'en discuter.
+
+## Développer
+
+Il faut le SDK .NET 10 ou plus récent. Aucun outil JavaScript n'est nécessaire.
+
+```powershell
+dotnet test StructuraDB.slnx
+```
+```powershell
+dotnet run --project src/StructuraDB.App -- import samples/demo-model --data ./data
+```
+```powershell
+dotnet run --project src/StructuraDB.App -- serve --data ./data
+```
+
+## Proposer un changement
+
+1. Créez une branche depuis `main`.
+2. Ajoutez un test quand le comportement change.
+3. Vérifiez que `dotnet test` passe sans avertissement de compilation.
+4. Mettez à jour la documentation et `CHANGELOG.md` si l'utilisateur voit une différence.
+
+## Règles du projet
+
+- L'interface, les messages et les commentaires sont en français ; les noms dans le code sont en anglais.
+- Rien de propre à une organisation dans le code : noms de schéma et conventions passent par les
+  [réglages du modèle](docs/configuration.md).
+- N'utilisez que des données fictives dans les exemples, les tests et les captures d'écran.
+- La synchro reste en lecture seule côté base de données.
+
+Les contributions sont publiées sous la [licence MIT](LICENSE) du projet.

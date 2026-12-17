@@ -1,0 +1,97 @@
+{
+  "schema": "VENTES",
+  "code": "PRODUIT",
+  "label": "Produit",
+  "comment": "Article vendu.",
+  "columns": [
+    {
+      "code": "ID_PRODUIT",
+      "type": "NUMBER(10)",
+      "mandatory": true,
+      "label": "Identifiant",
+      "comment": "",
+      "default": ""
+    },
+    {
+      "code": "REFERENCE",
+      "type": "VARCHAR2(30)",
+      "mandatory": true,
+      "label": "Référence",
+      "comment": "",
+      "default": ""
+    },
+    {
+      "code": "NOM",
+      "type": "VARCHAR2(160 CHAR)",
+      "mandatory": true,
+      "label": "Nom",
+      "comment": "",
+      "default": ""
+    },
+    {
+      "code": "ID_CATEGORIE",
+      "type": "NUMBER(6)",
+      "mandatory": true,
+      "label": "Catégorie",
+      "comment": "",
+      "default": ""
+    },
+    {
+      "code": "PRIX_HT",
+      "type": "NUMBER(10,2)",
+      "mandatory": true,
+      "label": "Prix hors taxes",
+      "comment": "En euros",
+      "default": ""
+    },
+    {
+      "code": "CREATED_AT",
+      "type": "DATE",
+      "mandatory": true,
+      "label": "Créé le",
+      "comment": "",
+      "default": "SYSDATE"
+    },
+    {
+      "code": "UPDATED_AT",
+      "type": "DATE",
+      "mandatory": false,
+      "label": "Modifié le",
+      "comment": "",
+      "default": ""
+    }
+  ],
+  "pk": [
+    "ID_PRODUIT"
+  ],
+  "indexes": [
+    {
+      "name": "PK_PRODUIT",
+      "unique": true,
+      "columns": [
+        "ID_PRODUIT"
+      ]
+    },
+    {
+      "name": "UX_PRODUIT_REFERENCE",
+      "unique": true,
+      "columns": [
+        "REFERENCE"
+      ]
+    }
+  ],
+  "foreignKeys": [
+    {
+      "name": "FK_PRODUIT_CATEGORIE",
+      "parentSchema": "VENTES",
+      "parentTable": "CATEGORIE",
+      "columns": [
+        {
+          "child": "ID_CATEGORIE",
+          "parent": "ID_CATEGORIE"
+        }
+      ],
+      "onDelete": "NO ACTION"
+    }
+  ]
+}

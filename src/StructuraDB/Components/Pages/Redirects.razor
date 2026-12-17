@@ -1,0 +1,18 @@
+@page "/t/{Id}"
+@page "/d"
+@page "/d/{Code}"
+@inject NavigationManager Nav
+
+@* Anciennes adresses (favoris, liens déjà partagés) : redirigées vers les adresses actuelles, paramètres conservés. *@
+
+@code {
+    [Parameter] public string? Id { get; set; }
+    [Parameter] public string? Code { get; set; }
+
+    protected override void OnInitialized()
+    {
+        var u = new Uri(Nav.Uri);
+        var target = Id != null ? Urls.Table(Id) : Code != null ? Urls.Diagram(Code) : Urls.Diagrams;
+        Nav.NavigateTo(target + u.Query, replace: true);
+    }
+}

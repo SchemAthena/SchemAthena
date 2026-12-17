@@ -1,0 +1,33 @@
+/* Grilles, barres de filtres et pagination : une seule définition pour les pages du site et l'administration. */
+main .bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 16px;padding:10px 14px;background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius);box-shadow:var(--shadow)}
+main .bar select,main .bar input,main .bar>button{height:34px;min-height:34px;padding:0 10px;font:13.5px var(--sans);border-radius:8px}
+main .bar select,main .bar input{color:var(--fg);background:var(--surface);border:1px solid var(--bd2)}
+main .bar select{min-width:190px}
+main .bar input{flex:0 1 360px;min-width:220px}
+main .bar .end{margin-left:auto}
+
+main table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+main th,main td{text-align:left;border-bottom:1px solid var(--bd)}
+main th{padding:10px 14px;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);background:var(--surface2);white-space:nowrap}
+main td{padding:8px 14px;vertical-align:middle;line-height:1.45}
+main th+th,main td+td{border-left:1px solid color-mix(in srgb,var(--bd) 70%,transparent)}
+main tbody tr:last-child td{border-bottom:0}
+main tbody tr:nth-child(even){background:color-mix(in srgb,var(--surface2) 45%,transparent)}
+main tbody tr:hover{background:color-mix(in srgb,var(--ac) 8%,transparent)}
+main td a{font-weight:600}
+main th.num,main td.num{text-align:right;font-variant-numeric:tabular-nums}
+main th.srt{cursor:pointer;user-select:none}
+main th.srt:hover,main th.srt.on{color:var(--ac)}
+main th.srt .arr{margin-left:6px;font-size:9px;opacity:.35}
+main th.srt.on .arr{opacity:1}
+
+main .pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;margin:12px 0 0;font-size:13px;color:var(--mut)}
+main .pager .count{margin-right:auto}
+main .pager select,main .pager button{height:30px;min-height:30px;padding:0 10px;font:13px var(--sans);color:var(--fg);background:var(--surface);border:1px solid var(--bd2);border-radius:8px}
+main .pager select{margin-right:12px;min-width:0}
+main .pager button{cursor:pointer}
+main .pager button:disabled{opacity:.4;cursor:default}
+main td.act{width:1%;white-space:nowrap;text-align:right}
+main .editbtn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:28px;border:1px solid var(--bd2);border-radius:8px;color:var(--fg);background:var(--surface)}
+main .editbtn:hover{border-color:var(--ac);color:var(--ac)}
+main .editbtn svg{width:16px;height:16px}

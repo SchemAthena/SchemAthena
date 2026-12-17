@@ -1,0 +1,10 @@
+<ul class="chg">
+    @foreach (var l in Lines)
+    {
+        <li class="@(l.StartsWith("+") ? "add" : l.StartsWith("-") ? "del" : "mod")">@l</li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired] public IEnumerable<string> Lines { get; set; } = Array.Empty<string>();
+}

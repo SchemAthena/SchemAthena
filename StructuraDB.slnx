@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/StructuraDB.Core/StructuraDB.Core.csproj" />
+    <Project Path="src/StructuraDB.Data/StructuraDB.Data.csproj" />
+    <Project Path="src/StructuraDB.Oracle/StructuraDB.Oracle.csproj" />
+    <Project Path="src/StructuraDB/StructuraDB.csproj" />
+    <Project Path="src/StructuraDB.App/StructuraDB.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/StructuraDB.Tests/StructuraDB.Tests.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/HostExample/HostExample.csproj" />
+  </Folder>
+</Solution>

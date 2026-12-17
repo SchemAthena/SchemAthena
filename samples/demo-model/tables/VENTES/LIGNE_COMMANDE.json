@@ -1,0 +1,88 @@
+{
+  "schema": "VENTES",
+  "code": "LIGNE_COMMANDE",
+  "label": "Ligne de commande",
+  "comment": "Produits d'une commande.",
+  "columns": [
+    {
+      "code": "ID_COMMANDE",
+      "type": "NUMBER(12)",
+      "mandatory": true,
+      "label": "Commande",
+      "comment": "",
+      "default": ""
+    },
+    {
+      "code": "NUM_LIGNE",
+      "type": "NUMBER(4)",
+      "mandatory": true,
+      "label": "Numéro de ligne",
+      "comment": "",
+      "default": ""
+    },
+    {
+      "code": "ID_PRODUIT",
+      "type": "NUMBER(10)",
+      "mandatory": true,
+      "label": "Produit",
+      "comment": "",
+      "default": ""
+    },
+    {
+      "code": "QUANTITE",
+      "type": "NUMBER(8)",
+      "mandatory": true,
+      "label": "Quantité",
+      "comment": "",
+      "default": "1"
+    },
+    {
+      "code": "PRIX_HT",
+      "type": "NUMBER(10,2)",
+      "mandatory": true,
+      "label": "Prix hors taxes",
+      "comment": "Prix au moment de la commande",
+      "default": ""
+    }
+  ],
+  "pk": [
+    "ID_COMMANDE",
+    "NUM_LIGNE"
+  ],
+  "indexes": [
+    {
+      "name": "PK_LIGNE_COMMANDE",
+      "unique": true,
+      "columns": [
+        "ID_COMMANDE",
+        "NUM_LIGNE"
+      ]
+    }
+  ],
+  "foreignKeys": [
+    {
+      "name": "FK_LIGNE_COMMANDE",
+      "parentSchema": "VENTES",
+      "parentTable": "COMMANDE",
+      "columns": [
+        {
+          "child": "ID_COMMANDE",
+          "parent": "ID_COMMANDE"
+        }
+      ],
+      "onDelete": "CASCADE"
+    },
+    {
+      "name": "FK_LIGNE_PRODUIT",
+      "parentSchema": "VENTES",
+      "parentTable": "PRODUIT",
+      "columns": [
+        {
+          "child": "ID_PRODUIT",
+          "parent": "ID_PRODUIT"
+        }
+      ],
+      "onDelete": "NO ACTION"
+    }
+  ]
+}

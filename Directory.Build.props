@@ -1,0 +1,19 @@
+<Project>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Version>1.0.0</Version>
+    <Product>StructuraDB</Product>
+    <IsPackable>false</IsPackable>
+    <Authors>StructuraDB contributors</Authors>
+    <Copyright>Copyright (c) 2026 StructuraDB contributors</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/mikuznewycz/StructuraDB</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/mikuznewycz/StructuraDB</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>data-dictionary;database;diagram;schema;oracle;aspnetcore</PackageTags>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,90 @@
+{
+  "schema": "VENTES",
+  "code": "COMMANDE",
+  "label": "Commande",
+  "comment": "En-tête de commande.",
+  "columns": [
+    {
+      "code": "ID_COMMANDE",
+      "type": "NUMBER(12)",
+      "mandatory": true,
+      "label": "Identifiant",
+      "comment": "",
+      "default": ""
+    },
+    {
+      "code": "ID_CLIENT",
+      "type": "NUMBER(10)",
+      "mandatory": true,
+      "label": "Client",
+      "comment": "",
+      "default": ""
+    },
+    {
+      "code": "DATE_COMMANDE",
+      "type": "DATE",
+      "mandatory": true,
+      "label": "Date",
+      "comment": "",
+      "default": ""
+    },
+    {
+      "code": "STATUT",
+      "type": "VARCHAR2(20)",
+      "mandatory": true,
+      "label": "Statut",
+      "comment": "BROUILLON, VALIDEE, EXPEDIEE ou ANNULEE",
+      "default": "BROUILLON"
+    },
+    {
+      "code": "CREATED_AT",
+      "type": "DATE",
+      "mandatory": true,
+      "label": "Créé le",
+      "comment": "",
+      "default": "SYSDATE"
+    },
+    {
+      "code": "UPDATED_AT",
+      "type": "DATE",
+      "mandatory": false,
+      "label": "Modifié le",
+      "comment": "",
+      "default": ""
+    }
+  ],
+  "pk": [
+    "ID_COMMANDE"
+  ],
+  "indexes": [
+    {
+      "name": "PK_COMMANDE",
+      "unique": true,
+      "columns": [
+        "ID_COMMANDE"
+      ]
+    },
+    {
+      "name": "IX_COMMANDE_CLIENT",
+      "unique": false,
+      "columns": [
+        "ID_CLIENT",
+        "DATE_COMMANDE"
+      ]
+    }
+  ],
+  "foreignKeys": [
+    {
+      "name": "FK_COMMANDE_CLIENT",
+      "parentSchema": "VENTES",
+      "parentTable": "CLIENT",
+      "columns": [
+        {
+          "child": "ID_CLIENT",
+          "parent": "ID_CLIENT"
+        }
+      ],
+      "onDelete": "NO ACTION"
+    }
+  ]
+}

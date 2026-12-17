@@ -1,0 +1,10 @@
+@inject NavigationManager Nav
+@* Lien vers une page servie hors de Blazor (éditeur, administration) : chargement complet, ancre comprise. *@
+<a href="@Href" @onclick="Go" @onclick:preventDefault @attributes="Rest">@ChildContent</a>
+
+@code {
+    [Parameter, EditorRequired] public string Href { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? Rest { get; set; }
+    void Go() => Nav.NavigateTo(Href, forceLoad: true);
+}

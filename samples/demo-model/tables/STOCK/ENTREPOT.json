@@ -1,0 +1,45 @@
+{
+  "schema": "STOCK",
+  "code": "ENTREPOT",
+  "label": "Entrepôt",
+  "comment": "Lieu de stockage.",
+  "columns": [
+    {
+      "code": "ID_ENTREPOT",
+      "type": "NUMBER(4)",
+      "mandatory": true,
+      "label": "Identifiant",
+      "comment": "",
+      "default": ""
+    },
+    {
+      "code": "NOM",
+      "type": "VARCHAR2(80 CHAR)",
+      "mandatory": true,
+      "label": "Nom",
+      "comment": "",
+      "default": ""
+    },
+    {
+      "code": "IS_ACTIVE",
+      "type": "NUMBER(1)",
+      "mandatory": true,
+      "label": "Actif",
+      "comment": "",
+      "default": "1"
+    }
+  ],
+  "pk": [
+    "ID_ENTREPOT"
+  ],
+  "indexes": [
+    {
+      "name": "PK_ENTREPOT",
+      "unique": true,
+      "columns": [
+        "ID_ENTREPOT"
+      ]
+    }
+  ],
+  "foreignKeys": []
+}

@@ -1,0 +1,42 @@
+# Composants tiers
+
+## Inclus dans ce dépôt
+
+### SweetAlert2 11.26.28
+
+Fichier : `src/StructuraDB/wwwroot/lib/sweetalert2.all.min.js` — <https://github.com/sweetalert2/sweetalert2>
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2014 Tristan Edwards & Limon Monte
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Paquets NuGet
+
+Non inclus dans le dépôt, mais présents dans les exécutables et images que vous publiez (avec leurs dépendances).
+
+| Paquet | Licence |
+|---|---|
+| Markdig | BSD-2-Clause |
+| Microsoft.EntityFrameworkCore.Sqlite | MIT |
+| SQLitePCLRaw | Apache-2.0 |
+| Oracle.ManagedDataAccess.Core | licence propre à Oracle (`LICENSE.txt` du paquet) : à lire avant de redistribuer `StructuraDB.Oracle` ou l'exécutable |

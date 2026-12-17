@@ -1,0 +1,66 @@
+{
+  "schema": "VENTES",
+  "code": "CATEGORIE",
+  "label": "Catégorie de produits",
+  "comment": "Arborescence des catégories.",
+  "columns": [
+    {
+      "code": "ID_CATEGORIE",
+      "type": "NUMBER(6)",
+      "mandatory": true,
+      "label": "Identifiant",
+      "comment": "",
+      "default": ""
+    },
+    {
+      "code": "ID_PARENT",
+      "type": "NUMBER(6)",
+      "mandatory": false,
+      "label": "Catégorie parente",
+      "comment": "Vide pour une racine",
+      "default": ""
+    },
+    {
+      "code": "NOM",
+      "type": "VARCHAR2(80 CHAR)",
+      "mandatory": true,
+      "label": "Nom",
+      "comment": "",
+      "default": ""
+    },
+    {
+      "code": "IS_ACTIVE",
+      "type": "NUMBER(1)",
+      "mandatory": true,
+      "label": "Active",
+      "comment": "",
+      "default": "1"
+    }
+  ],
+  "pk": [
+    "ID_CATEGORIE"
+  ],
+  "indexes": [
+    {
+      "name": "PK_CATEGORIE",
+      "unique": true,
+      "columns": [
+        "ID_CATEGORIE"
+      ]
+    }
+  ],
+  "foreignKeys": [
+    {
+      "name": "FK_CATEGORIE_PARENT",
+      "parentSchema": "VENTES",
+      "parentTable": "CATEGORIE",
+      "columns": [
+        {
+          "child": "ID_PARENT",
+          "parent": "ID_CATEGORIE"
+        }
+      ],
+      "onDelete": "NO ACTION"
+    }
+  ]
+}

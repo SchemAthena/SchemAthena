@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <Description>StructuraDB : dictionnaire de données et diagrammes, à intégrer dans une application ASP.NET Core.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\StructuraDB.Core\StructuraDB.Core.csproj" />
+    <ProjectReference Include="..\StructuraDB.Data\StructuraDB.Data.csproj" />
+    <PackageReference Include="Markdig" />
+    <!-- Apporte blazor.web.js à l'application hôte, même si elle n'a aucun composant Razor à elle. -->
+    <PackageReference Include="Microsoft.AspNetCore.App.Internal.Assets" />
+  </ItemGroup>
+
+  <!-- Pages de l'éditeur et de l'administration, servies par la bibliothèque. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Pages\*.html" LogicalName="%(Filename).html" />
+  </ItemGroup>
+
+</Project>

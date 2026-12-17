@@ -1,0 +1,4 @@
+{
+  "systemColumns": ["CREATED_AT", "UPDATED_AT"],
+  "referenceColumns": ["IS_ACTIVE"]
+}
