@@ -39,4 +39,4 @@ Non inclus dans le dépôt, mais présents dans les exécutables et images que v
 | Markdig | BSD-2-Clause |
 | Microsoft.EntityFrameworkCore.Sqlite | MIT |
 | SQLitePCLRaw | Apache-2.0 |
-| Oracle.ManagedDataAccess.Core | licence propre à Oracle (`LICENSE.txt` du paquet) : à lire avant de redistribuer `StructuraDB.Oracle` ou l'exécutable |
+| Oracle.ManagedDataAccess.Core | Oracle Free Distribution, Hosting, and Use Terms and Conditions : redistribution sans modification et sans supplément de prix, avec une copie de la licence (dossier `licenses` de l'exécutable) |

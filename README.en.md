@@ -7,7 +7,12 @@ It runs on .NET 10 with an embedded SQLite database. **The user interface and de
 
 ![A StructuraDB diagram](docs/images/diagramme.jpg)
 
-## Quick start
+## Install
+
+Download the Windows or Linux build from the [releases page](https://github.com/mikuznewycz/StructuraDB/releases), run it,
+and open <http://localhost:5080>. .NET is included.
+
+## Run from source
 
 You need the .NET 10 SDK or later. Load the demo model, then start the site:
 

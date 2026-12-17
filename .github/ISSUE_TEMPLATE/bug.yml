@@ -1,0 +1,39 @@
+name: Bug
+description: Signaler un problème / Report a bug
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Ne joignez pas de modèle réel ni de mot de passe. Pour une faille de sécurité, voir SECURITY.md. English is welcome.
+  - type: textarea
+    id: description
+    attributes:
+      label: Que se passe-t-il, et qu'attendiez-vous ?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Étapes pour reproduire
+      description: Si possible avec le modèle de démonstration.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version de StructuraDB
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Installation
+      options: [Exécutable Windows, Exécutable Linux, Docker, Bibliothèque ASP.NET Core, Sources]
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Message d'erreur ou journal
+      render: text

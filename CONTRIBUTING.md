@@ -24,6 +24,14 @@ dotnet run --project src/StructuraDB.App -- serve --data ./data
 3. Vérifiez que `dotnet test` passe sans avertissement de compilation.
 4. Mettez à jour la documentation et `CHANGELOG.md` si l'utilisateur voit une différence.
 
+## Publier une version
+
+1. Mettez `Version` à jour dans `Directory.Build.props` et ajoutez la section `## X.Y.Z` dans `CHANGELOG.md`.
+2. Poussez un tag `vX.Y.Z` : GitHub Actions teste, construit les fichiers et crée une release en brouillon.
+3. Relisez le brouillon et publiez-le. L'image Docker est envoyée à ce moment-là.
+
+Le wiki est recopié depuis `docs` à chaque changement sur `main`.
+
 ## Règles du projet
 
 - L'interface, les messages et les commentaires sont en français ; les noms dans le code sont en anglais.

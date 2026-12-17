@@ -1,21 +1,18 @@
 # Journal des modifications
 
-## Non publié
+Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
-### Ajouté
+## 1.0.0
 
-- Réglages « Conventions » et « Noms de schéma » dans l'administration et dans le format d'échange.
-- Modèle de démonstration, tests automatisés et intégration continue.
-- Licence MIT et documentation.
+Première version publique.
 
-### Modifié
+- Dictionnaire de données : tables, colonnes, index, références, recherche, export Excel et CSV.
+- Diagrammes : consultation, éditeur dans le navigateur, versions, export SVG et PNG.
+- Versions du modèle et historique des changements.
+- Synchro depuis le catalogue Oracle, en lecture seule, ou depuis des fichiers CSV.
+- Conventions de nommage, noms de schéma et tables ignorées réglables dans l'administration.
+- Import et export du modèle en JSON, adaptés à git.
+- Trois modes d'emploi : exécutable pour Windows et Linux, image Docker, bibliothèque pour ASP.NET Core.
 
-- Aucun nom de schéma ni convention de colonne n'est plus fixé dans le code. Les modèles qui en dépendaient doivent
-  définir `schema-names.json` et `conventions.json`.
-- Un import qui contient un fichier illisible est refusé en entier, au lieu de laisser une base inutilisable.
-- Le mode `Local` refuse les requêtes qui portent un en-tête de relais, quel qu'il soit parmi les plus courants.
-- `normalize-schemas` met aussi à jour les liens des diagrammes et n'écrase plus une table existante.
-
-### Supprimé
-
-- Commande `import-legacy`.
+Limites connues : l'interface est en français seulement, il n'y a pas de comptes utilisateurs et SQLite est la seule
+base testée pour le stockage.

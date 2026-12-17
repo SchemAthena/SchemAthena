@@ -1,0 +1,35 @@
+# Recopie le dossier docs/ dans le wiki. Le wiki se modifie donc ici, par pull request, jamais sur GitHub directement.
+# Préalable : avoir créé une première page dans l'onglet Wiki (GitHub ne crée son dépôt qu'à ce moment).
+name: Wiki
+
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**', '.github/build-wiki.sh', '.github/workflows/wiki.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: wiki
+
+jobs:
+  wiki:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Publier le wiki
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          if ! git clone -q "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.wiki.git" wiki; then
+            echo "::warning::Wiki absent : créez une première page dans l'onglet Wiki, puis relancez ce workflow."
+            exit 0
+          fi
+          find wiki -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          sh .github/build-wiki.sh wiki "https://github.com/$GITHUB_REPOSITORY"
+          cd wiki
+          git add -A
+          git diff --cached --quiet && exit 0
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "docs @ ${GITHUB_SHA::7}"
+          git push -q

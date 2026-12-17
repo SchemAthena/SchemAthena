@@ -13,7 +13,13 @@ du modèle et synchronisez-le depuis Oracle. Le tout en .NET 10, avec une base S
 - **Synchroniser** : lecture du catalogue Oracle, sans jamais y écrire.
 - **Intégrer** : exécutable autonome, conteneur Docker ou bibliothèque pour ASP.NET Core.
 
-## Démarrer
+## Installer
+
+Téléchargez l'exécutable pour Windows ou Linux sur la
+[page des versions](https://github.com/mikuznewycz/StructuraDB/releases), lancez-le et ouvrez <http://localhost:5080>.
+Docker et les autres possibilités sont décrits dans [Installation](docs/installation.md).
+
+## Démarrer depuis les sources
 
 Il faut le [SDK .NET 10](https://dotnet.microsoft.com/download) ou plus récent. Chargez le modèle de démonstration,
 puis lancez le site :
@@ -68,10 +74,13 @@ Depuis les sources, remplacez `structura` par `dotnet run --project src/Structur
 
 ## Documentation
 
+- [Installation](docs/installation.md) et mise à jour
+- [Utilisation](docs/utilisation.md) : tables, diagrammes, versions, raccourcis
 - [Configuration](docs/configuration.md) : réglages, droits, conventions de nommage, autres bases
 - [Intégration](docs/integration.md) dans une application ASP.NET Core
 - [Synchro Oracle](docs/synchro-oracle.md)
 - [Format d'échange](docs/format-modele.md)
+- [Dépannage](docs/depannage.md)
 
 ## Organisation du code
 

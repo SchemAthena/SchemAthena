@@ -1,0 +1,69 @@
+# Pousser un tag « vX.Y.Z » prépare une release en BROUILLON ; rien n'est public tant qu'elle n'est pas publiée à la main.
+# Sa publication envoie ensuite l'image Docker sur ghcr.io.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  draft:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Vérifier la version et extraire les notes
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          grep -q "<Version>$version</Version>" Directory.Build.props || { echo "::error::Directory.Build.props n'est pas en version $version"; exit 1; }
+          awk -v v="$version" '/^## /{on = ($2 == v); next} on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "::error::CHANGELOG.md n'a pas de section $version"; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - run: dotnet test StructuraDB.slnx -c Release
+      - name: Construire les fichiers
+        run: |
+          mkdir dist
+          for rid in win-x64 linux-x64; do
+            dotnet publish src/StructuraDB.App -c Release -r "$rid" --self-contained -o "out/structuradb-$VERSION-$rid"
+          done
+          (cd out && zip -qr "../dist/structuradb-$VERSION-win-x64.zip" "structuradb-$VERSION-win-x64")
+          tar -C out -czf "dist/structuradb-$VERSION-linux-x64.tar.gz" "structuradb-$VERSION-linux-x64"
+          dotnet pack StructuraDB.slnx -c Release -o dist
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+      - name: Créer le brouillon
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag --title "StructuraDB $VERSION" --notes-file notes.md
+
+  docker:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Construire et envoyer l'image
+        env:
+          TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build -t "$image:${TAG#v}" --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" .
+          docker push "$image:${TAG#v}"
+          if [ "$PRERELEASE" = false ]; then
+            docker tag "$image:${TAG#v}" "$image:latest"
+            docker push "$image:latest"
+          fi
