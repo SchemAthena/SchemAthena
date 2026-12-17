@@ -16,7 +16,7 @@ du modèle et synchronisez-le depuis Oracle. Le tout en .NET 10, avec une base S
 ## Installer
 
 Téléchargez l'exécutable pour Windows ou Linux sur la
-[page des versions](https://github.com/mikuznewycz/StructuraDB/releases), lancez-le et ouvrez <http://localhost:5080>.
+[page des versions](https://github.com/mikuznewycz/SchemAthena/releases), lancez-le et ouvrez <http://localhost:5080>.
 Docker et les autres possibilités sont décrits dans [Installation](docs/installation.md).
 
 ## Démarrer depuis les sources

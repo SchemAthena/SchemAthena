@@ -9,7 +9,7 @@ It runs on .NET 10 with an embedded SQLite database. **The user interface and de
 
 ## Install
 
-Download the Windows or Linux build from the [releases page](https://github.com/mikuznewycz/StructuraDB/releases), run it,
+Download the Windows or Linux build from the [releases page](https://github.com/mikuznewycz/SchemAthena/releases), run it,
 and open <http://localhost:5080>. .NET is included.
 
 ## Run from source
