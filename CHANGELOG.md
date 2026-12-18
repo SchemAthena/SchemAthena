@@ -4,7 +4,7 @@
 
 Version numbers follow [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 2.2.0
 
 - Administration: new **Sync** tab to read the tables of an Oracle database, with a preview before writing. Reserved to
   the host machine by default (`Schemathena:Sync` setting). Other database types can be added with `ICatalogConnector`.

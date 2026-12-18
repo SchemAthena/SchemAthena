@@ -4,7 +4,7 @@
 
 Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
-## À venir
+## 2.2.0
 
 - Administration : nouvel onglet **Synchro** pour lire les tables d'une base Oracle, avec un aperçu avant l'écriture.
   Réservé par défaut à la machine hôte (réglage `Schemathena:Sync`). D'autres types de base peuvent être ajoutés avec
