@@ -1,24 +1,24 @@
 using System.Text.Json;
-using Schemathena.Core;
 
-namespace Schemathena.Oracle;
+namespace Schemathena.Core;
 
 public class SchemaReport
 {
-    public string Owner = "";
+    public string Source = "", Owner = "";   // nom demandé, schéma du modèle
+    public bool Unreadable;           // aucune table visible : schéma laissé tel quel
     public int InModel, InDb;
     public List<string> Added = new(), Removed = new(), Excluded = new(), Ignored = new();   // Ignored : en base ou dans le modèle, listées dans la liste d’exclusion
     public int IgnoredRemoved;        // dont retirées du modèle par cette synchro
     public Dictionary<string, List<string>> Changed = new(StringComparer.OrdinalIgnoreCase);
     public int OtherUpdates;          // commentaires repris de la base, ordre des colonnes…
-    public bool Pruned;
+    public bool Pruned;               // tables absentes supprimées (ou à supprimer, en simulation)
 }
 
 /// <summary>
 /// Fusionne la structure lue en base dans le dépôt de modèle.
 /// La base fait foi pour la structure (colonnes, types, null, PK, index, FK) ;
 /// libellés, commentaires saisis et valeurs par défaut du modèle sont conservés.
-/// Un commentaire Oracle ne sert qu'à renseigner un commentaire vide.
+/// Un commentaire de la base ne sert qu'à renseigner un commentaire vide.
 /// </summary>
 public static class Merger
 {
@@ -27,8 +27,8 @@ public static class Merger
 
     public static SchemaReport Apply(ModelStore store, string owner, Dictionary<string, TableDef> db, IgnoreList ignore, List<string> ignoredInDb, bool dryRun, bool prune)
     {
-        if (prune && db.Count == 0) { Console.WriteLine("  ! " + Texts.Tr("cli.pruneIgnored", owner)); prune = false; }
-        var rep = new SchemaReport { Owner = SchemaNames.Normalize(owner), InDb = db.Count, Pruned = prune && !dryRun };
+        if (db.Count == 0) prune = false;   // rien de lu : on ne supprime rien
+        var rep = new SchemaReport { Owner = SchemaNames.Normalize(owner), InDb = db.Count, Pruned = prune };
         rep.Ignored.AddRange(ignoredInDb);
         var existing = store.Tables.Where(t => t.Schema.Equals(SchemaNames.Normalize(owner), StringComparison.OrdinalIgnoreCase)).ToDictionary(t => t.Code, StringComparer.OrdinalIgnoreCase);
         rep.InModel = existing.Count;

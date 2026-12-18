@@ -15,6 +15,7 @@ Section `Schemathena` de `appsettings.json`, ou variables d'environnement (`Sche
 | `ConnectionString` | vide | vide = fichier `schemathena.db` dans `DataDirectory` (ou `structuradb.db`, l'ancien nom, s'il y est seul) |
 | `DataDirectory` | `data` | relatif au dossier de l'application |
 | `Editing` | `Local` | qui peut modifier, voir ci-dessous |
+| `Sync` | `Local` | qui peut synchroniser depuis le site, voir [plus bas](#synchro-depuis-le-site) |
 | `Path` | vide | chemin de montage, exécutable seul (par exemple `/schemathena`) |
 | `Language` | `fr` | langue de l'interface par défaut : `fr` ou `en`, voir ci-dessous |
 
@@ -51,6 +52,16 @@ Dans une application hôte, la règle `CanEdit` remplace `Editing` : voir [Inté
 > **Derrière un relais (reverse proxy) sur la même machine**, n'utilisez pas `Local`. Le relais se connecte depuis
 > la machine elle-même : s'il réécrit l'en-tête `Host` et n'ajoute aucun en-tête de relais (`X-Forwarded-For`,
 > `Forwarded`, `Via`…), tous ses visiteurs paraissent locaux. Choisissez `None`, ou protégez l'accès par authentification.
+
+## Synchro depuis le site
+
+L'onglet **Synchro** fait ouvrir au serveur une connexion vers l'adresse saisie. Il a donc son propre réglage, `Sync`,
+avec les mêmes valeurs que `Editing`. Il s'ajoute au droit de modifier (`Editing` ou `CanEdit`), sans le remplacer.
+
+Avec la valeur par défaut, `Local`, l'onglet est masqué depuis les autres machines, et aussi **avec Docker** : vue du
+conteneur, aucune requête n'est locale. Pour l'y activer, ajoutez `Schemathena__Sync: Everyone` et gardez le port lié à
+`127.0.0.1`. Sur un réseau, ne l'ouvrez que derrière une authentification et en HTTPS : le mot de passe de la base
+passe par le site.
 
 ## Conventions de nommage
 

@@ -64,6 +64,7 @@ internal static class AdminEndpoints
             catch (System.Text.Json.JsonException e) { return Results.Text(Texts.Tr("err.unreadable", e.Message), statusCode: 400); }
             return Results.Json(new { documents = count, tables = store.Tables.Count, diagrams = store.Diagrams.Count });
         });
+        api.MapSync();
         api.MapPost("/reload", () => { store.Load(); return Results.Ok(); });
 
         // réglages du modèle : noms de schéma et conventions de nommage (JSON ; vide = valeurs par défaut)

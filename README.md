@@ -70,7 +70,7 @@ default. Behind a reverse proxy or on a network, read [Editing rights](docs/conf
 | `schemathena import <folder\|zip> [--replace]` | loads a model |
 | `schemathena export <folder\|file.zip>` | writes the model (backup, git) |
 | `schemathena version [--comment …] [--version …] [--dry-run] [--force]` | freezes a model version |
-| `schemathena sync <user> <host:port/service> <SCHEMAS> [--dry-run] [--prune]` | syncs from Oracle |
+| `schemathena sync <user> <host:port/service> <SCHEMAS> [--connector <type>] [--dry-run] [--prune]` | syncs from a database (Oracle) |
 | `schemathena sync-csv <folder> <SCHEMAS> [--dry-run] [--prune]` | syncs from CSV files |
 | `schemathena normalize-schemas` | applies schema names to the tables already present |
 

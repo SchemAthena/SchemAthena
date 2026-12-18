@@ -57,6 +57,47 @@ public class SyncTests
         Assert.Single(store.Tables);
     }
 
+    /// <summary>Base fictive : un connecteur n'a pas besoin du format Oracle.</summary>
+    private sealed class FakeSession(params TableDef[] tables) : ICatalogSession
+    {
+        public Dictionary<string, TableDef> Read(string schema, IgnoreList ignore, List<string> ignored) =>
+            schema == "broken" ? throw new InvalidOperationException("broken")
+            : tables.Where(t => t.Schema.Equals(schema, StringComparison.OrdinalIgnoreCase)).ToDictionary(t => t.Code);
+        public void Dispose() { }
+    }
+
+    [Fact]
+    public void Any_connector_can_feed_the_model()
+    {
+        var store = Samples.Empty();
+        store.SaveTable(Samples.Table("EMPTY", "KEPT", "A"));
+        var session = new FakeSession(Samples.Table("S", "T", "A"));
+
+        var preview = CatalogSync.Run(store, session, ["s"], dry: true, prune: true)[0];
+        Assert.Equal(new[] { "T" }, preview.Added);
+        Assert.True(preview.Pruned);   // l'aperçu annonce ce que fera l'application
+        Assert.Null(store.Table("S.T"));
+
+        var reports = CatalogSync.Run(store, session, ["s", "empty"], dry: false, prune: true);
+        Assert.Equal(new[] { false, true }, reports.Select(r => r.Unreadable));
+        Assert.Equal(new[] { "EMPTY.KEPT", "S.T" }, store.Tables.Select(t => t.Id).Order());
+        Assert.NotNull(new ModelStore(store.Documents).Table("S.T"));
+    }
+
+    [Fact]
+    public void Nothing_is_written_when_one_schema_cannot_be_read()
+    {
+        var store = Samples.Empty();
+        Assert.Throws<InvalidOperationException>(() =>
+            CatalogSync.Run(store, new FakeSession(Samples.Table("S", "T", "A")), ["S", "broken"], dry: false, prune: false));
+        Assert.Empty(store.Tables);
+        Assert.Empty(store.Documents.All(Collections.Tables));
+    }
+
+    [Fact]
+    public void Schema_list_accepts_usual_separators() =>
+        Assert.Equal(new[] { "A", "B", "C" }, CatalogSync.ParseSchemas(" A, B;C\na "));
+
     [Fact]
     public void Csv_catalog_is_read_with_schema_names_and_ignore_list()
     {

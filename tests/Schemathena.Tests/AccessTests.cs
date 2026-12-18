@@ -33,6 +33,25 @@ public class AccessTests
         Assert.True(CanEdit(new SchemathenaOptions { Editing = EditingMode.Everyone }, ip: "192.0.2.10"));
     }
 
+    [Theory]
+    [InlineData(EditingMode.Local, "127.0.0.1", true)]
+    [InlineData(EditingMode.Local, "192.0.2.10", false)]
+    [InlineData(EditingMode.Everyone, "192.0.2.10", true)]
+    [InlineData(EditingMode.None, "127.0.0.1", false)]
+    public void Sync_has_its_own_restriction(EditingMode sync, string ip, bool expected)
+    {
+        Assert.Equal(expected, CanSync(new SchemathenaOptions { Editing = EditingMode.Everyone, Sync = sync }, ip));
+        Assert.False(CanSync(new SchemathenaOptions { Editing = EditingMode.None, Sync = sync }, ip));
+    }
+
+    private static bool CanSync(SchemathenaOptions options, string ip)
+    {
+        var ctx = new DefaultHttpContext();
+        ctx.Connection.RemoteIpAddress = IPAddress.Parse(ip);
+        ctx.Request.Host = new HostString("localhost:5080");
+        return new SchemathenaAccess(Options.Create(options)).CanSync(ctx);
+    }
+
     [Fact]
     public void Host_rule_wins_over_editing_mode() =>
         Assert.False(CanEdit(new SchemathenaOptions { Editing = EditingMode.Everyone, CanEdit = _ => false }));

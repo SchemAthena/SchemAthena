@@ -5,6 +5,19 @@
 La synchro lit le catalogue Oracle (vues `ALL_*`) et met le modèle à jour. Elle n'écrit jamais dans Oracle, et
 n'a pas besoin de client Oracle.
 
+## Depuis le site
+
+Dans **Administration → Synchro**, saisissez l'adresse (`hote:port/service`), le compte et les schémas, puis cliquez sur
+**Voir les changements** : rien n'est écrit tant que vous n'avez pas cliqué sur **Appliquer au modèle**. Le mot de
+passe n'est pas enregistré.
+
+Par défaut, l'onglet n'est disponible que depuis la machine hôte : voir
+[Synchro depuis le site](configuration.md#synchro-depuis-le-site).
+
+## En ligne de commande
+
+La commande et le site partagent les mêmes connecteurs et la même fusion : les mêmes choix donnent le même résultat.
+
 ```powershell
 schemathena sync <utilisateur> <hote:port/service> <SCHEMA1,SCHEMA2> --dry-run
 ```
@@ -13,17 +26,18 @@ Le mot de passe est demandé à l'écran, ou lu dans la variable `ORACLE_PASSWOR
 
 | Option | Effet |
 |---|---|
+| `--connector <type>` | type de base, `oracle` par défaut |
 | `--dry-run` | simulation : rien n'est écrit dans le modèle |
 | `--prune` | supprime du modèle les tables absentes de la base |
 
-Chaque exécution écrit un rapport Markdown dans le dossier `reports` du répertoire courant.
+Chaque exécution en ligne de commande écrit un rapport Markdown dans le dossier `reports` du répertoire courant.
 
 ## Ce qui est repris
 
 - **La base fait foi** pour la structure : colonnes, types, caractère obligatoire, clés, index.
 - **Le modèle est conservé** pour les libellés, les commentaires saisis et les valeurs par défaut. Un commentaire
   Oracle ne remplit qu'un commentaire vide.
-- Une table absente de la base est signalée, et supprimée seulement avec `--prune`. Une table créée à la main dans
+- Une table absente de la base est signalée, et supprimée seulement avec `--prune` (ou la case équivalente du site). Une table créée à la main dans
   SchemAthena n'est jamais supprimée par `--prune`.
 - Si aucune table n'est visible pour un schéma (droits insuffisants, le plus souvent), il est ignoré.
 

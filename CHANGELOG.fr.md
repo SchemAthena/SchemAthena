@@ -6,6 +6,12 @@ Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## À venir
 
+- Administration : nouvel onglet **Synchro** pour lire les tables d'une base Oracle, avec un aperçu avant l'écriture.
+  Réservé par défaut à la machine hôte (réglage `Schemathena:Sync`). D'autres types de base peuvent être ajoutés avec
+  `ICatalogConnector`.
+- Ligne de commande : `sync` utilise les mêmes connecteurs que le site, choisis avec `--connector` (`oracle` par défaut).
+- Synchro : tous les schémas sont lus avant la moindre écriture ; si l'un échoue, le modèle reste intact.
+- Bibliothèques : `Merger` et `SchemaReport` passent de `Schemathena.Oracle` à `Schemathena.Core`.
 - En-tête : le bouton de langue devient un menu qui affiche la langue en cours.
 - Documentation en anglais par défaut, version française dans `docs/fr`.
 

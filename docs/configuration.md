@@ -15,6 +15,7 @@ model settings (naming conventions), stored in the database with the tables.
 | `ConnectionString` | empty | empty = `schemathena.db` file in `DataDirectory` (or `structuradb.db`, the old name, if it is alone there) |
 | `DataDirectory` | `data` | relative to the application folder |
 | `Editing` | `Local` | who can edit, see below |
+| `Sync` | `Local` | who can sync from the site, see [below](#sync-from-the-site) |
 | `Path` | empty | mount path, standalone executable only (for example `/schemathena`) |
 | `Language` | `fr` | default interface language: `fr` or `en`, see below |
 
@@ -57,6 +58,15 @@ In a host application, the `CanEdit` rule replaces `Editing`: see [Integration](
 > **Behind a reverse proxy on the same machine**, do not use `Local`. The proxy connects from the machine itself: if it
 > rewrites the `Host` header and adds no proxy header (`X-Forwarded-For`, `Forwarded`, `Via`…), all its visitors look
 > local. Choose `None`, or protect access with authentication.
+
+## Sync from the site
+
+The **Sync** tab makes the server connect to the address that was entered. It therefore has its own setting, `Sync`, with
+the same values as `Editing`. It comes on top of the right to edit (`Editing` or `CanEdit`), it does not replace it.
+
+With the default value, `Local`, the tab is hidden from other machines, and also **with Docker**: seen from the
+container, no request is local. To enable it there, set `Schemathena__Sync: Everyone` and keep the port bound to
+`127.0.0.1`. On a network, only open it behind authentication and HTTPS: the database password goes through the site.
 
 ## Naming conventions
 

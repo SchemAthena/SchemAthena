@@ -3,44 +3,44 @@ using Schemathena.Oracle;
 
 namespace Schemathena.App.Commands;
 
-/// <summary>Synchro du modèle avec le catalogue Oracle (lecture seule) ou des CSV déjà extraits.</summary>
+/// <summary>Synchro du modèle avec une base (lecture seule), par les mêmes connecteurs que le site, ou avec des CSV déjà extraits.</summary>
 internal static class SyncCommand
 {
-    public static int Oracle(ModelStore store, string user, string password, string connect, string schemas, bool dry, bool prune)
+    public static int Database(ModelStore store, string connectorId, string user, Func<string> password, string address, string schemas, bool dry, bool prune)
     {
-        using var src = new OracleRows(user, password, connect);
-        Console.WriteLine(Texts.Tr("cli.connected", src.ServerVersion));
-        return Run(store, src, schemas, dry, prune);
+        var connector = Connectors.All.FirstOrDefault(c => c.Id.Equals(connectorId, StringComparison.OrdinalIgnoreCase))
+            ?? throw new ArgumentException(Texts.Tr("err.unknownConnector", connectorId, string.Join(", ", Connectors.All.Select(c => c.Id))));
+        // ORACLE_PASSWORD pour « oracle », et de même pour les autres
+        var secret = Environment.GetEnvironmentVariable(connector.Id.ToUpperInvariant() + "_PASSWORD") ?? password();
+        using var session = connector.Open(new CatalogLogin(address, user, secret));
+        Console.WriteLine(Texts.Tr("cli.connected", connector.Name, session.ServerVersion));
+        return Run(store, session, schemas, dry, prune);
     }
 
     public static int Csv(ModelStore store, string dir, string schemas, bool dry, bool prune)
     {
-        using var src = new CsvRows(dir);
-        return Run(store, src, schemas, dry, prune);
+        using var session = new RowSession(new CsvRows(dir));
+        return Run(store, session, schemas, dry, prune);
     }
 
-    private static int Run(ModelStore store, IRowSource src, string schemas, bool dry, bool prune)
+    private static int Run(ModelStore store, ICatalogSession session, string schemas, bool dry, bool prune)
     {
-        var ignore = store.Ignore;
-        var reports = new List<SchemaReport>();
-        foreach (var owner in schemas.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(s => s.ToUpperInvariant()))
+        var names = CatalogSync.ParseSchemas(schemas);
+        if (names.Length == 0) throw new ArgumentException(Texts.Tr("err.syncFields"));
+        var all = CatalogSync.Run(store, session, names, dry, prune);
+        foreach (var r in all)
         {
-            Console.WriteLine($"\n== {owner}{(SchemaNames.Normalize(owner) != owner ? " → " + SchemaNames.Normalize(owner) : "")} ==");
-            var ignored = new List<string>();
-            var db = CatalogReader.Read(src, owner, ignore, ignored);
-            if (db.Count == 0)
+            var owner = r.Source.ToUpperInvariant();
+            Console.WriteLine($"\n== {owner}{(r.Owner != owner ? " → " + r.Owner : "")} ==");
+            if (r.Unreadable)
             {
-                // Garde-fou : une lecture vide (droits insuffisants) ne doit jamais vider le modèle.
                 Console.WriteLine("  ⚠ " + Texts.Tr("cli.noTableVisible", owner));
                 continue;
             }
-            SchemaReport r = null!;
-            store.Batch(() => r = Merger.Apply(store, owner, db, ignore, ignored, dry, prune));   // tout le schéma, ou rien
-            reports.Add(r);
             Console.WriteLine("  " + Texts.Tr("cli.syncCounts", r.InDb, r.InModel, r.Ignored.Count) + (r.IgnoredRemoved > 0 ? Texts.Tr(dry ? "sync.ignoredToRemove" : "sync.ignoredRemoved", r.IgnoredRemoved) : ""));
             Console.WriteLine("  " + Texts.Tr("cli.syncChanges", r.Added.Count, r.Removed.Count, r.Removed.Count > 0 ? Texts.Tr(r.Pruned ? "cli.pruned" : "cli.kept") : "", r.Changed.Count, r.OtherUpdates) + (r.Excluded.Count > 0 ? Texts.Tr("cli.excluded", r.Excluded.Count) : ""));
         }
-        var file = Report.Write(reports, dry);
+        var file = Report.Write(all.Where(r => !r.Unreadable).ToList(), dry);
         Console.WriteLine("\n" + Texts.Tr(dry ? "cli.dryDone" : "cli.syncDone", file));
         return 0;
     }

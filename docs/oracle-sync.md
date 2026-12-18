@@ -5,6 +5,18 @@
 The sync reads the Oracle catalog (`ALL_*` views) and updates the model. It never writes to Oracle and does not need an
 Oracle client.
 
+## From the site
+
+In **Administration → Sync**, enter the address (`host:port/service`), the account and the schemas, then click
+**Show changes**: nothing is written until you click **Apply to the model**. The password is not stored.
+
+The tab is only available from the host machine by default: see
+[Sync from the site](configuration.md#sync-from-the-site).
+
+## From the command line
+
+The command and the site share the same connectors and the same merge: the same choices give the same result.
+
 ```powershell
 schemathena sync <user> <host:port/service> <SCHEMA1,SCHEMA2> --dry-run
 ```
@@ -13,17 +25,18 @@ The password is asked on screen, or read from the `ORACLE_PASSWORD` variable. It
 
 | Option | Effect |
 |---|---|
+| `--connector <type>` | database type, `oracle` by default |
 | `--dry-run` | dry run: nothing is written to the model |
 | `--prune` | deletes from the model the tables missing from the database |
 | `--lang en` | messages and report in English |
 
-Each run writes a Markdown report in the `reports` folder of the current directory.
+Each command-line run writes a Markdown report in the `reports` folder of the current directory.
 
 ## What is taken over
 
 - **The database is authoritative** for the structure: columns, types, mandatory flag, keys, indexes.
 - **The model is kept** for labels, entered comments and default values. An Oracle comment only fills an empty comment.
-- A table missing from the database is reported, and deleted only with `--prune`. A table created by hand in SchemAthena
+- A table missing from the database is reported, and deleted only with `--prune` (or the matching box in the site). A table created by hand in SchemAthena
   is never deleted by `--prune`.
 - If no table is visible for a schema (insufficient privileges, most often), it is skipped.
 

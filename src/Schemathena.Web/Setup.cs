@@ -12,7 +12,7 @@ using Schemathena.Data;
 
 namespace Schemathena;
 
-/// <summary>Qui peut modifier (éditeur et administration).</summary>
+/// <summary>Qui peut modifier (éditeur et administration), ou lancer une synchro.</summary>
 public enum EditingMode
 {
     /// <summary>Seulement depuis la machine qui héberge l'application (défaut).</summary>
@@ -34,6 +34,8 @@ public class SchemathenaOptions
     /// <summary>Dossier de la base embarquée, relatif à la racine de l'application.</summary>
     public string DataDirectory { get; set; } = "data";
     public EditingMode Editing { get; set; } = EditingMode.Local;
+    /// <summary>Qui, parmi ceux qui peuvent modifier, peut lancer une synchro depuis le site : elle ouvre une connexion du serveur vers l'adresse saisie.</summary>
+    public EditingMode Sync { get; set; } = EditingMode.Local;
     /// <summary>Langue de l'interface par défaut : « fr » ou « en ». Chaque visiteur peut en changer depuis l'en-tête (cookie).</summary>
     public string Language { get; set; } = "fr";
     /// <summary>Règle propre à l'hôte, prioritaire sur Editing : ctx => ctx.User.IsInRole("dba").</summary>
@@ -67,8 +69,14 @@ public class SchemathenaAccess(IOptions<SchemathenaOptions> options)
         if (ctx == null) return false;
         var o = options.Value;
         if (o.CanEdit != null) return o.CanEdit(ctx);
-        return o.Editing switch { EditingMode.Everyone => true, EditingMode.None => false, _ => IsLocal(ctx) };
+        return Allows(o.Editing, ctx);
     }
+
+    /// <summary>Synchro depuis le site : droit de modifier, et réglage Sync.</summary>
+    public bool CanSync(HttpContext ctx) => CanEdit(ctx) && Allows(options.Value.Sync, ctx);
+
+    private static bool Allows(EditingMode mode, HttpContext ctx) =>
+        mode switch { EditingMode.Everyone => true, EditingMode.None => false, _ => IsLocal(ctx) };
 
     // en-têtes ajoutés par les relais : leur présence suffit à ne plus se croire « local »
     private static readonly string[] ProxyHeaders = { "X-Forwarded-For", "X-Forwarded-Host", "X-Forwarded-Proto", "X-Real-IP", "Forwarded", "Via" };

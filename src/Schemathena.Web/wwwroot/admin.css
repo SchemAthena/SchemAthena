@@ -18,6 +18,12 @@ td.act>*{margin-left:6px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
 .card{margin-bottom:16px;padding:16px 20px;background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius);box-shadow:var(--shadow)}
 .cards .card{margin:0}
+.tabs button[hidden]{display:none}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0}
+.fields .wide{grid-column:1/-1}
+.fields input,.fields select{width:100%;font-weight:400}
+.warn{margin:10px 0;padding:8px 12px;border:1px solid #d97706;border-radius:8px}
+#sout{max-height:none}
 .line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
 .line input[type=text]{flex:1;min-width:180px}
 label.f{display:flex;align-items:center;gap:8px;font-weight:600}

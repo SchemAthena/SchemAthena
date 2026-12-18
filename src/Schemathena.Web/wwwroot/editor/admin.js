@@ -1,4 +1,4 @@
-// Administration : tables, diagrammes, versions, import / export, tables ignorées, conventions.
+// Administration : tables, diagrammes, versions, import / export, synchro, tables ignorées, conventions.
 import { t as tx, locale } from '../i18n.js';
 import { h, api, ask, Popup, editTable, deleteTable, diagramForm, renameDiagram, deleteDiagram } from '../manage.js';
 
@@ -178,6 +178,56 @@ async function importFile() {
   await Popup.fire({ icon: 'success', title: tx('admin.importDone'), text: tx('admin.importResult', x.documents, x.tables, x.diagrams) });
 }
 
+// ---------------------------------------------------------------- synchro
+
+let connectors = [], previewed = 0;   // previewed : suppressions annoncées par le dernier aperçu
+
+async function loadConnectors() {
+  connectors = await api('admin/api/connectors');
+  $('synctab').hidden = !connectors.length;
+  $('sconnector').replaceChildren(...connectors.map((c) => new Option(c.name, c.id)));
+  $('sinsecure').hidden = window.isSecureContext;
+  connectorChanged();
+}
+function connectorChanged() {
+  $('saddress').placeholder = connectors.find((c) => c.id === $('sconnector').value)?.addressExample ?? '';
+}
+// l'aperçu ne vaut que pour les champs qui l'ont produit
+function resetSync() { previewed = 0; $('sapply').disabled = true; $('sout').textContent = ''; }
+
+function syncLines(s, prune, applied) {
+  if (s.unreadable) return [`== ${s.source} ==`, '! ' + tx('admin.sync.unreadable')];
+  const section = (title, items, sign) => (items.length ? [title, ...items.map((i) => `  ${sign} ${i}`)] : []);
+  const lines = [
+    ...section(tx('sync.added', s.added.length), s.added, '+'),
+    ...section(tx('sync.changed', s.changed.length), s.changed.map((c) => [c.table, ...c.lines].join('\n      ')), '~'),
+    ...section(tx(prune ? 'sync.removedPruned' : 'sync.removedKept', s.removed.length), s.removed, prune ? '-' : '·'),
+    ...section(tx('sync.excluded', s.excluded.length), s.excluded, '-'),
+    ...section(tx('sync.ignored', s.ignored.length) + (s.ignoredRemoved ? tx(applied ? 'sync.ignoredRemoved' : 'sync.ignoredToRemove', s.ignoredRemoved) : ''), s.ignored, '·'),
+    ...(s.otherUpdates ? [tx('admin.sync.other', s.otherUpdates)] : []),
+  ];
+  return [`== ${s.source}${s.owner !== s.source.toUpperCase() ? ' → ' + s.owner : ''} ==`, tx('admin.sync.counts', s.inDb, s.inModel), ...(lines.length ? lines : [tx('admin.sync.same')])];
+}
+
+async function sync(apply) {
+  const prune = $('sprune').checked;
+  if (apply && !(await ask(tx('admin.sync.confirmTitle'), tx('admin.sync.confirmText') + (previewed ? ' ' + tx('admin.sync.confirmDelete', previewed) : ''), tx('admin.sync.apply'), previewed > 0))) return;
+  resetSync();
+  const fields = [...$('syncform').elements].filter((e) => e !== $('sapply'));
+  fields.forEach((e) => (e.disabled = true));
+  $('sout').textContent = tx('admin.sync.running');
+  try {
+    const r = await api('admin/api/sync', 'POST', { connector: $('sconnector').value, address: $('saddress').value, user: $('suser').value, password: $('spassword').value, schemas: $('sschemas').value, prune, apply });
+    $('sout').textContent = [tx(apply ? 'admin.sync.applied' : 'admin.sync.previewDone'), ...r.map((s) => '\n' + syncLines(s, prune, apply).join('\n'))].join('\n');
+    if (apply) { $('spassword').value = ''; toast(tx('admin.sync.applied')); await load(); return; }
+    previewed = r.reduce((n, s) => n + (prune ? s.removed.length : 0) + s.excluded.length + s.ignoredRemoved, 0);
+    $('sapply').disabled = !previewed && !r.some((s) => s.added.length || s.changed.length || s.otherUpdates);
+  } catch (e) {
+    $('sout').textContent = e.message;
+    throw e;
+  } finally { fields.forEach((e) => (e.disabled = false)); }
+}
+
 // ---------------------------------------------------------------- page
 
 async function load() {
@@ -198,7 +248,7 @@ async function load() {
 }
 
 function show(tab) {
-  if (!document.querySelector(`[data-panel="${tab}"]`)) tab = 'tables';
+  if (!document.querySelector(`[data-panel="${tab}"]`) || (tab === 'synchro' && !connectors.length)) tab = 'tables';
   document.querySelectorAll('[data-panel]').forEach((p) => p.classList.toggle('on', p.dataset.panel === tab));
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
 }
@@ -211,6 +261,10 @@ $('dnew').onclick = run(() => create(null));
 $('vpreview').onclick = run(() => version(false));
 $('vcreate').onclick = run(() => version(true));
 $('import').onclick = run(importFile);
+$('syncform').oninput = resetSync;
+$('sconnector').onchange = connectorChanged;
+$('syncform').onsubmit = (e) => { e.preventDefault(); run(() => sync(false))(); };
+$('sapply').onclick = run(() => sync(true));
 $('schema').onchange = run(async () => { await patterns(); if (isNew()) $('newschema').focus(); });
 $('isave').onclick = run(saveList);
 $('csave').onclick = run(() => saveSetting('conventions'));
@@ -219,6 +273,7 @@ $('nsave').onclick = run(() => saveSetting('schema-names'));
 // « admin#table=SCHEMA.TABLE » (lien depuis la fiche d'une table) ouvre directement son formulaire
 run(async () => {
   const hash = decodeURIComponent(location.hash.slice(1)), id = hash.startsWith('table=') ? hash.slice(6) : null;
+  await loadConnectors();
   show(id || hash === 'newtable' ? 'tables' : hash === 'newdiagram' ? 'diagrammes' : hash);
   await load();
   // « + » des listes du site

@@ -42,6 +42,21 @@ app.Use(async (ctx, next) =>
 });
 ```
 
+## Sync and database connectors
+
+The **Sync** tab appears when a connector is registered and the [`Sync`](configuration.md#sync-from-the-site) setting
+allows it. For Oracle, also reference `src/Schemathena.Oracle`:
+
+```csharp
+builder.Services.AddSingleton<ICatalogConnector, OracleConnector>();
+```
+
+To support another database, implement `ICatalogConnector` (name, address format, opening) and `ICatalogSession`
+(reading the tables of a schema), both in `Schemathena.Core`, then register the class the same way. The preview, the
+merge and the page need no change. [OracleConnector.cs](../src/Schemathena.Oracle/OracleConnector.cs) is an example.
+
+## Settings
+
 Settings from the `Schemathena` section apply as well; those passed in code take precedence.
 See [Configuration](configuration.md).
 

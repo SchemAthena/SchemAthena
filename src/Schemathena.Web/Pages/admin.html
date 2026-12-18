@@ -26,6 +26,7 @@ __HEADER__
     <button data-tab="diagrammes">{{nav.diagrams}} <span class="n" id="ndiagrams"></span></button>
     <button data-tab="versions">{{common.versions}} <span class="n" id="nversions"></span></button>
     <button data-tab="echanges">{{admin.tab.exchange}}</button>
+    <button data-tab="synchro" id="synctab" hidden>{{admin.tab.sync}}</button>
     <button data-tab="ignorees">{{admin.tab.ignored}}</button>
     <button data-tab="conventions">{{admin.tab.conventions}}</button>
   </nav>
@@ -85,6 +86,25 @@ __HEADER__
         <div class="line"><button id="import" class="pri">{{admin.import.title}}</button><label class="chk"><input type="checkbox" id="replace"> {{admin.import.replace}}</label></div>
       </div>
     </div>
+  </section>
+
+  <section data-panel="synchro">
+    <form class="card" id="syncform" autocomplete="off">
+      <h2>{{admin.sync.title}}</h2>
+      <div class="meta">{{admin.sync.help}}</div>
+      <div class="fields">
+        <label class="f col">{{admin.sync.connector}} <select id="sconnector"></select></label>
+        <label class="f col">{{admin.sync.address}} <input type="text" id="saddress" spellcheck="false" required></label>
+        <label class="f col">{{admin.sync.user}} <input type="text" id="suser" spellcheck="false"></label>
+        <label class="f col">{{admin.sync.password}} <input type="password" id="spassword" autocomplete="new-password"></label>
+        <label class="f col wide">{{admin.sync.schemas}} <input type="text" id="sschemas" spellcheck="false" required></label>
+      </div>
+      <div class="meta">{{admin.sync.passwordHelp}}</div>
+      <div class="warn" id="sinsecure" hidden>{{admin.sync.insecure}}</div>
+      <div class="line"><label class="chk"><input type="checkbox" id="sprune"> {{admin.sync.prune}}</label></div>
+      <div class="line"><button type="submit">{{admin.sync.preview}}</button><button type="button" id="sapply" class="pri" disabled>{{admin.sync.apply}}</button></div>
+      <pre id="sout" aria-live="polite"></pre>
+    </form>
   </section>
 
   <section data-panel="ignorees">

@@ -11,9 +11,16 @@ Texts.Use(language);
 // options communes : traduites en réglages « Schemathena:* »
 var settings = new Dictionary<string, string?>();
 var rest = new List<string>();
+var connectorId = "oracle";
 for (var i = 0; i < args.Length; i++)
 {
     var key = args[i] switch { "--data" => "DataDirectory", "--db" => "ConnectionString", "--provider" => "Provider", "--lang" => "Language", _ => null };
+    if (args[i] == "--connector")
+    {
+        if (++i >= args.Length) return Help(Texts.Tr("cli.missingValue", args[i - 1]));
+        connectorId = args[i];
+        continue;
+    }
     if (key == null) { rest.Add(args[i]); continue; }
     if (++i >= args.Length) return Help(Texts.Tr("cli.missingValue", args[i - 1]));
     settings[SchemathenaOptions.Section + ":" + key] = key == "DataDirectory" ? Path.GetFullPath(args[i]) : args[i];
@@ -30,6 +37,7 @@ if (command == "serve")
     builder.Configuration.AddInMemoryCollection(settings);
     builder.WebHost.UseStaticWebAssets();
     builder.AddSchemathena();
+    foreach (var connector in Schemathena.App.Connectors.All) builder.Services.AddSingleton(connector);
     var app = builder.Build();
     if (!app.Environment.IsDevelopment()) app.UseExceptionHandler("/Error", createScopeForErrors: true);
     app.MapSchemathena(app.Configuration["Schemathena:Path"] ?? "");
@@ -63,13 +71,13 @@ try
         "import" when pos.Length == 1 => Transfer.Import(Open(), pos[0], flags.Contains("--replace")),
         "export" when pos.Length == 1 => Transfer.Export(Open(), pos[0]),
         "version" => VersionCommand.Run(Open(), rest),
-        "sync" when pos.Length == 3 => SyncCommand.Oracle(Open(), pos[0], Environment.GetEnvironmentVariable("ORACLE_PASSWORD") ?? ReadPassword(Texts.Tr("cli.password", pos[0])), pos[1], pos[2], dry, prune),
+        "sync" when pos.Length == 3 => SyncCommand.Database(Open(), connectorId, pos[0], () => ReadPassword(Texts.Tr("cli.password", pos[0])), pos[1], pos[2], dry, prune),
         "sync-csv" when pos.Length == 2 => SyncCommand.Csv(Open(), pos[0], pos[1], dry, prune),
         "normalize-schemas" when pos.Length == 0 => SchemaMigration.Run(Open()),
         _ => Help(Texts.Tr("cli.unknownCommand", command)),
     };
 }
-catch (Exception e) when (e is IOException or InvalidOperationException or ArgumentException or InvalidDataException or System.Text.Json.JsonException or System.Data.Common.DbException)
+catch (Exception e) when (e is IOException or InvalidOperationException or ArgumentException or InvalidDataException or TimeoutException or System.Text.Json.JsonException or System.Data.Common.DbException)
 {
     Console.Error.WriteLine(Texts.Tr("cli.error", e.Message));
     return 1;

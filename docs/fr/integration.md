@@ -38,6 +38,22 @@ app.Use(async (ctx, next) =>
 });
 ```
 
+## Synchro et connecteurs de base
+
+L'onglet **Synchro** apparaît quand un connecteur est enregistré et que le réglage
+[`Sync`](configuration.md#synchro-depuis-le-site) l'autorise. Pour Oracle, référencez aussi `src/Schemathena.Oracle` :
+
+```csharp
+builder.Services.AddSingleton<ICatalogConnector, OracleConnector>();
+```
+
+Pour prendre en charge une autre base, implémentez `ICatalogConnector` (nom, forme de l'adresse, ouverture) et
+`ICatalogSession` (lecture des tables d'un schéma), tous deux dans `Schemathena.Core`, puis enregistrez la classe de la
+même façon. L'aperçu, la fusion et la page n'ont pas à changer.
+[OracleConnector.cs](../../src/Schemathena.Oracle/OracleConnector.cs) sert d'exemple.
+
+## Réglages
+
 Les réglages de la section `Schemathena` s'appliquent aussi ; ceux passés en code l'emportent.
 Voir [Configuration](configuration.md).
 

@@ -6,6 +6,11 @@ Version numbers follow [semantic versioning](https://semver.org/).
 
 ## Unreleased
 
+- Administration: new **Sync** tab to read the tables of an Oracle database, with a preview before writing. Reserved to
+  the host machine by default (`Schemathena:Sync` setting). Other database types can be added with `ICatalogConnector`.
+- Command line: `sync` uses the same connectors as the site, chosen with `--connector` (`oracle` by default).
+- Sync: all schemas are read before anything is written; if one fails, the model is left untouched.
+- Libraries: `Merger` and `SchemaReport` move from `Schemathena.Oracle` to `Schemathena.Core`.
 - Header: the language button becomes a menu that shows the current language.
 - Documentation in English by default, with the French version in `docs/fr`.
 

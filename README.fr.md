@@ -64,7 +64,7 @@ machine hôte peut modifier par défaut. Derrière un relais ou sur un réseau, 
 | `schemathena import <dossier\|zip> [--replace]` | charge un modèle |
 | `schemathena export <dossier\|fichier.zip>` | écrit le modèle (sauvegarde, git) |
 | `schemathena version [--comment …] [--version …] [--dry-run] [--force]` | fige une version du modèle |
-| `schemathena sync <utilisateur> <hote:port/service> <SCHEMAS> [--dry-run] [--prune]` | synchronise depuis Oracle |
+| `schemathena sync <utilisateur> <hote:port/service> <SCHEMAS> [--connector <type>] [--dry-run] [--prune]` | synchronise depuis une base (Oracle) |
 | `schemathena sync-csv <dossier> <SCHEMAS> [--dry-run] [--prune]` | synchronise depuis des CSV |
 | `schemathena normalize-schemas` | applique les noms de schéma aux tables présentes |
 
