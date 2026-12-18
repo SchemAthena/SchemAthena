@@ -1,5 +1,7 @@
 # Dépannage
 
+[English](../troubleshooting.md) · **Français**
+
 ## « Modification non autorisée depuis ce poste »
 
 Par défaut, seule la machine qui héberge SchemAthena peut modifier, et seulement par `localhost` ou `127.0.0.1`.

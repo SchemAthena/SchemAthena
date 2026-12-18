@@ -54,8 +54,26 @@ internal static class Localization
         });
     }
 
+    /// <summary>Menu des langues de l'en-tête : langue en cours sur le bouton, une entrée par langue de Texts.Languages.</summary>
+    public static string Menu()
+    {
+        static string Flag(string l) => $"<img src=\"_content/Schemathena.Web/icons/flag-{l}.svg\" alt=\"\" />";
+        static string Enc(string s) => System.Net.WebUtility.HtmlEncode(s);
+        var current = Texts.Language;
+        var title = Enc(Texts.Tr("lang.choose"));
+        var items = string.Concat(Texts.Languages.Select(l =>
+            $"<a href=\"lang/{l}\" lang=\"{l}\" hreflang=\"{l}\" data-enhance-nav=\"false\" target=\"_self\"{(l == current ? " aria-current=\"true\"" : "")}>{Flag(l)}{Enc(Texts.For(l)["lang.name"])}</a>"));
+        return $"<details class=\"lang\"><summary title=\"{title}\" aria-label=\"{title} ({current.ToUpperInvariant()})\">{Flag(current)}{current.ToUpperInvariant()}</summary>"
+            + $"<div class=\"choices\" role=\"group\" aria-label=\"{title}\">{items}</div></details>";
+    }
+
     /// <summary>Remplace les « {{clé}} » d'une page HTML par leurs textes (encodés).</summary>
     public static string Translate(string html) =>
         System.Text.RegularExpressions.Regex.Replace(html, @"\{\{([\w.-]+)\}\}", m =>
-            m.Groups[1].Value == "lang" ? Texts.Language : System.Net.WebUtility.HtmlEncode(Texts.Tr(m.Groups[1].Value)));
+            m.Groups[1].Value switch
+            {
+                "lang" => Texts.Language,
+                "lang.menu" => Menu(),
+                var key => System.Net.WebUtility.HtmlEncode(Texts.Tr(key)),
+            });
 }

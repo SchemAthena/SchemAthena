@@ -1,54 +1,61 @@
-# Journal des modifications
+# Changelog
 
-Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/).
+**English** · [Français](CHANGELOG.fr.md)
+
+Version numbers follow [semantic versioning](https://semver.org/).
+
+## Unreleased
+
+- Header: the language button becomes a menu that shows the current language.
+- Documentation in English by default, with the French version in `docs/fr`.
 
 ## 2.1.0
 
-**Docker :** le volume `structuradb-data` devient `schemathena-data`. Avant la mise à jour, copiez vos données :
+**Docker:** the `structuradb-data` volume becomes `schemathena-data`. Before updating, copy your data:
 `docker run --rm -v structuradb-data:/from -v schemathena-data:/to alpine cp -a /from/. /to/`
 
-- Interface en anglais ou en français : bouton **EN** / **FR** dans l'en-tête (choix gardé dans un cookie), langue par
-  défaut avec le réglage `Schemathena:Language` ou l'option `--lang`. Les textes sont dans
+- Interface in English or French: **EN** / **FR** button in the header (the choice is kept in a cookie), default language
+  set with the `Schemathena:Language` setting or the `--lang` option. The texts are in
   `src/Schemathena.Core/Resources/i18n/{fr,en}.json`.
-- Ligne de commande, rapport de synchro, exports et historique dans la langue choisie.
-- Documentation en anglais dans `docs/en`.
-- En-tête : drapeau sur le bouton de langue, icônes soleil / lune / auto pour le thème.
-- Historique : une ligne par table ajoutée, supprimée ou ignorée (`+`, `-`, `~`) et compteurs colorés dans le résumé.
-- Modèle de démo : version 2 (table et colonne ajoutées, table et colonne supprimées).
-- Historique : les écarts sont enregistrés sans langue et affichés dans la langue de la personne qui consulte.
+- Command line, sync report, exports and history in the chosen language.
+- English documentation in `docs/en`.
+- Header: flag on the language button, sun / moon / auto icons for the theme.
+- History: one line per table added, deleted or ignored (`+`, `-`, `~`) and colored counters in the summary.
+- Demo model: version 2 (table and column added, table and column deleted).
+- History: changes are stored without a language and shown in the language of the person viewing them.
 
 ## 2.0.0
 
-**StructuraDB devient SchemAthena.** Sauvegardez votre modèle avant la mise à jour, puis suivez
-[Depuis StructuraDB 1.0.0](https://github.com/mikuznewycz/SchemAthena/blob/main/docs/installation.md#depuis-structuradb-100).
+**StructuraDB becomes SchemAthena.** Back up your model before updating, then follow
+[From StructuraDB 1.0.0](https://github.com/mikuznewycz/SchemAthena/blob/main/docs/installation.md#from-structuradb-100).
 
-À changer à la main :
+To change by hand:
 
-- Configuration : la section `StructuraDB` devient `Schemathena`. L'application refuse de démarrer avec l'ancienne.
-- Commande : `structura` devient `schemathena`.
-- Bibliothèque : le paquet `StructuraDB` devient `Schemathena.Web`, avec `AddSchemathena` et `MapSchemathena`.
-- Image Docker : `ghcr.io/mikuznewycz/schemathena`. Gardez le nom de votre volume actuel.
+- Configuration: the `StructuraDB` section becomes `Schemathena`. The application refuses to start with the old one.
+- Command: `structura` becomes `schemathena`.
+- Library: the `StructuraDB` package becomes `Schemathena.Web`, with `AddSchemathena` and `MapSchemathena`.
+- Docker image: `ghcr.io/mikuznewycz/schemathena`. Keep the name of your current volume.
 
-La base existante est reprise au premier démarrage ; la version 1.0.0 ne peut plus la lire ensuite.
+The existing database is taken over on first start; version 1.0.0 can no longer read it afterwards.
 
-Nouveautés :
+New:
 
-- Nouveau logo.
-- Graphe des dépendances refait : niveaux successifs, choix du sens, zoom, déplacement, clés, export SVG et PNG.
-- Choix du thème clair, sombre ou automatique dans l'en-tête.
-- Modèle de démo : une version initiale vide et une version 1 avec ses tables.
+- New logo.
+- Dependency graph redone: successive levels, choice of direction, zoom, panning, keys, SVG and PNG export.
+- Choice of light, dark or automatic theme in the header.
+- Demo model: an empty initial version and a version 1 with its tables.
 
 ## 1.0.0
 
-Première version publique.
+First public version.
 
-- Dictionnaire de données : tables, colonnes, index, références, recherche, export Excel et CSV.
-- Diagrammes : consultation, éditeur dans le navigateur, versions, export SVG et PNG.
-- Versions du modèle et historique des changements.
-- Synchro depuis le catalogue Oracle, en lecture seule, ou depuis des fichiers CSV.
-- Conventions de nommage, noms de schéma et tables ignorées réglables dans l'administration.
-- Import et export du modèle en JSON, adaptés à git.
-- Trois modes d'emploi : exécutable pour Windows et Linux, image Docker, bibliothèque pour ASP.NET Core.
+- Data dictionary: tables, columns, indexes, references, search, Excel and CSV export.
+- Diagrams: viewing, editor in the browser, versions, SVG and PNG export.
+- Model versions and change history.
+- Sync from the Oracle catalog, read-only, or from CSV files.
+- Naming conventions, schema names and ignored tables can be set in the administration.
+- Model import and export as JSON, suited to git.
+- Three ways to use it: executable for Windows and Linux, Docker image, library for ASP.NET Core.
 
-Limites connues : l'interface est en français seulement, il n'y a pas de comptes utilisateurs et SQLite est la seule
-base testée pour le stockage.
+Known limits: the interface is in French only, there are no user accounts, and SQLite is the only database tested for
+storage.

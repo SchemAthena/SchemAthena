@@ -1,19 +1,21 @@
 # SchemAthena
 
-Dictionnaire de données et diagrammes de bases : consultez les tables, dessinez les diagrammes, suivez les versions du
-modèle et synchronisez-le depuis Oracle.
+**English** · [Français](Home-fr)
 
-![Un diagramme dans SchemAthena](images/diagramme.jpg)
+A data dictionary and database diagram tool: browse tables, draw diagrams, track model versions and sync the model from
+Oracle.
 
-## Commencer
+![A SchemAthena diagram](images/diagramme.jpg)
 
-1. [Installer SchemAthena](installation.md) : exécutable, Docker ou sources
-2. [Utiliser le site](utilisation.md) : tables, diagrammes, versions, exports
-3. [Configurer](configuration.md) : droits de modification, conventions de nommage, bases
+## Get started
 
-## Aller plus loin
+1. [Install SchemAthena](installation.md): executable, Docker or source
+2. [Use the site](usage.md): tables, diagrams, versions, exports
+3. [Configure](configuration.md): editing rights, naming conventions, databases
 
-- [Synchroniser depuis Oracle](synchro-oracle.md)
-- [Intégrer dans une application ASP.NET Core](integration.md)
-- [Format d'échange](format-modele.md) : sauvegarder le modèle, le suivre avec git
-- [Dépannage](depannage.md)
+## Other pages
+
+- [Sync from Oracle](oracle-sync.md)
+- [Embed in an ASP.NET Core application](integration.md)
+- [Exchange format](exchange-format.md): back up the model, track it with git
+- [Troubleshooting](troubleshooting.md)

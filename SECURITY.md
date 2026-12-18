@@ -1,16 +1,18 @@
-# Sécurité
+# Security
 
-## Signaler une faille
+**English** · [Français](SECURITY.fr.md)
 
-N'ouvrez pas d'issue publique. Utilisez **Security → Report a vulnerability** sur la page GitHub du dépôt, en
-précisant la version, les étapes pour reproduire et l'effet constaté.
+## Report a vulnerability
 
-Seule la dernière version reçoit des corrections.
+Do not open a public issue. Use **Security → Report a vulnerability** on the repository's GitHub page, and give the
+version, the steps to reproduce and the effect you observed.
 
-## À savoir avant d'exposer SchemAthena
+Only the latest version receives fixes.
 
-- Il n'y a pas de comptes utilisateurs : la consultation est ouverte à quiconque atteint le site.
-- Par défaut, seule la machine hôte peut modifier. Derrière un relais, lisez
-  [Droits de modification](docs/configuration.md#droits-de-modification).
-- Un dictionnaire de données décrit la structure de vos bases : traitez-le comme un document interne.
-- Le mot de passe Oracle n'est jamais enregistré. Utilisez un compte en lecture seule pour la synchro.
+## Before you expose SchemAthena
+
+- There are no user accounts: anyone who reaches the site can browse it.
+- By default, only the host machine can edit. Behind a reverse proxy, read
+  [Editing rights](docs/configuration.md#editing-rights).
+- A data dictionary describes the structure of your databases: treat it as an internal document.
+- The Oracle password is never stored. Use a read-only account for the sync.

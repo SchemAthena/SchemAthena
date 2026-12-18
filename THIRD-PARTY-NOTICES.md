@@ -1,10 +1,12 @@
-# Composants tiers
+# Third-party components
 
-## Inclus dans ce dépôt
+**English** · [Français](THIRD-PARTY-NOTICES.fr.md)
+
+## Included in this repository
 
 ### SweetAlert2 11.26.28
 
-Fichier : `src/Schemathena.Web/wwwroot/lib/sweetalert2.all.min.js` — <https://github.com/sweetalert2/sweetalert2>
+File: `src/Schemathena.Web/wwwroot/lib/sweetalert2.all.min.js` — <https://github.com/sweetalert2/sweetalert2>
 
 ```text
 The MIT License (MIT)
@@ -30,13 +32,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Paquets NuGet
+## NuGet packages
 
-Non inclus dans le dépôt, mais présents dans les exécutables et images que vous publiez (avec leurs dépendances).
+Not included in the repository, but present in the executables and images you publish (with their dependencies).
 
-| Paquet | Licence |
+| Package | License |
 |---|---|
 | Markdig | BSD-2-Clause |
 | Microsoft.EntityFrameworkCore.Sqlite | MIT |
 | SQLitePCLRaw | Apache-2.0 |
-| Oracle.ManagedDataAccess.Core | Oracle Free Distribution, Hosting, and Use Terms and Conditions : redistribution sans modification et sans supplément de prix, avec une copie de la licence (dossier `licenses` de l'exécutable) |
+| Oracle.ManagedDataAccess.Core | Oracle Free Distribution, Hosting, and Use Terms and Conditions: redistribution unmodified and at no extra charge, with a copy of the license (`licenses` folder of the executable) |

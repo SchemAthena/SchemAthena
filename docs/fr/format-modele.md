@@ -1,7 +1,9 @@
 # Format d'échange
 
+[English](../exchange-format.md) · **Français**
+
 `export` et `import` utilisent un dossier (ou une archive zip) de fichiers JSON lisibles, faciles à versionner avec git.
-[samples/demo-model](../samples/demo-model) en est un exemple.
+[samples/demo-model](../../samples/demo-model) en est un exemple.
 
 | Fichier | Contenu |
 |---|---|

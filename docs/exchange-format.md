@@ -1,9 +1,9 @@
 # Exchange format
 
-[Français](../format-modele.md) · **English**
+**English** · [Français](fr/format-modele.md)
 
 `export` and `import` use a folder (or a zip archive) of readable JSON files, easy to version with git.
-[samples/demo-model](../../samples/demo-model) is an example.
+[samples/demo-model](../samples/demo-model) is an example.
 
 | File | Content |
 |---|---|

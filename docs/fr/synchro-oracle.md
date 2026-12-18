@@ -1,5 +1,7 @@
 # Synchro Oracle
 
+[English](../oracle-sync.md) · **Français**
+
 La synchro lit le catalogue Oracle (vues `ALL_*`) et met le modèle à jour. Elle n'écrit jamais dans Oracle, et
 n'a pas besoin de client Oracle.
 
@@ -38,4 +40,4 @@ schemathena sync-csv <dossier> <SCHEMA1,SCHEMA2>
 
 Le dossier contient un sous-dossier par schéma, avec `tables.csv`, `columns.csv`, `pk.csv`, `fk.csv` et
 `indexes.csv` (UTF-8, séparateur virgule, noms de colonnes en première ligne). Les requêtes qui produisent ces
-fichiers, avec les colonnes attendues, sont dans [RowSources.cs](../src/Schemathena.Oracle/RowSources.cs).
+fichiers, avec les colonnes attendues, sont dans [RowSources.cs](../../src/Schemathena.Oracle/RowSources.cs).

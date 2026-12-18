@@ -1,56 +1,66 @@
 # Configuration
 
-SchemAthena a deux sortes de réglages : ceux de l'application (où est la base, qui peut modifier) et ceux du modèle
-(conventions de nommage), enregistrés dans la base avec les tables.
+**English** · [Français](fr/configuration.md)
 
-## Réglages de l'application
+SchemAthena has two kinds of settings: application settings (where the database is, who can edit, which language) and
+model settings (naming conventions), stored in the database with the tables.
 
-Section `Schemathena` de `appsettings.json`, ou variables d'environnement (`Schemathena__Editing=None`).
+## Application settings
 
-| Clé | Défaut | Rôle |
+`Schemathena` section of `appsettings.json`, or environment variables (`Schemathena__Editing=None`).
+
+| Key | Default | Purpose |
 |---|---|---|
-| `Provider` | `sqlite` | moteur de base |
-| `ConnectionString` | vide | vide = fichier `schemathena.db` dans `DataDirectory` (ou `structuradb.db`, l'ancien nom, s'il y est seul) |
-| `DataDirectory` | `data` | relatif au dossier de l'application |
-| `Editing` | `Local` | qui peut modifier, voir ci-dessous |
-| `Path` | vide | chemin de montage, exécutable seul (par exemple `/schemathena`) |
-| `Language` | `fr` | langue de l'interface par défaut : `fr` ou `en`, voir ci-dessous |
+| `Provider` | `sqlite` | database engine |
+| `ConnectionString` | empty | empty = `schemathena.db` file in `DataDirectory` (or `structuradb.db`, the old name, if it is alone there) |
+| `DataDirectory` | `data` | relative to the application folder |
+| `Editing` | `Local` | who can edit, see below |
+| `Path` | empty | mount path, standalone executable only (for example `/schemathena`) |
+| `Language` | `fr` | default interface language: `fr` or `en`, see below |
 
-L'adresse d'écoute est la clé `Urls`, hors de la section (`http://localhost:5080` par défaut), ou l'option `--urls`.
+The listening address is the `Urls` key, outside the section (`http://localhost:5080` by default), or the `--urls` option.
 
-## Langue
+## Language
 
-L'interface existe en français et en anglais. `Language` fixe la langue par défaut du site et des messages de la ligne de
-commande ; l'option `--lang en` fait de même pour une exécution. Chaque visiteur peut changer de langue avec le bouton
-**EN** / **FR** de l'en-tête : son choix est gardé dans un cookie.
+The interface exists in French and English. `Language` sets the default language of the site and of the command-line
+messages; the `--lang en` option does the same for one run. Each visitor can switch language from the menu in the
+header: their choice is kept in a cookie.
 
-Les textes sont dans `src/Schemathena.Core/Resources/i18n` : un fichier JSON par langue (`fr.json`, `en.json`), lu par
-`Texts.Tr("clé")` côté serveur et `t('clé')` dans les scripts. Pour ajouter une langue, copiez `en.json` sous le code de la
-langue (`de.json`…), traduisez les valeurs et ajoutez le code à `Texts.Languages`. Un test vérifie que chaque fichier a
-les mêmes clés et les mêmes paramètres `{0}`, `{1}`… que `fr.json`.
+```json
+{
+  "Schemathena": { "Language": "en" }
+}
+```
 
-Les journaux déjà enregistrés (lignes de changement d'une version) restent dans la langue où ils ont été créés.
+The texts live in `src/Schemathena.Core/Resources/i18n`: one JSON file per language (`fr.json`, `en.json`), read by
+`Texts.Tr("key")` on the server and `t('key')` in the scripts. To add a language, copy `en.json` under the language code
+(`de.json`…), translate the values, add the code to `Texts.Languages` and a `flag-de.svg` flag to
+`src/Schemathena.Web/wwwroot/icons`. A test checks that every file has the same keys
+and the same `{0}`, `{1}`… placeholders as `fr.json`.
 
-## Droits de modification
+The changes of a version are shown in the visitor's language. Those recorded as plain text by an older version of
+SchemAthena stay in their original language.
 
-SchemAthena n'a **pas de comptes utilisateurs**. La consultation est ouverte à quiconque atteint le site.
-L'éditeur et l'administration dépendent de `Editing` :
+## Editing rights
 
-| Valeur | Qui peut modifier |
+SchemAthena has **no user accounts**. Anyone who reaches the site can browse it.
+The editor and the administration depend on `Editing`:
+
+| Value | Who can edit |
 |---|---|
-| `Local` | les requêtes venant de la machine hôte, adressées à `localhost`, sans relais |
-| `Everyone` | tous ceux qui atteignent le site |
-| `None` | personne |
+| `Local` | requests coming from the host machine, addressed to `localhost`, with no proxy |
+| `Everyone` | everyone who reaches the site |
+| `None` | nobody |
 
-Dans une application hôte, la règle `CanEdit` remplace `Editing` : voir [Intégration](integration.md).
+In a host application, the `CanEdit` rule replaces `Editing`: see [Integration](integration.md).
 
-> **Derrière un relais (reverse proxy) sur la même machine**, n'utilisez pas `Local`. Le relais se connecte depuis
-> la machine elle-même : s'il réécrit l'en-tête `Host` et n'ajoute aucun en-tête de relais (`X-Forwarded-For`,
-> `Forwarded`, `Via`…), tous ses visiteurs paraissent locaux. Choisissez `None`, ou protégez l'accès par authentification.
+> **Behind a reverse proxy on the same machine**, do not use `Local`. The proxy connects from the machine itself: if it
+> rewrites the `Host` header and adds no proxy header (`X-Forwarded-For`, `Forwarded`, `Via`…), all its visitors look
+> local. Choose `None`, or protect access with authentication.
 
-## Conventions de nommage
+## Naming conventions
 
-À saisir dans **Administration → Conventions**, ou dans un fichier `conventions.json` importé avec le modèle.
+Enter them in **Administration → Conventions**, or in a `conventions.json` file imported with the model.
 
 ```json
 {
@@ -59,48 +69,48 @@ Dans une application hôte, la règle `CanEdit` remplace `Editing` : voir [Inté
 }
 ```
 
-- `systemColumns` : colonnes techniques, masquées par défaut dans la fiche d'une table et absentes des diagrammes.
-  Sans réglage : `CREATED_AT`, `CREATED_BY`, `UPDATED_AT`, `UPDATED_BY`, `DELETED_AT`.
-- `referenceColumns` : une table qui contient une de ces colonnes est une « table de référence » (en-tête vert).
-  Sans réglage : aucune.
+- `systemColumns`: technical columns, hidden by default on a table page and absent from diagrams.
+  Without a setting: `CREATED_AT`, `CREATED_BY`, `UPDATED_AT`, `UPDATED_BY`, `DELETED_AT`.
+- `referenceColumns`: a table containing one of these columns is a "reference table" (green header).
+  Without a setting: none.
 
-Dans les motifs, `*` remplace une suite quelconque, `?` un caractère et `{TABLE}` le code de la table.
-La casse est indifférente.
+In patterns, `*` stands for any sequence, `?` for one character and `{TABLE}` for the table code.
+Case does not matter.
 
-## Noms de schéma
+## Schema names
 
-Quand les comptes de base ne portent pas le nom du schéma logique, par exemple un compte par environnement, une
-correspondance les réunit. Même onglet, ou fichier `schema-names.json` :
+When database accounts do not carry the name of the logical schema, for example one account per environment, a mapping
+brings them together. Same tab, or `schema-names.json` file:
 
 ```json
 {
-  "VENTES_TEST": "VENTES",
-  "VENTES_DEV?": "VENTES"
+  "SALES_TEST": "SALES",
+  "SALES_DEV?": "SALES"
 }
 ```
 
-Un nom exact passe avant un motif, puis le premier motif l'emporte. La correspondance s'applique aux synchros
-suivantes ; pour l'appliquer aux tables déjà présentes :
+An exact name wins over a pattern, then the first pattern wins. The mapping applies to later syncs; to apply it to tables
+already present:
 
 ```powershell
 schemathena normalize-schemas
 ```
 
-## Tables ignorées
+## Ignored tables
 
-Une liste de motifs par schéma, dans **Administration → Tables ignorées**. Ces tables ne sont pas lues par la
-synchro, et elle les retire du modèle si elles y sont. Les tables techniques dont le nom commence par une à quatre
-lettres suivies de `$` (`BIN$…`, `DR$…`, `C$_…`) sont toujours exclues.
+One list of patterns per schema, in **Administration → Ignored tables**. These tables are not read by the sync, and it
+removes them from the model if they are there. Technical tables whose name starts with one to four letters followed by
+`$` (`BIN$…`, `DR$…`, `C$_…`) are always excluded.
 
-## Autres bases de données
+## Other databases
 
-Dans une application hôte, une base gérée par EF Core s'ajoute en référençant son paquet puis, avant le démarrage :
+In a host application, a database managed by EF Core is added by referencing its package and then, before startup:
 
 ```csharp
 DatabaseProviders.Register("sqlserver", (options, cs) => options.UseSqlServer(cs));
 ```
 
-avec `Provider=sqlserver` et `ConnectionString`. La table `SchemathenaDocuments` est créée au besoin. Seul SQLite est
-fourni et testé. Pour un stockage non relationnel, implémentez `IDocumentStore` (cinq méthodes) et affectez `o.Store`.
+with `Provider=sqlserver` and `ConnectionString`. The `SchemathenaDocuments` table is created if needed. Only SQLite is
+supplied and tested. For non-relational storage, implement `IDocumentStore` (five methods) and set `o.Store`.
 
-Pour passer d'une base à l'autre : `export`, puis `import`.
+To move from one database to another: `export`, then `import`.

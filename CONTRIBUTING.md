@@ -1,11 +1,13 @@
-# Contribuer
+# Contributing
 
-Les signalements, idées et corrections sont bienvenus, en français ou en anglais.
-Pour un changement important, ouvrez d'abord une issue afin d'en discuter.
+**English** · [Français](CONTRIBUTING.fr.md)
 
-## Développer
+Reports, ideas and fixes are welcome, in English or French.
+For a large change, open an issue first so it can be discussed.
 
-Il faut le SDK .NET 10 ou plus récent. Aucun outil JavaScript n'est nécessaire.
+## Develop
+
+You need the .NET 10 SDK or later. No JavaScript tooling is required.
 
 ```powershell
 dotnet test Schemathena.slnx
@@ -17,32 +19,34 @@ dotnet run --project src/Schemathena.App -- import samples/demo-model --data ./d
 dotnet run --project src/Schemathena.App -- serve --data ./data
 ```
 
-## Proposer un changement
+## Propose a change
 
-1. Créez une branche depuis `main`.
-2. Ajoutez un test quand le comportement change.
-3. Vérifiez que `dotnet test` passe sans avertissement de compilation.
-4. Mettez à jour la documentation et `CHANGELOG.md` si l'utilisateur voit une différence.
+1. Create a branch from `main`.
+2. Add a test when the behavior changes.
+3. Check that `dotnet test` passes with no compiler warning.
+4. Update the documentation (English and French), including `CHANGELOG.md`, if users will see a difference.
 
-## Publier une version
+## Publish a release
 
-1. Mettez `Version` à jour dans `Directory.Build.props` et ajoutez la section `## X.Y.Z` dans `CHANGELOG.md`.
-2. Poussez un tag `vX.Y.Z` : GitHub Actions teste, construit les fichiers et crée une release en brouillon.
-3. Relisez le brouillon et publiez-le. L'image Docker est envoyée à ce moment-là.
+1. Update `Version` in `Directory.Build.props` and add the `## X.Y.Z` section to `CHANGELOG.md` (used for the release
+   notes) and `CHANGELOG.fr.md`.
+2. Push a `vX.Y.Z` tag: GitHub Actions runs the tests, builds the files and creates a draft release.
+3. Review the draft and publish it. The Docker image is pushed at that point.
 
-Le wiki est recopié depuis `docs` à chaque changement sur `main`.
+The wiki is copied from `docs` on every change to `main`.
 
-## Règles du projet
+## Project rules
 
-- L'interface et les messages sont traduits : aucun texte visible écrit en dur. Ajoutez la clé dans
-  `src/Schemathena.Core/Resources/i18n/fr.json` **et** `en.json`, puis utilisez `Tr("clé")` (C#, Razor),
-  `{{clé}}` (pages HTML de `Pages/`) ou `t('clé')` (scripts, importé de `i18n.js`). Voir
-  [Langue](docs/configuration.md#langue).
-- Les commentaires sont en français ; les noms dans le code sont en anglais.
-- La documentation existe en français (`docs/`) et en anglais (`docs/en/`) : mettez les deux à jour.
-- Rien de propre à une organisation dans le code : noms de schéma et conventions passent par les
-  [réglages du modèle](docs/configuration.md).
-- N'utilisez que des données fictives dans les exemples, les tests et les captures d'écran.
-- La synchro reste en lecture seule côté base de données.
+- The interface and messages are translated: no hard-coded visible text. Add the key to
+  `src/Schemathena.Core/Resources/i18n/fr.json` **and** `en.json`, then use `Tr("key")` (C#, Razor),
+  `{{key}}` (HTML pages in `Pages/`) or `t('key')` (scripts, imported from `i18n.js`). See
+  [Language](docs/configuration.md#language).
+- Comments are in French; names in the code are in English.
+- The documentation is in English by default (`docs/`, `README.md`…), with a French alternative (`docs/fr/`,
+  `README.fr.md`…): update both.
+- Nothing specific to one organization in the code: schema names and conventions go through the
+  [model settings](docs/configuration.md).
+- Use only fictitious data in examples, tests and screenshots.
+- The sync stays read-only on the database side.
 
-Les contributions sont publiées sous la [licence MIT](LICENSE) du projet.
+Contributions are published under the project's [MIT license](LICENSE).

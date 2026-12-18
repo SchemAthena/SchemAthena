@@ -1,30 +1,36 @@
-# Intégrer dans une application ASP.NET Core
+# Embedding in an ASP.NET Core application
 
-Référencez le projet `src/Schemathena.Web`, ou générez les paquets et ajoutez-les depuis un dossier local :
+**English** · [Français](fr/integration.md)
+
+Reference the `src/Schemathena.Web` project, or build the packages and add them from a local folder:
 
 ```powershell
 dotnet pack Schemathena.slnx -c Release -o artifacts
 ```
 
-Puis, dans `Program.cs` :
+Then, in `Program.cs`:
 
 ```csharp
 using Schemathena;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.AddSchemathena(o => o.CanEdit = ctx => ctx.User.IsInRole("dba"));
+builder.AddSchemathena(o =>
+{
+    o.CanEdit = ctx => ctx.User.IsInRole("dba");
+    o.Language = "en";                 // default language; visitors can still switch
+});
 
 var app = builder.Build();
 app.UseAuthentication();
 app.UseAuthorization();
-app.MapSchemathena("/schemathena");   // "" pour la racine
+app.MapSchemathena("/schemathena");   // "" for the root
 app.Run();
 ```
 
-Appelez `MapSchemathena` après l'authentification si `CanEdit` s'appuie sur l'utilisateur.
+Call `MapSchemathena` after authentication if `CanEdit` relies on the user.
 
-`CanEdit` ne règle que la **modification**. Si la consultation doit être réservée elle aussi, filtrez le chemin dans
-l'application hôte, avant `MapSchemathena` :
+`CanEdit` only governs **editing**. If browsing must be restricted too, filter the path in the host application, before
+`MapSchemathena`:
 
 ```csharp
 app.Use(async (ctx, next) =>
@@ -36,8 +42,11 @@ app.Use(async (ctx, next) =>
 });
 ```
 
-Les réglages de la section `Schemathena` s'appliquent aussi ; ceux passés en code l'emportent.
-Voir [Configuration](configuration.md).
+Settings from the `Schemathena` section apply as well; those passed in code take precedence.
+See [Configuration](configuration.md).
 
-Les réglages du modèle (noms de schéma, conventions) sont communs à tout le processus : une application ne peut
-héberger qu'un seul modèle SchemAthena.
+SchemAthena sets the UI culture (`CultureInfo.CurrentUICulture`) of its requests to the chosen language. Mounted under a
+path, only the requests under that path are affected; mounted at the root, all requests are.
+
+Model settings (schema names, conventions) are shared by the whole process: an application can host only one
+SchemAthena model.

@@ -1,9 +1,19 @@
-**[Accueil](Home)**
+**[Home](Home)**
 
 - [Installation](installation.md)
-- [Utilisation](utilisation.md)
+- [Usage](usage.md)
 - [Configuration](configuration.md)
-- [Synchro Oracle](synchro-oracle.md)
-- [Intégration](integration.md)
-- [Format d'échange](format-modele.md)
-- [Dépannage](depannage.md)
+- [Oracle sync](oracle-sync.md)
+- [Integration](integration.md)
+- [Exchange format](exchange-format.md)
+- [Troubleshooting](troubleshooting.md)
+
+**[Français](Home-fr)**
+
+- [Installation](fr/installation.md)
+- [Utilisation](fr/utilisation.md)
+- [Configuration](fr/configuration.md)
+- [Synchro Oracle](fr/synchro-oracle.md)
+- [Intégration](fr/integration.md)
+- [Format d'échange](fr/format-modele.md)
+- [Dépannage](fr/depannage.md)

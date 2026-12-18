@@ -1,6 +1,6 @@
 # Troubleshooting
 
-[Français](../depannage.md) · **English**
+**English** · [Français](fr/depannage.md)
 
 ## "Editing is not allowed from this machine"
 
@@ -36,7 +36,7 @@ They depend on your [naming conventions](configuration.md#naming-conventions).
 
 ## The interface is in the wrong language
 
-The **EN** / **FR** button in the header switches it for your browser. The default for new visitors is the `Language`
+The language menu in the header changes it for your browser. The default for new visitors is the `Language`
 [setting](configuration.md#language).
 
 ## The problem persists

@@ -1,6 +1,6 @@
 # Oracle sync
 
-[Français](../synchro-oracle.md) · **English**
+**English** · [Français](fr/synchro-oracle.md)
 
 The sync reads the Oracle catalog (`ALL_*` views) and updates the model. It never writes to Oracle and does not need an
 Oracle client.
@@ -40,4 +40,4 @@ schemathena sync-csv <folder> <SCHEMA1,SCHEMA2>
 
 The folder contains one subfolder per schema, with `tables.csv`, `columns.csv`, `pk.csv`, `fk.csv` and `indexes.csv`
 (UTF-8, comma separator, column names on the first line). The queries that produce these files, with the expected
-columns, are in [RowSources.cs](../../src/Schemathena.Oracle/RowSources.cs).
+columns, are in [RowSources.cs](../src/Schemathena.Oracle/RowSources.cs).

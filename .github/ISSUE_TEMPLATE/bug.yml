@@ -1,27 +1,30 @@
 name: Bug
-description: Signaler un problème / Report a bug
+description: Report a bug / Signaler un problème
 labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: Ne joignez pas de modèle réel ni de mot de passe. Pour une faille de sécurité, voir SECURITY.md. English is welcome.
+      value: |
+        Do not attach a real model or a password. For a security issue, see SECURITY.md.
+
+        *Ne joignez pas de modèle réel ni de mot de passe. Pour une faille de sécurité, voir SECURITY.fr.md. Le français est bienvenu.*
   - type: textarea
     id: description
     attributes:
-      label: Que se passe-t-il, et qu'attendiez-vous ?
+      label: What happens, and what did you expect? / Que se passe-t-il, et qu'attendiez-vous ?
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Étapes pour reproduire
-      description: Si possible avec le modèle de démonstration.
+      label: Steps to reproduce / Étapes pour reproduire
+      description: With the demo model if possible. / Si possible avec le modèle de démonstration.
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: Version de SchemAthena
+      label: SchemAthena version / Version de SchemAthena
       placeholder: 2.1.0
     validations:
       required: true
@@ -29,11 +32,11 @@ body:
     id: mode
     attributes:
       label: Installation
-      options: [Exécutable Windows, Exécutable Linux, Docker, Bibliothèque ASP.NET Core, Sources]
+      options: [Windows executable, Linux executable, Docker, ASP.NET Core library, Source]
     validations:
       required: true
   - type: textarea
     id: logs
     attributes:
-      label: Message d'erreur ou journal
+      label: Error message or log / Message d'erreur ou journal
       render: text

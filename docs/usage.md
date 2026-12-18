@@ -1,6 +1,6 @@
 # Usage
 
-[Français](../utilisation.md) · **English**
+**English** · [Français](fr/utilisation.md)
 
 ## Browse tables
 
@@ -25,8 +25,8 @@ remembered in the browser.
 
 ## Change the language
 
-The **FR** (or **EN**) button next to the theme switches the interface to French (or English) and returns to the same
-page. The choice is kept in a cookie. The default language is set in the [configuration](configuration.md#language).
+The menu next to the theme shows the current language. Choose **English** or **Français**: the same page opens again in
+that language. The choice is kept in a cookie. The default language is set in the [configuration](configuration.md#language).
 
 ## Read a diagram
 

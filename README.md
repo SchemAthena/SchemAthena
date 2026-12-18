@@ -1,107 +1,118 @@
 # SchemAthena
 
-**Français** · [English](README.en.md)
+**English** · [Français](README.fr.md)
 
-Dictionnaire de données et diagrammes de bases : consultez les tables, dessinez les diagrammes, suivez les versions
-du modèle et synchronisez-le depuis Oracle. Le tout en .NET 10, avec une base SQLite embarquée.
+A data dictionary and database diagram tool, built with .NET 10 and an embedded SQLite database. The interface is
+available in **English and French**.
 
-![Un diagramme dans SchemAthena](docs/images/diagramme.jpg)
+![A SchemAthena diagram](docs/images/diagramme.jpg)
 
-- **Consulter** : recherche, fiches de tables, relations, export du dictionnaire.
-- **Dessiner** : éditeur de diagrammes dans le navigateur, export SVG et PNG.
-- **Suivre** : versions du modèle et des diagrammes, avec la liste des changements.
-- **Synchroniser** : lecture du catalogue Oracle, sans jamais y écrire.
-- **Intégrer** : exécutable autonome, conteneur Docker ou bibliothèque pour ASP.NET Core.
+- **Browse**: search, table pages, relations, data dictionary export.
+- **Draw**: diagram editor in the browser, SVG and PNG export.
+- **Track**: model and diagram versions, with the list of changes.
+- **Sync**: reads the Oracle catalog, never writes to it.
+- **Embed**: standalone executable, Docker container or library for ASP.NET Core.
 
-## Installer
+## Install
 
-Téléchargez l'exécutable pour Windows ou Linux sur la
-[page des versions](https://github.com/mikuznewycz/SchemAthena/releases), lancez-le et ouvrez <http://localhost:5080>.
-Docker et les autres possibilités sont décrits dans [Installation](docs/installation.md).
+Download the Windows or Linux executable from the [releases page](https://github.com/mikuznewycz/SchemAthena/releases),
+run it and open <http://localhost:5080>. Docker and the other options are described in
+[Installation](docs/installation.md).
 
-## Démarrer depuis les sources
+## Run from source
 
-Il faut le [SDK .NET 10](https://dotnet.microsoft.com/download) ou plus récent. Chargez le modèle de démonstration,
-puis lancez le site :
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download) or later. Load the demo model, then start the site
+(here in English):
 
 ```powershell
 dotnet run --project src/Schemathena.App -- import samples/demo-model --data ./data
 ```
 ```powershell
-dotnet run --project src/Schemathena.App -- serve --data ./data
+dotnet run --project src/Schemathena.App -- serve --data ./data --lang en
 ```
 
-Le site est sur <http://localhost:5080>. Pour partir de zéro, sautez l'import et créez vos tables dans
+The site is at <http://localhost:5080>. To start from scratch, skip the import and create your tables in
 **Administration**.
 
-### Avec Docker
+### With Docker
 
 ```powershell
 docker compose up -d --build
 ```
 
-Le site est sur <http://localhost:8020>, accessible depuis votre machine seulement. Le modèle se charge dans
+The site is at <http://localhost:8020>, reachable from your machine only. Load the model in
 **Administration → Import / export**.
 
-### Exécutable autonome
+### Standalone executable
 
 ```powershell
 dotnet publish src/Schemathena.App -c Release -r win-x64 --self-contained -o publish
 ```
 
-Rien à installer sur le poste cible : lancez `publish\schemathena.exe`. La base est créée dans `publish\data`.
+Nothing to install on the target machine: run `publish\schemathena.exe`. The database is created in `publish\data`.
 
-## Avant d'exposer le site
+## Language
 
-SchemAthena n'a pas de comptes utilisateurs. La consultation est ouverte à quiconque atteint le site, et seule la
-machine hôte peut modifier par défaut. Derrière un relais ou sur un réseau, lisez
-[Droits de modification](docs/configuration.md#droits-de-modification).
+Each visitor picks the language from the language menu in the header. The default language is the
+`Schemathena:Language` setting (`fr` or `en`) or the `--lang` option. See [Language](docs/configuration.md#language),
+which also explains how to add a language.
 
-## Ligne de commande
+## Before you expose the site
 
-| Commande | Effet |
+SchemAthena has no user accounts. Anyone who reaches the site can browse it, and only the host machine can edit by
+default. Behind a reverse proxy or on a network, read [Editing rights](docs/configuration.md#editing-rights).
+
+## Command line
+
+| Command | Effect |
 |---|---|
-| `schemathena [serve]` | lance le site |
-| `schemathena import <dossier\|zip> [--replace]` | charge un modèle |
-| `schemathena export <dossier\|fichier.zip>` | écrit le modèle (sauvegarde, git) |
-| `schemathena version [--comment …] [--version …] [--dry-run] [--force]` | fige une version du modèle |
-| `schemathena sync <utilisateur> <hote:port/service> <SCHEMAS> [--dry-run] [--prune]` | synchronise depuis Oracle |
-| `schemathena sync-csv <dossier> <SCHEMAS> [--dry-run] [--prune]` | synchronise depuis des CSV |
-| `schemathena normalize-schemas` | applique les noms de schéma aux tables présentes |
+| `schemathena [serve]` | starts the site |
+| `schemathena import <folder\|zip> [--replace]` | loads a model |
+| `schemathena export <folder\|file.zip>` | writes the model (backup, git) |
+| `schemathena version [--comment …] [--version …] [--dry-run] [--force]` | freezes a model version |
+| `schemathena sync <user> <host:port/service> <SCHEMAS> [--dry-run] [--prune]` | syncs from Oracle |
+| `schemathena sync-csv <folder> <SCHEMAS> [--dry-run] [--prune]` | syncs from CSV files |
+| `schemathena normalize-schemas` | applies schema names to the tables already present |
 
-Options communes : `--data <dossier>`, `--db <connexion>`, `--provider <nom>`, `--lang <fr|en>`.
-Depuis les sources, remplacez `schemathena` par `dotnet run --project src/Schemathena.App --`.
+Common options: `--data <folder>`, `--db <connection>`, `--provider <name>`, `--lang <fr|en>`.
+From source, replace `schemathena` with `dotnet run --project src/Schemathena.App --`.
+
+## Embed it in an ASP.NET Core app
+
+```csharp
+builder.AddSchemathena(o => { o.CanEdit = ctx => ctx.User.IsInRole("dba"); o.Language = "en"; });
+var app = builder.Build();
+app.MapSchemathena("/schemathena");
+```
 
 ## Documentation
 
-- [Installation](docs/installation.md) et mise à jour
-- [Utilisation](docs/utilisation.md) : tables, diagrammes, versions, raccourcis
-- [Configuration](docs/configuration.md) : réglages, droits, conventions de nommage, autres bases
-- [Intégration](docs/integration.md) dans une application ASP.NET Core
-- [Synchro Oracle](docs/synchro-oracle.md)
-- [Format d'échange](docs/format-modele.md)
-- [Dépannage](docs/depannage.md)
+- [Installation](docs/installation.md) and updates
+- [Usage](docs/usage.md): tables, diagrams, versions, shortcuts
+- [Configuration](docs/configuration.md): settings, language, rights, naming conventions, other databases
+- [Integration](docs/integration.md) in an ASP.NET Core application
+- [Oracle sync](docs/oracle-sync.md)
+- [Exchange format](docs/exchange-format.md)
+- [Troubleshooting](docs/troubleshooting.md)
 
-L'interface est en français ou en anglais, au choix du visiteur (bouton dans l'en-tête) : voir [Langue](docs/configuration.md#langue).
-La documentation existe aussi [en anglais](docs/en/configuration.md).
+## Code layout
 
-## Organisation du code
-
-| Dossier | Contenu |
+| Folder | Content |
 |---|---|
-| `src/Schemathena.Core` | modèle, comparaison, versions, export |
-| `src/Schemathena.Data` | base embarquée et fournisseurs de bases |
-| `src/Schemathena.Oracle` | lecture du catalogue Oracle et fusion |
-| `src/Schemathena.Web` | bibliothèque intégrable : pages, éditeur, administration |
-| `src/Schemathena.App` | exécutable `schemathena` |
-| `samples` | modèle de démonstration |
-| `tests` | tests automatisés |
+| `src/Schemathena.Core` | model, comparison, versions, export, translations (`Resources/i18n`) |
+| `src/Schemathena.Data` | embedded database and database providers |
+| `src/Schemathena.Oracle` | Oracle catalog reading and merge |
+| `src/Schemathena.Web` | embeddable library: pages, editor, administration |
+| `src/Schemathena.App` | `schemathena` executable |
+| `samples` | demo model |
+| `tests` | automated tests |
 
-## Contribuer
+## Contributing
 
-Voir [CONTRIBUTING.md](CONTRIBUTING.md). Pour une faille de sécurité, suivez [SECURITY.md](SECURITY.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md): issues and pull requests are welcome in English. For a security issue, follow
+[SECURITY.md](SECURITY.md).
 
-## Licence
+## License
 
-[MIT](LICENSE). Les composants tiers, dont le pilote Oracle, ont leurs propres licences :
+[MIT](LICENSE). Third-party components, including the Oracle driver, have their own licenses:
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

@@ -1,5 +1,7 @@
 # Utilisation
 
+[English](../usage.md) · **Français**
+
 ## Consulter les tables
 
 **Tables** liste les tables par schéma. La fiche d'une table montre ses colonnes, ses index, ses références, un graphe de
@@ -24,7 +26,8 @@ dans le navigateur.
 
 ## Changer de langue
 
-Le bouton **EN** (ou **FR**), à côté du thème, passe l'interface en anglais (ou en français) et revient à la même page.
+Le menu à côté du thème affiche la langue en cours. Choisissez **English** ou **Français** : la même page se rouvre dans
+cette langue.
 Le choix est mémorisé dans un cookie. La langue par défaut se règle dans la [configuration](configuration.md#langue).
 
 ## Lire un diagramme
