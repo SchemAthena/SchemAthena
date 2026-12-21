@@ -72,16 +72,17 @@ container, no request is local. To enable it there, set `Schemathena__Sync: Ever
 
 ### Saved databases and automatic sync
 
-The **Sync** tab keeps a list of databases (type, address, account, schemas). Each one can be synchronised on demand or
-on a cron schedule (`0 3 * * *`: every night at 3 am), run by [Hangfire](https://www.hangfire.io/) inside the site's
+The **Sync** tab keeps a list of databases (type, address, account, schemas): it is the only way to sync from the site.
+A database's form has a **Test the connection** button. Each one can be synchronised on demand (▶: preview, then
+**Apply to the model**) or on a cron schedule (`0 3 * * *`: every night at 3 am), run by [Hangfire](https://www.hangfire.io/) inside the site's
 process. Automatic sync **applies** the changes to the model; the result of the last run is shown in the list.
 
 - The password is encrypted with ASP.NET Core data protection and never sent back to the browser. The keys are in
   `data/keys` (on Windows, themselves encrypted with DPAPI). **Back up this folder with the database and protect it**:
   without it, passwords must be entered again; with Docker, it is in the `data` volume.
 - Saved databases are not part of exports or imports.
-- Picking a saved database in the form enforces its type, address and account: the saved password cannot be sent to
-  another database.
+- The server always uses the saved type, address and account: the password cannot be sent to another database.
+  Without a saved password, it is asked for at each manual sync.
 - Hangfire keeps its jobs in memory; schedules are read again from the database at each start. A host application that
   has its own Hangfire sets `ConfigureHangfire` to `false`: the jobs are added to it.
 

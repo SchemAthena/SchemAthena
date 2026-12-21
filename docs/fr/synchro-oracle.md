@@ -7,9 +7,11 @@ n'a pas besoin de client Oracle.
 
 ## Depuis le site
 
-Dans **Administration → Synchro**, saisissez l'adresse (`hote:port/service`), le compte et les schémas, puis cliquez sur
-**Voir les changements** : rien n'est écrit tant que vous n'avez pas cliqué sur **Appliquer au modèle**. Le mot de
-passe n'est pas enregistré.
+Dans **Administration → Synchro**, ajoutez la base avec **+ Nouvelle base** : adresse (`hote:port/service`), compte,
+mot de passe et schémas ; **Tester la connexion** les vérifie avant l'enregistrement. Cliquez ensuite sur ▶ sur sa
+ligne : les changements s'affichent d'abord, et rien n'est écrit tant que vous n'avez pas cliqué sur **Appliquer au
+modèle**. La même base peut aussi être synchronisée automatiquement : voir
+[Bases enregistrées](configuration.md#bases-enregistrées-et-synchro-automatique).
 
 Par défaut, l'onglet n'est disponible que depuis la machine hôte : voir
 [Synchro depuis le site](configuration.md#synchro-depuis-le-site).

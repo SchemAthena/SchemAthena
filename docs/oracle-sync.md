@@ -7,8 +7,10 @@ Oracle client.
 
 ## From the site
 
-In **Administration → Sync**, enter the address (`host:port/service`), the account and the schemas, then click
-**Show changes**: nothing is written until you click **Apply to the model**. The password is not stored.
+In **Administration → Sync**, add the database with **+ New database**: address (`host:port/service`), account,
+password and schemas; **Test the connection** checks them before saving. Then click ▶ on its row: the changes are
+shown first, and nothing is written until you click **Apply to the model**. The same database can also be synchronised
+automatically on a schedule: see [Saved databases](configuration.md#saved-databases-and-automatic-sync).
 
 The tab is only available from the host machine by default: see
 [Sync from the site](configuration.md#sync-from-the-site).

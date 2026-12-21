@@ -11,6 +11,7 @@ Version numbers follow [semantic versioning](https://semver.org/).
 - Versions: choice of the automatic number format (`version-format.json` setting, `{yy}.{ww}.{n}` by default), also used
   for diagram versions.
 - Sync: saved databases, with an encrypted password, synchronised on demand or on a cron schedule (Hangfire).
+  The list of databases becomes the only way to sync from the site; its form has a **Test the connection** button.
 
 ## 2.2.0
 

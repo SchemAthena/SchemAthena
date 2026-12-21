@@ -214,43 +214,36 @@ async function importFile() {
   await Popup.fire({ icon: 'success', title: tx('admin.importDone'), text: tx('admin.importResult', x.documents, x.tables, x.diagrams) });
 }
 
-// ---------------------------------------------------------------- synchro
+// ---------------------------------------------------------------- synchro : bases enregistrées (planifiables par Hangfire)
 
-let connectors = [], previewed = 0;   // previewed : suppressions annoncées par le dernier aperçu
+let connectors = [], sources = [], current = null, previewed = 0;   // current : base en cours de synchro ; previewed : suppressions annoncées par l'aperçu
+const connectorName = (id) => connectors.find((c) => c.id === id)?.name ?? id;
+const example = (id) => connectors.find((c) => c.id === id)?.addressExample ?? '';
 
 async function loadConnectors() {
   connectors = await api('admin/api/connectors');
   $('synctab').hidden = !connectors.length;
-  $('sconnector').replaceChildren(...connectors.map((c) => new Option(c.name, c.id)));
-  $('sinsecure').hidden = $('sinsecure2').hidden = window.isSecureContext;
-  connectorChanged();
+  $('sinsecure').hidden = window.isSecureContext;
   if (connectors.length) await loadSources();
 }
-
-// ---------------------------------------------------------------- bases enregistrées (synchro planifiée par Hangfire)
-
-let sources = [];
-const connectorName = (id) => connectors.find((c) => c.id === id)?.name ?? id;
 
 async function loadSources() {
   sources = await api('admin/api/sync/sources');
   drawSources();
-  const current = $('ssource').value;
-  $('ssource').replaceChildren(new Option(tx('admin.sources.typed'), ''), ...sources.map((s) => new Option(s.name, s.id)));
-  $('ssource').value = sources.some((s) => s.id === current) ? current : '';
-  sourceChanged();
+  // la base en cours a pu changer (mot de passe) ou disparaître
+  if (current) { const s = sources.find((x) => x.id === current.id); if (s) current = s; else closeSync(); }
+  if (current) $('spasswordrow').hidden = current.hasPassword;
 }
 
 function drawSources() {
-  $('srcrows').replaceChildren(...sources.map((s) => h('tr', {},
+  $('srcrows').replaceChildren(...sources.map((s) => h('tr', { class: s.id === current?.id ? 'sel' : '' },
     h('td', {}, h('b', {}, s.name)), h('td', {}, connectorName(s.connector)), h('td', {}, s.user ? `${s.user}@${s.address}` : s.address), h('td', {}, s.schemas),
     h('td', {}, s.cron ? (s.enabled ? h('code', {}, s.cron) : [h('code', {}, s.cron), ' ', h('span', { class: 'badge' }, tx('admin.sources.paused'))]) : h('span', { class: 'meta' }, tx('admin.sources.manual'))),
     h('td', { title: s.lastMessage ?? '' }, s.lastRun
       ? [h('span', { class: s.lastOk ? 'ok' : 'err' }, s.lastOk ? '✓ ' : '✗ '), new Date(s.lastRun).toLocaleString(locale()), h('div', { class: 'meta' }, s.lastMessage ?? '')]
       : h('span', { class: 'meta' }, tx('admin.sources.never'))),
     h('td', { class: 'act' },
-      button('use', tx('admin.sources.use'), () => { $('ssource').value = s.id; sourceChanged(); $('syncform').scrollIntoView({ behavior: 'smooth' }); }),
-      button('run', tx('admin.sources.run'), () => runSource(s)),
+      button('run', tx('admin.sources.sync'), () => openSync(s)),
       button('edit', tx('admin.sources.edit'), () => editSource(s)),
       button('trash', tx('admin.sources.delete'), async () => {
         if (!(await ask(tx('admin.sources.deleteConfirm', s.name), '', tx('admin.sources.delete'), true))) return;
@@ -260,30 +253,37 @@ function drawSources() {
   if (!sources.length) $('srcrows').append(empty(7, tx('admin.sources.none')));
 }
 
-async function runSource(s) {
-  if (!(await ask(tx('admin.sources.runConfirm', s.name), tx('admin.sync.confirmText'), tx('admin.sync.apply'), s.prune))) return;
-  await api('admin/api/sync/sources/' + encodeURIComponent(s.id) + '/run', 'POST');
-  toast(tx('admin.sources.started'));
-  // la tâche tourne en fond : la liste et le modèle sont relus quand elle a eu le temps de finir
-  setTimeout(run(async () => { await loadSources(); await load(); }), 4000);
-}
-
-/** Création (s absent) ou modification d'une base enregistrée. Le mot de passe saisi part une fois vers le serveur, qui le chiffre. */
+/** Création (s absent) ou modification d'une base. Le mot de passe saisi part une fois vers le serveur, qui le chiffre. */
 async function editSource(s) {
   const v = s ?? { connector: connectors[0]?.id, enabled: true };
   const connector = h('select', {}, connectors.map((c) => h('option', { value: c.id }, c.name)));
   connector.value = v.connector;
-  const address = input(v.address, { placeholder: connectors.find((c) => c.id === v.connector)?.addressExample ?? '' });
-  connector.onchange = () => (address.placeholder = connectors.find((c) => c.id === connector.value)?.addressExample ?? '');
+  const address = input(v.address, { placeholder: example(v.connector) });
   const name = input(v.name), user = input(v.user), schemas = input(v.schemas), cron = input(v.cron, { placeholder: '0 3 * * *' });
   const password = input('', { type: 'password', autocomplete: 'new-password', placeholder: v.hasPassword ? tx('admin.sources.passwordKeep') : '' });
   const check = (label, checked) => { const c = h('input', { type: 'checkbox' }); c.checked = !!checked; return [c, h('label', { class: 'chk' }, c, ' ', label)]; };
   const [prune, pruneRow] = check(tx('admin.sync.prune'), v.prune);
   const [enabled, enabledRow] = check(tx('admin.sources.enabled'), v.enabled);
   const [clear, clearRow] = check(tx('admin.sources.passwordClear'), false);
+
+  // test de connexion : avec les champs saisis ; mot de passe vide = celui enregistré (si type, adresse et compte sont inchangés)
+  const result = h('div', { class: 'test', 'aria-live': 'polite' });
+  const test = h('button', { type: 'button', class: 'test-btn' }, tx('admin.sources.test'));
+  test.onclick = async () => {
+    test.disabled = true; result.className = 'test'; result.textContent = tx('admin.sources.testing');
+    try {
+      const r = await api('admin/api/sync/test', 'POST', { connector: connector.value, address: address.value, user: user.value, password: clear.checked ? '' : password.value, source: s && !clear.checked ? s.id : null });
+      result.className = 'test ok'; result.textContent = '✓ ' + tx('admin.sources.testOk', r.server || connectorName(connector.value), r.ms);
+    } catch (e) { result.className = 'test err'; result.textContent = '✗ ' + e.message; }
+    finally { test.disabled = false; }
+  };
+  connector.onchange = () => { address.placeholder = example(connector.value); result.textContent = ''; };
+  address.oninput = user.oninput = password.oninput = () => (result.textContent = '');
+
   const content = h('div', { class: 'fm' },
     field(tx('admin.sources.name'), name), field(tx('admin.sync.connector'), connector), field(tx('admin.sync.address'), address),
     field(tx('admin.sync.user'), user), field(tx('admin.sync.password'), password), v.hasPassword && clearRow,
+    h('div', { class: 'line' }, test, result),
     field(tx('admin.sync.schemas'), schemas), pruneRow,
     field(tx('admin.sources.cron'), cron), h('div', { class: 'meta' }, tx('admin.sources.cronHelp')), enabledRow,
     !window.isSecureContext && h('div', { class: 'warn' }, tx('admin.sync.insecure')));
@@ -292,23 +292,23 @@ async function editSource(s) {
     schemas: schemas.value, prune: prune.checked, cron: cron.value, enabled: enabled.checked,
   }), { width: 560, didOpen: () => name.focus() });
   if (saved) { toast(tx('admin.sources.saved')); await loadSources(); }
+  return saved;
 }
 
-// base enregistrée choisie : ses champs sont repris ; le serveur utilise son type, son adresse, son compte et son mot de passe
-function sourceChanged() {
-  const s = sources.find((x) => x.id === $('ssource').value);
-  for (const id of ['sconnector', 'saddress', 'suser']) $(id).disabled = !!s;
-  if (s) {
-    $('sconnector').value = s.connector; $('saddress').value = s.address; $('suser').value = s.user;
-    $('sschemas').value = s.schemas; $('sprune').checked = s.prune; $('spassword').value = '';
-    connectorChanged();
-  }
-  $('spassword').placeholder = s?.hasPassword ? tx('admin.sources.storedPassword') : '';
+/** Ouvre la synchro d'une base : schémas et suppression repris de la base (modifiables pour cette fois), puis aperçu. */
+function openSync(s) {
+  current = s;
+  $('stitle').textContent = tx('admin.sources.syncTitle', s.name);
+  $('sschemas').value = s.schemas; $('sprune').checked = s.prune; $('spassword').value = '';
+  $('spasswordrow').hidden = s.hasPassword;   // sans mot de passe enregistré : demandé pour cette synchro seulement
+  $('syncform').hidden = false;
+  drawSources();
   resetSync();
+  $('syncform').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  if (s.hasPassword || !s.user) $('syncform').requestSubmit(); else $('spassword').focus();
 }
-function connectorChanged() {
-  $('saddress').placeholder = connectors.find((c) => c.id === $('sconnector').value)?.addressExample ?? '';
-}
+function closeSync() { current = null; $('syncform').hidden = true; resetSync(); drawSources(); }
+
 // l'aperçu ne vaut que pour les champs qui l'ont produit
 function resetSync() { previewed = 0; $('sapply').disabled = true; $('sout').textContent = ''; }
 
@@ -327,6 +327,7 @@ function syncLines(s, prune, applied) {
 }
 
 async function sync(apply) {
+  if (!current) return;
   const prune = $('sprune').checked;
   if (apply && !(await ask(tx('admin.sync.confirmTitle'), tx('admin.sync.confirmText') + (previewed ? ' ' + tx('admin.sync.confirmDelete', previewed) : ''), tx('admin.sync.apply'), previewed > 0))) return;
   resetSync();
@@ -334,7 +335,8 @@ async function sync(apply) {
   fields.forEach((e) => (e.disabled = true));
   $('sout').textContent = tx('admin.sync.running');
   try {
-    const r = await api('admin/api/sync', 'POST', { connector: $('sconnector').value, address: $('saddress').value, user: $('suser').value, password: $('spassword').value, schemas: $('sschemas').value, prune, apply, source: $('ssource').value || null });
+    // le serveur prend le type, l'adresse et le compte de la base enregistrée
+    const r = await api('admin/api/sync', 'POST', { source: current.id, password: $('spassword').value, schemas: $('sschemas').value, prune, apply });
     $('sout').textContent = [tx(apply ? 'admin.sync.applied' : 'admin.sync.previewDone'), ...r.map((s) => '\n' + syncLines(s, prune, apply).join('\n'))].join('\n');
     if (apply) { $('spassword').value = ''; toast(tx('admin.sync.applied')); await load(); return; }
     previewed = r.reduce((n, s) => n + (prune ? s.removed.length : 0) + s.excluded.length + s.ignoredRemoved, 0);
@@ -379,8 +381,7 @@ $('vpreview').onclick = run(() => version(false));
 $('vcreate').onclick = run(() => version(true));
 $('import').onclick = run(importFile);
 $('syncform').oninput = resetSync;
-$('sconnector').onchange = connectorChanged;
-$('ssource').onchange = sourceChanged;
+$('sclose').onclick = closeSync;
 $('srcnew').onclick = run(() => editSource(null));
 $('vformatpick').onchange = () => {
   const custom = $('vformatpick').value === CUSTOM;

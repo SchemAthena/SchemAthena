@@ -42,3 +42,5 @@ td>.err{color:var(--bad);font-weight:600}
 #srcrows td .meta{font-size:11px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #vformat{min-width:200px}
 .card .scroll{overflow-x:auto}
+#srcrows tr.sel td{background:var(--ac-soft)}
+#syncform [hidden]{display:none}

@@ -98,28 +98,23 @@ __HEADER__
     <div class="card">
       <h2>{{admin.sources.title}}</h2>
       <div class="meta">{{admin.sources.help}}</div>
-      <div class="warn" id="sinsecure2" hidden>{{admin.sync.insecure}}</div>
+      <div class="warn" id="sinsecure" hidden>{{admin.sync.insecure}}</div>
       <div class="scroll"><table>
         <thead><tr><th>{{admin.sources.name}}</th><th>{{admin.sync.connector}}</th><th>{{admin.sync.address}}</th><th>{{admin.sync.schemas}}</th><th>{{admin.sources.cron}}</th><th>{{admin.sources.last}}</th><th></th></tr></thead>
         <tbody id="srcrows"></tbody>
       </table></div>
       <div class="line"><button type="button" id="srcnew" class="pri">+ {{admin.sources.new}}</button></div>
     </div>
-    <form class="card" id="syncform" autocomplete="off">
-      <h2>{{admin.sync.title}}</h2>
+    <!-- synchro de la base choisie dans la liste : aperçu, puis écriture dans le modèle -->
+    <form class="card" id="syncform" autocomplete="off" hidden>
+      <h2 id="stitle"></h2>
       <div class="meta">{{admin.sync.help}}</div>
       <div class="fields">
-        <label class="f col">{{admin.sources.pick}} <select id="ssource"></select></label>
-        <label class="f col">{{admin.sync.connector}} <select id="sconnector"></select></label>
-        <label class="f col">{{admin.sync.address}} <input type="text" id="saddress" spellcheck="false" required></label>
-        <label class="f col">{{admin.sync.user}} <input type="text" id="suser" spellcheck="false"></label>
-        <label class="f col">{{admin.sync.password}} <input type="password" id="spassword" autocomplete="new-password"></label>
         <label class="f col wide">{{admin.sync.schemas}} <input type="text" id="sschemas" spellcheck="false" required></label>
+        <label class="f col" id="spasswordrow">{{admin.sync.password}} <input type="password" id="spassword" autocomplete="new-password"></label>
       </div>
-      <div class="meta">{{admin.sync.passwordHelp}}</div>
-      <div class="warn" id="sinsecure" hidden>{{admin.sync.insecure}}</div>
       <div class="line"><label class="chk"><input type="checkbox" id="sprune"> {{admin.sync.prune}}</label></div>
-      <div class="line"><button type="submit">{{admin.sync.preview}}</button><button type="button" id="sapply" class="pri" disabled>{{admin.sync.apply}}</button></div>
+      <div class="line"><button type="submit">{{admin.sync.preview}}</button><button type="button" id="sapply" class="pri" disabled>{{admin.sync.apply}}</button><button type="button" id="sclose" class="end">{{common.close}}</button></div>
       <pre id="sout" aria-live="polite"></pre>
     </form>
   </section>

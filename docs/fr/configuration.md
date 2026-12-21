@@ -67,8 +67,9 @@ passe par le site.
 
 ### Bases enregistrées et synchro automatique
 
-L'onglet **Synchro** garde une liste de bases (type, adresse, compte, schémas). Chacune peut être synchronisée à la
-demande ou selon une planification cron (`0 3 * * *` : chaque nuit à 3 h), exécutée par
+L'onglet **Synchro** garde une liste de bases (type, adresse, compte, schémas) : c'est le seul moyen de synchroniser
+depuis le site. Le formulaire d'une base a un bouton **Tester la connexion**. Chacune peut être synchronisée à la
+demande (▶ : aperçu, puis **Appliquer au modèle**) ou selon une planification cron (`0 3 * * *` : chaque nuit à 3 h), exécutée par
 [Hangfire](https://www.hangfire.io/) dans le processus du site. La synchro automatique **applique** les changements au
 modèle ; le résultat de la dernière exécution s'affiche dans la liste.
 
@@ -76,8 +77,8 @@ modèle ; le résultat de la dernière exécution s'affiche dans la liste.
   clés sont dans `data/keys` (sous Windows, chiffrées elles-mêmes par DPAPI). **Sauvegardez ce dossier avec la base et
   protégez-le** : sans lui, les mots de passe doivent être saisis à nouveau ; avec Docker, il est dans le volume `data`.
 - Les bases enregistrées ne font pas partie des exports ni des imports.
-- Choisir une base enregistrée dans le formulaire impose son type, son adresse et son compte : le mot de passe
-  enregistré ne peut pas être envoyé vers une autre base.
+- Le serveur utilise toujours le type, l'adresse et le compte enregistrés : le mot de passe ne peut pas être envoyé
+  vers une autre base. Sans mot de passe enregistré, il est demandé à chaque synchro manuelle.
 - Hangfire garde ses tâches en mémoire ; les planifications sont relues dans la base à chaque démarrage. Une application
   hôte qui a son propre Hangfire met `ConfigureHangfire` à `false` : les tâches sont ajoutées au sien.
 
