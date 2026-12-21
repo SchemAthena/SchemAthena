@@ -29,7 +29,7 @@ export async function ask(title, text, confirmButtonText = tx('common.confirm'),
 }
 
 /** Formulaire en popup : save() enregistre ; son erreur s'affiche dans la popup, qui reste ouverte. */
-async function form(title, content, save, options) {
+export async function form(title, content, save, options) {
   const r = await Popup.fire({
     title, html: content, showCancelButton: true, confirmButtonText: tx('common.save'), focusConfirm: false, allowOutsideClick: false, ...options,
     preConfirm: async () => {
@@ -39,8 +39,8 @@ async function form(title, content, save, options) {
   return r.isConfirmed ? r.value : null;
 }
 
-const input = (value, attrs) => { const i = h('input', { autocomplete: 'off', spellcheck: 'false', ...attrs }); i.value = value ?? ''; return i; };
-const field = (label, control, cls) => h('label', { class: cls }, h('span', {}, label), control);
+export const input = (value, attrs) => { const i = h('input', { autocomplete: 'off', spellcheck: 'false', ...attrs }); i.value = value ?? ''; return i; };
+export const field = (label, control, cls) => h('label', { class: cls }, h('span', {}, label), control);
 let listId = 0;
 function datalist(values) {
   const id = 'dl' + ++listId;

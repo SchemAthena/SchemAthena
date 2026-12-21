@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json;
 
 namespace Schemathena.Core;
@@ -11,7 +10,7 @@ public class DiagramVersion
     public DiagramDef Diagram { get; set; } = new();
 }
 
-/// <summary>Versions d'un diagramme : une copie complète par version, clé CODE/AA.SS.N.</summary>
+/// <summary>Versions d'un diagramme : une copie complète par version, clé CODE/numéro (réglage « version-format »).</summary>
 public class DiagramVersions(IDocumentStore documents)
 {
     private IEnumerable<Document> Docs(string code) => documents.All(Collections.DiagramVersions, code + "/");
@@ -26,9 +25,7 @@ public class DiagramVersions(IDocumentStore documents)
     public DiagramVersion Add(DiagramDef d, string comment)
     {
         var now = DateTime.Now;
-        var prefix = $"{ISOWeek.GetYear(now) % 100:00}.{ISOWeek.GetWeekOfYear(now)}.";
-        var n = List(d.Code).Where(v => v.Version.StartsWith(prefix)).Select(v => int.TryParse(v.Version[prefix.Length..], out var i) ? i : 0).DefaultIfEmpty(0).Max();
-        var version = new DiagramVersion { Version = prefix + (n + 1), Date = now, Comment = comment, Diagram = d };
+        var version = new DiagramVersion { Version = VersionFormat.Next(now, List(d.Code).Select(v => v.Version)), Date = now, Comment = comment, Diagram = d };
         documents.Put(Collections.DiagramVersions, d.Code + "/" + version.Version, JsonSerializer.Serialize(version, ModelStore.Json));
         return version;
     }

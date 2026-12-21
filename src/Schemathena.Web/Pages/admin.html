@@ -65,8 +65,14 @@ __HEADER__
       <div class="line"><button id="vpreview">{{admin.versions.preview}}</button><button id="vcreate" class="pri">{{admin.versions.create}}</button><label class="chk"><input type="checkbox" id="vforce"> {{admin.versions.force}}</label></div>
       <pre id="vout"></pre>
     </div>
+    <div class="card">
+      <h2>{{admin.versions.formatTitle}}</h2>
+      <div class="meta">{{admin.versions.formatHelp}}</div>
+      <div class="line"><select id="vformatpick"></select><input type="text" id="vformat" spellcheck="false" placeholder="{yy}.{ww}.{n}"><span class="meta" id="vformatnext"></span></div>
+      <div class="line"><button id="vformatsave" class="pri">{{admin.versions.formatSave}}</button></div>
+    </div>
     <table>
-      <thead><tr><th>{{common.version}}</th><th>{{common.date}}</th><th>{{common.comment}}</th><th class="num">{{common.tables}}</th><th class="num">{{nav.diagrams}}</th><th class="num">{{admin.versions.changes}}</th></tr></thead>
+      <thead><tr><th>{{common.version}}</th><th>{{common.date}}</th><th>{{common.comment}}</th><th class="num">{{common.tables}}</th><th class="num">{{nav.diagrams}}</th><th class="num">{{admin.versions.changes}}</th><th></th></tr></thead>
       <tbody id="vrows"></tbody>
     </table>
     <div class="pager" id="vpager"></div>
@@ -89,10 +95,21 @@ __HEADER__
   </section>
 
   <section data-panel="synchro">
+    <div class="card">
+      <h2>{{admin.sources.title}}</h2>
+      <div class="meta">{{admin.sources.help}}</div>
+      <div class="warn" id="sinsecure2" hidden>{{admin.sync.insecure}}</div>
+      <div class="scroll"><table>
+        <thead><tr><th>{{admin.sources.name}}</th><th>{{admin.sync.connector}}</th><th>{{admin.sync.address}}</th><th>{{admin.sync.schemas}}</th><th>{{admin.sources.cron}}</th><th>{{admin.sources.last}}</th><th></th></tr></thead>
+        <tbody id="srcrows"></tbody>
+      </table></div>
+      <div class="line"><button type="button" id="srcnew" class="pri">+ {{admin.sources.new}}</button></div>
+    </div>
     <form class="card" id="syncform" autocomplete="off">
       <h2>{{admin.sync.title}}</h2>
       <div class="meta">{{admin.sync.help}}</div>
       <div class="fields">
+        <label class="f col">{{admin.sources.pick}} <select id="ssource"></select></label>
         <label class="f col">{{admin.sync.connector}} <select id="sconnector"></select></label>
         <label class="f col">{{admin.sync.address}} <input type="text" id="saddress" spellcheck="false" required></label>
         <label class="f col">{{admin.sync.user}} <input type="text" id="suser" spellcheck="false"></label>

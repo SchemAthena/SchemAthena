@@ -21,13 +21,13 @@ public static class Collections
 {
     public const string Tables = "tables", Diagrams = "diagrams", DiagramVersions = "diagram-versions", Versions = "versions", Ignore = "ignore", Settings = "settings";
     /// <summary>Réglages admis dans la collection Settings (un fichier « nom.json » chacun).</summary>
-    public static readonly string[] SettingNames = { SchemaNames.Setting, Conventions.Setting };
+    public static readonly string[] SettingNames = { SchemaNames.Setting, Conventions.Setting, VersionFormat.Setting };
     public static readonly string[] All = { Tables, Diagrams, DiagramVersions, Versions, Ignore, Settings };
 }
 
 /// <summary>
 /// Correspondance entre un document et un fichier d'échange (dossier ou archive zip), au format « model/ » :
-/// tables/SCHEMA/TABLE.json, diagrams/CODE.json, diagram-versions/CODE/VERSION.json, versions/VERSION.json, ignore/SCHEMA.txt, et les réglages schema-names.json et conventions.json.
+/// tables/SCHEMA/TABLE.json, diagrams/CODE.json, diagram-versions/CODE/VERSION.json, versions/VERSION.json, ignore/SCHEMA.txt, et les réglages schema-names.json, conventions.json et version-format.json.
 /// </summary>
 public static class DocumentPaths
 {

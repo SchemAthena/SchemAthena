@@ -4,6 +4,14 @@
 
 Version numbers follow [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+- Versions: the latest version can be deleted from the administration. The model is not touched and
+  no change is lost: what the version described is attached to the previous one.
+- Versions: choice of the automatic number format (`version-format.json` setting, `{yy}.{ww}.{n}` by default), also used
+  for diagram versions.
+- Sync: saved databases, with an encrypted password, synchronised on demand or on a cron schedule (Hangfire).
+
 ## 2.2.0
 
 - Administration: new **Sync** tab to read the tables of an Oracle database, with a preview before writing. Reserved to

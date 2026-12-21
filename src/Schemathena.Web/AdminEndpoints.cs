@@ -43,9 +43,28 @@ internal static class AdminEndpoints
             }
             catch (ArgumentException e) { return Results.Text(e.Message, statusCode: 400); }
         }
-        api.MapGet("/versions", () => Results.Json(store.Log.All().Select(v => new { v.Version, v.Date, v.Comment, v.Tables, v.Diagrams, v.Initial, changes = v.Items.Count }), ModelStore.Json));
+        api.MapGet("/versions", () =>
+        {
+            var all = store.Log.All();
+            return Results.Json(all.Select(v => new { v.Version, v.Date, v.Comment, v.Tables, v.Diagrams, v.Initial, changes = v.Items.Count, deletable = ChangeLog.CanDelete(all, v.Version) }), ModelStore.Json);
+        });
         api.MapPost("/versions/preview", (VersionRequest r) => Version(r, false));
         api.MapPost("/versions", (VersionRequest r) => Version(r, true));
+        // supprime la version, pas les changements : ils sont rattachés à la version voisine (voir ChangeLog.Delete)
+        api.MapDelete("/versions/{version}", (string version) =>
+        {
+            try { return Results.Json(new { heir = store.Log.Delete(version) }); }
+            catch (KeyNotFoundException e) { return Results.Text(e.Message, statusCode: 404); }
+            catch (InvalidOperationException e) { return Results.Text(e.Message, statusCode: 409); }
+        });
+        // forme des numéros : formes proposées, et numéro que donnerait une forme (aperçu dans l'administration)
+        api.MapGet("/versions/format", (string? format) =>
+        {
+            format = string.IsNullOrWhiteSpace(format) ? VersionFormat.Current.Format : format.Trim();
+            try { VersionFormat.Check(format); }
+            catch (System.Text.Json.JsonException e) { return Results.Text(e.Message, statusCode: 400); }
+            return Results.Json(new { current = VersionFormat.Current.Format, presets = VersionFormat.Presets, next = store.Log.NextVersion(format, DateTime.Now) });
+        });
 
         api.MapGet("/export", () => Results.File(Exchange.Zip(store.Documents), "application/zip", $"schemathena-{DateTime.Now:yyyyMMdd-HHmm}.zip"));
         api.MapPost("/import", async (HttpContext ctx, bool? replace) =>
@@ -77,7 +96,12 @@ internal static class AdminEndpoints
             if (string.IsNullOrWhiteSpace(text)) store.Documents.Delete(Collections.Settings, name);
             else
             {
-                try { if (name == SchemaNames.Setting) SchemaNames.Parse(text); else Conventions.Parse(text); }
+                try
+                {
+                    if (name == SchemaNames.Setting) SchemaNames.Parse(text);
+                    else if (name == VersionFormat.Setting) VersionFormat.Parse(text);
+                    else Conventions.Parse(text);
+                }
                 catch (System.Text.Json.JsonException e) { return Results.Text(Texts.Tr("err.invalidSetting", e.Message), statusCode: 400); }
                 store.Documents.Put(Collections.Settings, name, text);
             }

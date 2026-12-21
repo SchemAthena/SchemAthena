@@ -1,5 +1,11 @@
 using System.Net;
+using Hangfire;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
+using Microsoft.AspNetCore.DataProtection.Repositories;
+using Microsoft.AspNetCore.DataProtection.XmlEncryption;
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
@@ -42,6 +48,16 @@ public class SchemathenaOptions
     public Func<HttpContext, bool>? CanEdit { get; set; }
     /// <summary>Stockage fourni par l'hôte, à la place d'une base.</summary>
     public IDocumentStore? Store { get; set; }
+    /// <summary>
+    /// SchemAthena configure lui-même Hangfire (stockage en mémoire, serveur de tâches) pour les synchros planifiées.
+    /// false si l'hôte a déjà son Hangfire : les tâches sont alors ajoutées au sien.
+    /// </summary>
+    public bool ConfigureHangfire { get; set; } = true;
+    /// <summary>
+    /// Dossier des clés qui chiffrent les mots de passe des sources de synchro, relatif à la racine de l'application ;
+    /// vide = « keys » dans DataDirectory. Sans effet si l'hôte a configuré la protection des données (PersistKeysTo…).
+    /// </summary>
+    public string? KeysDirectory { get; set; }
 
     public IDocumentStore OpenStore(string root)
     {
@@ -102,9 +118,41 @@ public static class SchemathenaSetup
         services.AddSingleton(sp =>
             new ModelStore(sp.GetRequiredService<IOptions<SchemathenaOptions>>().Value.OpenStore(sp.GetRequiredService<IHostEnvironment>().ContentRootPath)));
         services.AddSingleton<SchemathenaAccess>();
+        AddScheduling(builder, configure);
         services.AddScoped<UrlQuery>();
         services.AddScoped<Components.BrowseState>();
         return builder;
+    }
+
+    /// <summary>Sources de synchro (mots de passe chiffrés) et leur planification par Hangfire.</summary>
+    private static void AddScheduling(WebApplicationBuilder builder, Action<SchemathenaOptions>? configure)
+    {
+        var services = builder.Services;
+        // réglages lus dès maintenant : ils décident de ce qui est enregistré
+        var o = new SchemathenaOptions();
+        builder.Configuration.GetSection(SchemathenaOptions.Section).Bind(o);
+        configure?.Invoke(o);
+
+        // clés dans le dossier des données (volume Docker), sauf si l'hôte a choisi où les garder
+        services.AddDataProtection().SetApplicationName("Schemathena");
+        services.AddOptions<KeyManagementOptions>().PostConfigure<IHostEnvironment, ILoggerFactory>((km, env, logs) =>
+        {
+            if (km.XmlRepository != null) return;
+            var dir = Path.Combine(env.ContentRootPath, string.IsNullOrWhiteSpace(o.KeysDirectory) ? Path.Combine(o.DataDirectory, "keys") : o.KeysDirectory);
+            km.XmlRepository = new FileSystemXmlRepository(new DirectoryInfo(dir), logs);
+            // sous Windows, les clés elles-mêmes sont chiffrées pour la machine (DPAPI)
+            if (km.XmlEncryptor == null && OperatingSystem.IsWindows()) km.XmlEncryptor = new DpapiXmlEncryptor(protectToLocalMachine: true, logs);
+        });
+
+        if (o.ConfigureHangfire)
+        {
+            services.AddHangfire(c => c.SetDataCompatibilityLevel(CompatibilityLevel.Version_180).UseSimpleAssemblyNameTypeSerializer().UseRecommendedSerializerSettings().UseInMemoryStorage());
+            services.AddHangfireServer(s => { s.WorkerCount = 1; s.ServerName = "schemathena"; });
+        }
+        services.AddSingleton<SyncSources>();
+        services.AddSingleton<SyncScheduler>();
+        services.AddHostedService(sp => sp.GetRequiredService<SyncScheduler>());
+        services.AddTransient<SyncJob>();
     }
 
     /// <summary>

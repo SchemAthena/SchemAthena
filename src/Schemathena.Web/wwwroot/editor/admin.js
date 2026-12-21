@@ -1,6 +1,6 @@
 // Administration : tables, diagrammes, versions, import / export, synchro, tables ignorées, conventions.
 import { t as tx, locale } from '../i18n.js';
-import { h, api, ask, Popup, editTable, deleteTable, diagramForm, renameDiagram, deleteDiagram } from '../manage.js';
+import { h, api, ask, Popup, form, input, field, editTable, deleteTable, diagramForm, renameDiagram, deleteDiagram } from '../manage.js';
 
 const $ = (id) => document.getElementById(id);
 const SIZES = [50, 100, 200, 500], SIZE_KEY = 'schemathena.pageSize';   // partagée avec les pages du site
@@ -22,6 +22,8 @@ const ICONS = {
   rename: 'M3 6h8 M15 6h2 M3 14h2 M9 14h8 M13 4v12 M11 3.5h4 M11 16.5h4',
   copy: 'M7 7h10v10H7z M13 7V3H3v10h4',
   trash: 'M3.5 5.5h13 M8 5V3h4v2 M5 5.5l1 11.5h8l1-11.5 M8.5 8.5v5.5 M11.5 8.5v5.5',
+  run: 'M6 4l10 6-10 6z',
+  use: 'M3 10h11 M10 6l4 4-4 4 M17 4v12',
 };
 function button(icon, title, onclick, cls = '') {
   const b = h('button', { type: 'button', title, 'aria-label': title, class: 'icon ' + cls, onclick: run(onclick) });
@@ -124,8 +126,42 @@ async function loadVersions() {
 function drawVersions() {
   $('vrows').replaceChildren(...paged('v', versions, drawVersions).map((v) => h('tr', {},
     h('td', {}, h('b', {}, v.version)), h('td', {}, new Date(v.date).toLocaleDateString(locale())), h('td', {}, v.comment),
-    h('td', { class: 'num' }, v.tables), h('td', { class: 'num' }, v.diagrams), h('td', { class: 'num' }, v.initial ? tx('admin.initial') : v.changes))));
-  if (!versions.length) $('vrows').append(empty(6, tx('admin.noVersion')));
+    h('td', { class: 'num' }, v.tables), h('td', { class: 'num' }, v.diagrams), h('td', { class: 'num' }, v.initial ? tx('admin.initial') : v.changes),
+    h('td', { class: 'act' }, v.deletable && button('trash', tx('admin.versions.delete'), () => deleteVersion(v.version), 'danger')))));
+  if (!versions.length) $('vrows').append(empty(7, tx('admin.noVersion')));
+}
+
+// seule la dernière version se supprime ; ses changements sont rattachés à la précédente (s'il y en a une)
+async function deleteVersion(version) {
+  if (!(await ask(tx('admin.versions.deleteTitle', version), tx('admin.versions.deleteText'), tx('admin.versions.delete'), true))) return;
+  const r = await api('admin/api/versions/' + encodeURIComponent(version), 'DELETE');
+  toast(r.heir ? tx('admin.versions.deleted', r.heir) : tx('admin.versions.deletedLast'));
+  await load();
+}
+
+// ---------------------------------------------------------------- format des numéros
+
+const CUSTOM = '*custom*';
+async function loadFormat() {
+  const f = await api('admin/api/versions/format');
+  $('vformatpick').replaceChildren(...f.presets.map((p) => new Option(p, p)), new Option(tx('admin.versions.formatCustom'), CUSTOM));
+  $('vformatpick').value = f.presets.includes(f.current) ? f.current : CUSTOM;
+  $('vformat').value = f.current;
+  $('vformat').hidden = $('vformatpick').value !== CUSTOM;
+  $('vformatnext').textContent = tx('admin.versions.formatNext', f.next);
+}
+let formatTimer;
+function formatChanged() {
+  clearTimeout(formatTimer);
+  formatTimer = setTimeout(async () => {
+    try { $('vformatnext').textContent = tx('admin.versions.formatNext', (await api('admin/api/versions/format?format=' + encodeURIComponent($('vformat').value))).next); }
+    catch (e) { $('vformatnext').textContent = e.message; }
+  }, 250);
+}
+async function saveFormat() {
+  await raw('settings/version-format', 'PUT', JSON.stringify({ format: $('vformat').value.trim() }));
+  toast(tx('admin.settingSaved'));
+  await loadFormat();
 }
 
 // ---------------------------------------------------------------- import, tables ignorées
@@ -186,8 +222,89 @@ async function loadConnectors() {
   connectors = await api('admin/api/connectors');
   $('synctab').hidden = !connectors.length;
   $('sconnector').replaceChildren(...connectors.map((c) => new Option(c.name, c.id)));
-  $('sinsecure').hidden = window.isSecureContext;
+  $('sinsecure').hidden = $('sinsecure2').hidden = window.isSecureContext;
   connectorChanged();
+  if (connectors.length) await loadSources();
+}
+
+// ---------------------------------------------------------------- bases enregistrées (synchro planifiée par Hangfire)
+
+let sources = [];
+const connectorName = (id) => connectors.find((c) => c.id === id)?.name ?? id;
+
+async function loadSources() {
+  sources = await api('admin/api/sync/sources');
+  drawSources();
+  const current = $('ssource').value;
+  $('ssource').replaceChildren(new Option(tx('admin.sources.typed'), ''), ...sources.map((s) => new Option(s.name, s.id)));
+  $('ssource').value = sources.some((s) => s.id === current) ? current : '';
+  sourceChanged();
+}
+
+function drawSources() {
+  $('srcrows').replaceChildren(...sources.map((s) => h('tr', {},
+    h('td', {}, h('b', {}, s.name)), h('td', {}, connectorName(s.connector)), h('td', {}, s.user ? `${s.user}@${s.address}` : s.address), h('td', {}, s.schemas),
+    h('td', {}, s.cron ? (s.enabled ? h('code', {}, s.cron) : [h('code', {}, s.cron), ' ', h('span', { class: 'badge' }, tx('admin.sources.paused'))]) : h('span', { class: 'meta' }, tx('admin.sources.manual'))),
+    h('td', { title: s.lastMessage ?? '' }, s.lastRun
+      ? [h('span', { class: s.lastOk ? 'ok' : 'err' }, s.lastOk ? '✓ ' : '✗ '), new Date(s.lastRun).toLocaleString(locale()), h('div', { class: 'meta' }, s.lastMessage ?? '')]
+      : h('span', { class: 'meta' }, tx('admin.sources.never'))),
+    h('td', { class: 'act' },
+      button('use', tx('admin.sources.use'), () => { $('ssource').value = s.id; sourceChanged(); $('syncform').scrollIntoView({ behavior: 'smooth' }); }),
+      button('run', tx('admin.sources.run'), () => runSource(s)),
+      button('edit', tx('admin.sources.edit'), () => editSource(s)),
+      button('trash', tx('admin.sources.delete'), async () => {
+        if (!(await ask(tx('admin.sources.deleteConfirm', s.name), '', tx('admin.sources.delete'), true))) return;
+        await api('admin/api/sync/sources/' + encodeURIComponent(s.id), 'DELETE');
+        toast(tx('admin.sources.deleted')); await loadSources();
+      }, 'danger')))));
+  if (!sources.length) $('srcrows').append(empty(7, tx('admin.sources.none')));
+}
+
+async function runSource(s) {
+  if (!(await ask(tx('admin.sources.runConfirm', s.name), tx('admin.sync.confirmText'), tx('admin.sync.apply'), s.prune))) return;
+  await api('admin/api/sync/sources/' + encodeURIComponent(s.id) + '/run', 'POST');
+  toast(tx('admin.sources.started'));
+  // la tâche tourne en fond : la liste et le modèle sont relus quand elle a eu le temps de finir
+  setTimeout(run(async () => { await loadSources(); await load(); }), 4000);
+}
+
+/** Création (s absent) ou modification d'une base enregistrée. Le mot de passe saisi part une fois vers le serveur, qui le chiffre. */
+async function editSource(s) {
+  const v = s ?? { connector: connectors[0]?.id, enabled: true };
+  const connector = h('select', {}, connectors.map((c) => h('option', { value: c.id }, c.name)));
+  connector.value = v.connector;
+  const address = input(v.address, { placeholder: connectors.find((c) => c.id === v.connector)?.addressExample ?? '' });
+  connector.onchange = () => (address.placeholder = connectors.find((c) => c.id === connector.value)?.addressExample ?? '');
+  const name = input(v.name), user = input(v.user), schemas = input(v.schemas), cron = input(v.cron, { placeholder: '0 3 * * *' });
+  const password = input('', { type: 'password', autocomplete: 'new-password', placeholder: v.hasPassword ? tx('admin.sources.passwordKeep') : '' });
+  const check = (label, checked) => { const c = h('input', { type: 'checkbox' }); c.checked = !!checked; return [c, h('label', { class: 'chk' }, c, ' ', label)]; };
+  const [prune, pruneRow] = check(tx('admin.sync.prune'), v.prune);
+  const [enabled, enabledRow] = check(tx('admin.sources.enabled'), v.enabled);
+  const [clear, clearRow] = check(tx('admin.sources.passwordClear'), false);
+  const content = h('div', { class: 'fm' },
+    field(tx('admin.sources.name'), name), field(tx('admin.sync.connector'), connector), field(tx('admin.sync.address'), address),
+    field(tx('admin.sync.user'), user), field(tx('admin.sync.password'), password), v.hasPassword && clearRow,
+    field(tx('admin.sync.schemas'), schemas), pruneRow,
+    field(tx('admin.sources.cron'), cron), h('div', { class: 'meta' }, tx('admin.sources.cronHelp')), enabledRow,
+    !window.isSecureContext && h('div', { class: 'warn' }, tx('admin.sync.insecure')));
+  const saved = await form(s ? s.name : tx('admin.sources.new'), content, () => api('admin/api/sync/sources' + (s ? '/' + encodeURIComponent(s.id) : ''), s ? 'PUT' : 'POST', {
+    name: name.value, connector: connector.value, address: address.value, user: user.value, password: password.value, clearPassword: clear.checked,
+    schemas: schemas.value, prune: prune.checked, cron: cron.value, enabled: enabled.checked,
+  }), { width: 560, didOpen: () => name.focus() });
+  if (saved) { toast(tx('admin.sources.saved')); await loadSources(); }
+}
+
+// base enregistrée choisie : ses champs sont repris ; le serveur utilise son type, son adresse, son compte et son mot de passe
+function sourceChanged() {
+  const s = sources.find((x) => x.id === $('ssource').value);
+  for (const id of ['sconnector', 'saddress', 'suser']) $(id).disabled = !!s;
+  if (s) {
+    $('sconnector').value = s.connector; $('saddress').value = s.address; $('suser').value = s.user;
+    $('sschemas').value = s.schemas; $('sprune').checked = s.prune; $('spassword').value = '';
+    connectorChanged();
+  }
+  $('spassword').placeholder = s?.hasPassword ? tx('admin.sources.storedPassword') : '';
+  resetSync();
 }
 function connectorChanged() {
   $('saddress').placeholder = connectors.find((c) => c.id === $('sconnector').value)?.addressExample ?? '';
@@ -213,11 +330,11 @@ async function sync(apply) {
   const prune = $('sprune').checked;
   if (apply && !(await ask(tx('admin.sync.confirmTitle'), tx('admin.sync.confirmText') + (previewed ? ' ' + tx('admin.sync.confirmDelete', previewed) : ''), tx('admin.sync.apply'), previewed > 0))) return;
   resetSync();
-  const fields = [...$('syncform').elements].filter((e) => e !== $('sapply'));
+  const fields = [...$('syncform').elements].filter((e) => e !== $('sapply') && !e.disabled);
   fields.forEach((e) => (e.disabled = true));
   $('sout').textContent = tx('admin.sync.running');
   try {
-    const r = await api('admin/api/sync', 'POST', { connector: $('sconnector').value, address: $('saddress').value, user: $('suser').value, password: $('spassword').value, schemas: $('sschemas').value, prune, apply });
+    const r = await api('admin/api/sync', 'POST', { connector: $('sconnector').value, address: $('saddress').value, user: $('suser').value, password: $('spassword').value, schemas: $('sschemas').value, prune, apply, source: $('ssource').value || null });
     $('sout').textContent = [tx(apply ? 'admin.sync.applied' : 'admin.sync.previewDone'), ...r.map((s) => '\n' + syncLines(s, prune, apply).join('\n'))].join('\n');
     if (apply) { $('spassword').value = ''; toast(tx('admin.sync.applied')); await load(); return; }
     previewed = r.reduce((n, s) => n + (prune ? s.removed.length : 0) + s.excluded.length + s.ignoredRemoved, 0);
@@ -244,7 +361,7 @@ async function load() {
   keep($('schema'), null, info.schemas);
   $('schema').add(new Option(tx('admin.newSchema'), NEW));
   drawTables(); drawDiagrams();
-  await Promise.all([loadVersions(), patterns(), loadSettings()]);
+  await Promise.all([loadVersions(), loadFormat(), patterns(), loadSettings()]);
 }
 
 function show(tab) {
@@ -263,6 +380,16 @@ $('vcreate').onclick = run(() => version(true));
 $('import').onclick = run(importFile);
 $('syncform').oninput = resetSync;
 $('sconnector').onchange = connectorChanged;
+$('ssource').onchange = sourceChanged;
+$('srcnew').onclick = run(() => editSource(null));
+$('vformatpick').onchange = () => {
+  const custom = $('vformatpick').value === CUSTOM;
+  $('vformat').hidden = !custom;
+  if (custom) $('vformat').focus(); else $('vformat').value = $('vformatpick').value;
+  formatChanged();
+};
+$('vformat').oninput = formatChanged;
+$('vformatsave').onclick = run(saveFormat);
 $('syncform').onsubmit = (e) => { e.preventDefault(); run(() => sync(false))(); };
 $('sapply').onclick = run(() => sync(true));
 $('schema').onchange = run(async () => { await patterns(); if (isNew()) $('newschema').focus(); });

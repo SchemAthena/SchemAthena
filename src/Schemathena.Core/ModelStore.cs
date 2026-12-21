@@ -46,6 +46,7 @@ public class ModelStore
         {
             SchemaNames.Load(Documents);
             Conventions.Load(Documents);
+            VersionFormat.Load(Documents);
             var tables = new Dictionary<string, TableDef>(StringComparer.OrdinalIgnoreCase);
             foreach (var doc in Documents.All(Collections.Tables))
                 if (JsonSerializer.Deserialize<TableDef>(doc.Content, Json) is { } t) tables[t.Id] = t;
@@ -70,6 +71,7 @@ public class ModelStore
         Read<DiagramVersion>(source, Collections.DiagramVersions);
         if (source.Get(Collections.Settings, SchemaNames.Setting) is { } names) SchemaNames.Parse(names);
         if (source.Get(Collections.Settings, Conventions.Setting) is { } conventions) Conventions.Parse(conventions);
+        if (source.Get(Collections.Settings, VersionFormat.Setting) is { } format) VersionFormat.Parse(format);
     }
 
     /// <summary>Remplace (ou complète) le contenu par celui d'un autre stockage : dossier « model/ » ou archive.</summary>
