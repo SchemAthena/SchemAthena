@@ -12,7 +12,7 @@ Section `Schemathena` de `appsettings.json`, ou variables d'environnement (`Sche
 | Clé | Défaut | Rôle |
 |---|---|---|
 | `Provider` | `sqlite` | moteur de base |
-| `ConnectionString` | vide | vide = fichier `schemathena.db` dans `DataDirectory` (ou `structuradb.db`, l'ancien nom, s'il y est seul) |
+| `ConnectionString` | vide | vide = fichier `schemathena.db` dans `DataDirectory` |
 | `DataDirectory` | `data` | relatif au dossier de l'application |
 | `Editing` | `Local` | qui peut modifier, voir ci-dessous |
 | `Sync` | `Local` | qui peut synchroniser depuis le site, voir [plus bas](#synchro-depuis-le-site) |

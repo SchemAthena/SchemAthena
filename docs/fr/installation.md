@@ -60,14 +60,3 @@ Trois possibilités :
 3. Remplacez les fichiers du programme, en conservant le dossier `data` et vos réglages de `appsettings.json`.
    Avec Docker, récupérez la nouvelle image et recréez le conteneur : les données sont dans le volume.
 4. Relancez, puis consultez le [journal des modifications](../../CHANGELOG.fr.md).
-
-### Depuis StructuraDB 1.0.0
-
-SchemAthena est le nouveau nom de StructuraDB. La base existante est reprise au premier démarrage ; l'ancienne version ne
-la lira plus, d'où l'intérêt de la sauvegarde. À changer à la main :
-
-- la section `StructuraDB` de la configuration devient `Schemathena`, et les variables `StructuraDB__…` deviennent
-  `Schemathena__…` (l'application refuse de démarrer sinon) ;
-- la commande `structura` devient `schemathena` ;
-- dans une application hôte : `AddSchemathena`, `MapSchemathena`, et le paquet `Schemathena.Web` à la place de `StructuraDB` ;
-- avec `docker run`, utilisez le volume `schemathena-data` (`-v schemathena-data:/data`) après y avoir copié `structuradb-data` (voir le CHANGELOG 2.1.0).

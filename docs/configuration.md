@@ -12,7 +12,7 @@ model settings (naming conventions), stored in the database with the tables.
 | Key | Default | Purpose |
 |---|---|---|
 | `Provider` | `sqlite` | database engine |
-| `ConnectionString` | empty | empty = `schemathena.db` file in `DataDirectory` (or `structuradb.db`, the old name, if it is alone there) |
+| `ConnectionString` | empty | empty = `schemathena.db` file in `DataDirectory` |
 | `DataDirectory` | `data` | relative to the application folder |
 | `Editing` | `Local` | who can edit, see below |
 | `Sync` | `Local` | who can sync from the site, see [below](#sync-from-the-site) |

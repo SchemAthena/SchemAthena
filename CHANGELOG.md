@@ -16,9 +16,6 @@ Version numbers follow [semantic versioning](https://semver.org/).
 
 ## 2.1.0
 
-**Docker:** the `structuradb-data` volume becomes `schemathena-data`. Before updating, copy your data:
-`docker run --rm -v structuradb-data:/from -v schemathena-data:/to alpine cp -a /from/. /to/`
-
 - Interface in English or French: **EN** / **FR** button in the header (the choice is kept in a cookie), default language
   set with the `Schemathena:Language` setting or the `--lang` option. The texts are in
   `src/Schemathena.Core/Resources/i18n/{fr,en}.json`.
@@ -30,20 +27,6 @@ Version numbers follow [semantic versioning](https://semver.org/).
 - History: changes are stored without a language and shown in the language of the person viewing them.
 
 ## 2.0.0
-
-**StructuraDB becomes SchemAthena.** Back up your model before updating, then follow
-[From StructuraDB 1.0.0](https://github.com/SchemAthena/SchemAthena/blob/main/docs/installation.md#from-structuradb-100).
-
-To change by hand:
-
-- Configuration: the `StructuraDB` section becomes `Schemathena`. The application refuses to start with the old one.
-- Command: `structura` becomes `schemathena`.
-- Library: the `StructuraDB` package becomes `Schemathena.Web`, with `AddSchemathena` and `MapSchemathena`.
-- Docker image: `ghcr.io/mikuznewycz/schemathena`. Keep the name of your current volume.
-
-The existing database is taken over on first start; version 1.0.0 can no longer read it afterwards.
-
-New:
 
 - New logo.
 - Dependency graph redone: successive levels, choice of direction, zoom, panning, keys, SVG and PNG export.
