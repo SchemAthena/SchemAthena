@@ -7,7 +7,7 @@ public enum ColKind { Key, Data, System }
 
 /// <summary>
 /// Conventions de nommage (document « conventions »). Motifs : « * » = suite quelconque, « ? » = un caractère,
-/// « {TABLE} » = code de la table, par exemple « {TABLE}_CREATED_AT ».
+/// « {TABLE} » = nom de la table, par exemple « {TABLE}_CREATED_AT ».
 /// </summary>
 public class Conventions
 {
