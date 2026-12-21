@@ -4,7 +4,7 @@
 
 Version numbers follow [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 2.3.0
 
 - Versions: the latest version can be deleted from the administration. The model is not touched and
   no change is lost: what the version described is attached to the previous one.
