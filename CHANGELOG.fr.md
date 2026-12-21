@@ -4,7 +4,7 @@
 
 Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
-## Non publié
+## 2.3.0
 
 - Versions : suppression de la dernière version depuis l'administration. Le modèle n'est pas touché et aucun changement n'est
   perdu : ce que décrivait la version est rattaché à la précédente.
