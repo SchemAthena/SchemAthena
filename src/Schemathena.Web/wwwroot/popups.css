@@ -30,3 +30,4 @@
 .fm .chips span{padding:2px 8px;font-size:11.5px;color:var(--mut);background:var(--surface2);border:1px solid var(--bd);border-radius:999px}
 .fm label>select+input{margin-top:6px}
 .fm input[hidden]{display:none}
+.fm label.chk{flex-direction:row;align-items:center;gap:6px;font-size:13px}

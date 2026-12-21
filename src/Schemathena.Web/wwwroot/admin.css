@@ -36,3 +36,9 @@ a.button{display:inline-block;padding:6px 12px;border-radius:7px;background:var(
 a.button:hover{text-decoration:none;filter:brightness(1.08)}
 button.icon{display:inline-flex;align-items:center;justify-content:center;width:32px;height:30px;padding:0}
 button.icon svg{width:16px;height:16px}
+/* bases enregistrées : résultat de la dernière synchro */
+td>.ok{color:var(--ok);font-weight:600}
+td>.err{color:var(--bad);font-weight:600}
+#srcrows td .meta{font-size:11px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vformat{min-width:200px}
+.card .scroll{overflow-x:auto}

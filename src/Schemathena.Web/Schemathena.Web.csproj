@@ -10,6 +10,9 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="..\Schemathena.Core\Schemathena.Core.csproj" />
     <ProjectReference Include="..\Schemathena.Data\Schemathena.Data.csproj" />
+    <PackageReference Include="Cronos" />
+    <PackageReference Include="Hangfire.AspNetCore" />
+    <PackageReference Include="Hangfire.InMemory" />
     <PackageReference Include="Markdig" />
     <!-- Apporte blazor.web.js à l'application hôte, même si elle n'a aucun composant Razor à elle. -->
     <PackageReference Include="Microsoft.AspNetCore.App.Internal.Assets" />

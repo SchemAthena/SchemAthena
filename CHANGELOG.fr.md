@@ -4,6 +4,15 @@
 
 Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## Non publié
+
+- Versions : suppression de la dernière version depuis l'administration. Le modèle n'est pas touché et aucun changement n'est
+  perdu : ce que décrivait la version est rattaché à la précédente.
+- Versions : format des numéros automatiques au choix (réglage `version-format.json`, par défaut `{yy}.{ww}.{n}`),
+  appliqué aussi aux versions des diagrammes.
+- Synchro : bases enregistrées, avec mot de passe chiffré, synchronisées à la demande ou selon une planification cron
+  (Hangfire).
+
 ## 2.2.0
 
 - Administration : nouvel onglet **Synchro** pour lire les tables d'une base Oracle, avec un aperçu avant l'écriture.

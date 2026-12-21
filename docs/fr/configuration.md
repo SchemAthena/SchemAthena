@@ -18,6 +18,8 @@ Section `Schemathena` de `appsettings.json`, ou variables d'environnement (`Sche
 | `Sync` | `Local` | qui peut synchroniser depuis le site, voir [plus bas](#synchro-depuis-le-site) |
 | `Path` | vide | chemin de montage, exécutable seul (par exemple `/schemathena`) |
 | `Language` | `fr` | langue de l'interface par défaut : `fr` ou `en`, voir ci-dessous |
+| `KeysDirectory` | vide | clés qui chiffrent les mots de passe des bases enregistrées ; vide = `keys` dans `DataDirectory` |
+| `ConfigureHangfire` | `true` | `false` si l'application hôte configure déjà Hangfire |
 
 L'adresse d'écoute est la clé `Urls`, hors de la section (`http://localhost:5080` par défaut), ou l'option `--urls`.
 
@@ -62,6 +64,22 @@ Avec la valeur par défaut, `Local`, l'onglet est masqué depuis les autres mach
 conteneur, aucune requête n'est locale. Pour l'y activer, ajoutez `Schemathena__Sync: Everyone` et gardez le port lié à
 `127.0.0.1`. Sur un réseau, ne l'ouvrez que derrière une authentification et en HTTPS : le mot de passe de la base
 passe par le site.
+
+### Bases enregistrées et synchro automatique
+
+L'onglet **Synchro** garde une liste de bases (type, adresse, compte, schémas). Chacune peut être synchronisée à la
+demande ou selon une planification cron (`0 3 * * *` : chaque nuit à 3 h), exécutée par
+[Hangfire](https://www.hangfire.io/) dans le processus du site. La synchro automatique **applique** les changements au
+modèle ; le résultat de la dernière exécution s'affiche dans la liste.
+
+- Le mot de passe est chiffré avec la protection des données d'ASP.NET Core et n'est jamais renvoyé au navigateur. Les
+  clés sont dans `data/keys` (sous Windows, chiffrées elles-mêmes par DPAPI). **Sauvegardez ce dossier avec la base et
+  protégez-le** : sans lui, les mots de passe doivent être saisis à nouveau ; avec Docker, il est dans le volume `data`.
+- Les bases enregistrées ne font pas partie des exports ni des imports.
+- Choisir une base enregistrée dans le formulaire impose son type, son adresse et son compte : le mot de passe
+  enregistré ne peut pas être envoyé vers une autre base.
+- Hangfire garde ses tâches en mémoire ; les planifications sont relues dans la base à chaque démarrage. Une application
+  hôte qui a son propre Hangfire met `ConfigureHangfire` à `false` : les tâches sont ajoutées au sien.
 
 ## Conventions de nommage
 

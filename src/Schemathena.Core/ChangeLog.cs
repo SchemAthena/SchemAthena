@@ -64,7 +64,6 @@ public class ChangeLog
 {
     public const string BaselineKey = "baseline";
     private static readonly Regex VersionName = new(@"^[A-Za-z0-9][A-Za-z0-9._-]*$");
-    private static readonly Regex AutoVersion = new(@"^(\d{2})\.(\d{1,2})\.(\d+)$");
     private static readonly JsonSerializerOptions Compact = new(ModelStore.Json) { WriteIndented = false };
     private readonly IDocumentStore _documents;
     private readonly object _lock = new();
@@ -92,14 +91,75 @@ public class ChangeLog
 
     public static bool IsVersionName(string v) => VersionName.IsMatch(v) && !v.Equals(BaselineKey, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Prochain numéro AA.SS.N : année (2 chiffres) et semaine ISO en cours, N = 1, 2… dans la semaine (ex. 26.51.1).</summary>
-    public string NextVersion(DateTime now)
+    /// <summary>Prochain numéro selon le réglage « version-format » (par défaut AA.SS.N : année, semaine ISO, n° dans la semaine, ex. 26.51.1).</summary>
+    public string NextVersion(DateTime now) => NextVersion(VersionFormat.Current.Format, now);
+
+    public string NextVersion(string format, DateTime now) => VersionFormat.Next(format, now, _documents.All(Collections.Versions).Select(d => d.Key));
+
+    /// <summary>Seule la version la plus récente peut être supprimée (la première aussi, quand il ne reste qu'elle).</summary>
+    public static bool CanDelete(IReadOnlyList<ChangeEntry> newestFirst, string version) =>
+        newestFirst.Count > 0 && newestFirst[0].Version.Equals(version, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Supprime la version la plus récente sans perdre ce qu'elle décrit : ses changements sont rattachés à la précédente,
+    /// qui redevient la référence du prochain delta. S'il n'en reste aucune, la prochaine version repartira de l'état actuel
+    /// comme version initiale. Le modèle lui-même n'est jamais touché.
+    /// </summary>
+    /// <returns>La version qui reçoit les changements, ou null s'il n'en reste aucune.</returns>
+    /// <exception cref="KeyNotFoundException">Version inconnue.</exception>
+    /// <exception cref="InvalidOperationException">Ce n'est pas la dernière version.</exception>
+    public string? Delete(string version)
     {
-        var prefix = $"{System.Globalization.ISOWeek.GetYear(now) % 100:00}.{System.Globalization.ISOWeek.GetWeekOfYear(now)}.";
-        var max = 0;
-        foreach (var d in _documents.All(Collections.Versions, prefix))
-            if (AutoVersion.Match(d.Key) is { Success: true } m) max = Math.Max(max, int.Parse(m.Groups[3].Value));
-        return prefix + (max + 1);
+        lock (_lock)
+        {
+            var all = All();   // de la plus récente à la plus ancienne
+            if (!all.Any(e => e.Version.Equals(version, StringComparison.OrdinalIgnoreCase)))
+                throw new KeyNotFoundException(Texts.Tr("err.versionUnknown", version));
+            if (!CanDelete(all, version))
+                throw new InvalidOperationException(Texts.Tr("err.versionNotLast", version, all[0].Version));
+            if (all.Count == 1)
+            {
+                _documents.Batch(() => { _documents.Delete(Collections.Versions, all[0].Version); _documents.Delete(Collections.Versions, BaselineKey); });
+                return null;
+            }
+            var (victim, heir) = (all[0], all[1]);
+            if (!heir.Initial) heir.Items = Merge(heir.Items, victim.Items);
+            heir.Tables = victim.Tables; heir.Diagrams = victim.Diagrams;
+            _documents.Batch(() =>
+            {
+                _documents.Delete(Collections.Versions, victim.Version);
+                _documents.Put(Collections.Versions, heir.Version, JsonSerializer.Serialize(heir, ModelStore.Json));
+                // la référence du prochain delta reste l'état de la version supprimée ; elle prend le nom de celle qui hérite
+                if (_documents.Get(Collections.Versions, BaselineKey) is { } json && JsonSerializer.Deserialize<Snapshot>(json, ModelStore.Json) is { } baseline)
+                {
+                    baseline.Version = heir.Version;
+                    _documents.Put(Collections.Versions, BaselineKey, JsonSerializer.Serialize(baseline, Compact));
+                }
+            });
+            return heir.Version;
+        }
+    }
+
+    /// <summary>Enchaîne deux deltas successifs : une table ajoutée puis supprimée disparaît, deux modifications s'additionnent…</summary>
+    public static List<ChangeItem> Merge(List<ChangeItem> before, List<ChangeItem> after)
+    {
+        static string Key(ChangeItem i) => i.Kind + "|" + i.Id.ToUpperInvariant();
+        var result = before.Select(i => new ChangeItem { Kind = i.Kind, Id = i.Id, Op = i.Op, Columns = i.Columns, Lines = new(i.Lines) }).ToList();
+        foreach (var b in after)
+        {
+            var a = result.FirstOrDefault(x => Key(x) == Key(b));
+            if (a == null) { result.Add(b); continue; }
+            var gone = b.Op is "removed" or "ignored";
+            switch (a.Op)
+            {
+                case "added" when gone: result.Remove(a); break;                                        // apparue puis disparue
+                case "added": if (b.Columns > 0) a.Columns = b.Columns; break;                          // reste « ajoutée »
+                case "removed" or "ignored" when !gone: a.Op = "modified"; a.Columns = 0; a.Lines = new(b.Lines); break;   // retirée puis revenue
+                case "modified" when !gone: a.Lines.AddRange(b.Lines); break;
+                default: a.Op = b.Op; a.Columns = b.Columns; a.Lines = new(b.Lines); break;
+            }
+        }
+        return result;
     }
 
     public bool Exists(string version) => _documents.Get(Collections.Versions, version) != null;
