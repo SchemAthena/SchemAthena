@@ -36,5 +36,5 @@ Elles dépendent de vos [conventions de nommage](configuration.md#conventions-de
 
 ## Le problème persiste
 
-[Ouvrez une issue](https://github.com/mikuznewycz/SchemAthena/issues) avec la version utilisée, les étapes et le message
+[Ouvrez une issue](https://github.com/SchemAthena/SchemAthena/issues) avec la version utilisée, les étapes et le message
 d'erreur. Ne joignez pas de modèle réel : reproduisez si possible avec le modèle de démonstration.

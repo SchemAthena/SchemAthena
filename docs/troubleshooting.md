@@ -41,5 +41,5 @@ The language menu in the header changes it for your browser. The default for new
 
 ## The problem persists
 
-[Open an issue](https://github.com/mikuznewycz/SchemAthena/issues) with the version used, the steps and the error
+[Open an issue](https://github.com/SchemAthena/SchemAthena/issues) with the version used, the steps and the error
 message. Do not attach a real model: reproduce with the demo model if possible.

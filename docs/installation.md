@@ -5,7 +5,7 @@
 ## Executable (Windows, Linux)
 
 1. Download the archive for your system from the
-   [releases page](https://github.com/mikuznewycz/SchemAthena/releases). .NET is included.
+   [releases page](https://github.com/SchemAthena/SchemAthena/releases). .NET is included.
 2. Extract it into a folder you can write to.
 3. Run `schemathena.exe` (Windows) or `./schemathena` (Linux).
 4. Open <http://localhost:5080>.
@@ -36,7 +36,7 @@ read [Editing rights](configuration.md#editing-rights).
 Without the sources, with the image published for each release:
 
 ```powershell
-docker run -d --name schemathena -p 127.0.0.1:8020:8080 -e Schemathena__Editing=Everyone -e Schemathena__Language=en -v schemathena-data:/data ghcr.io/mikuznewycz/schemathena:latest
+docker run -d --name schemathena -p 127.0.0.1:8020:8080 -e Schemathena__Editing=Everyone -e Schemathena__Language=en -v schemathena-data:/data ghcr.io/schemathena/schemathena:latest
 ```
 
 ## From source

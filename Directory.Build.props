@@ -10,8 +10,8 @@
     <Authors>SchemAthena contributors</Authors>
     <Copyright>Copyright (c) 2026 SchemAthena contributors</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/mikuznewycz/SchemAthena</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/mikuznewycz/SchemAthena</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/SchemAthena/SchemAthena</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/SchemAthena/SchemAthena</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>data-dictionary;database;diagram;schema;oracle;aspnetcore</PackageTags>
   </PropertyGroup>

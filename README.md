@@ -15,7 +15,7 @@ available in **English and French**.
 
 ## Install
 
-Download the Windows or Linux executable from the [releases page](https://github.com/mikuznewycz/SchemAthena/releases),
+Download the Windows or Linux executable from the [releases page](https://github.com/SchemAthena/SchemAthena/releases),
 run it and open <http://localhost:5080>. Docker and the other options are described in
 [Installation](docs/installation.md).
 

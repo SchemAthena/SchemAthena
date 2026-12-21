@@ -32,7 +32,7 @@ Version numbers follow [semantic versioning](https://semver.org/).
 ## 2.0.0
 
 **StructuraDB becomes SchemAthena.** Back up your model before updating, then follow
-[From StructuraDB 1.0.0](https://github.com/mikuznewycz/SchemAthena/blob/main/docs/installation.md#from-structuradb-100).
+[From StructuraDB 1.0.0](https://github.com/SchemAthena/SchemAthena/blob/main/docs/installation.md#from-structuradb-100).
 
 To change by hand:
 

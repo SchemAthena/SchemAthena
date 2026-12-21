@@ -33,7 +33,7 @@ Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 ## 2.0.0
 
 **StructuraDB devient SchemAthena.** Sauvegardez votre modèle avant la mise à jour, puis suivez
-[Depuis StructuraDB 1.0.0](https://github.com/mikuznewycz/SchemAthena/blob/main/docs/fr/installation.md#depuis-structuradb-100).
+[Depuis StructuraDB 1.0.0](https://github.com/SchemAthena/SchemAthena/blob/main/docs/fr/installation.md#depuis-structuradb-100).
 
 À changer à la main :
 
