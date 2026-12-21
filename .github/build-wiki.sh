@@ -5,7 +5,7 @@ set -eu
 out=$1
 repo=$2
 mkdir -p "$out/images"
-cp docs/images/* "$out/images/"
+cp -R docs/images/. "$out/images/"
 
 # fichier -> nom de la page
 en="installation:Installation usage:Usage configuration:Configuration integration:Integration oracle-sync:Oracle-sync exchange-format:Exchange-format troubleshooting:Troubleshooting"

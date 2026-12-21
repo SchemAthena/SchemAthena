@@ -11,7 +11,8 @@ Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 - Versions : format des numéros automatiques au choix (réglage `version-format.json`, par défaut `{yy}.{ww}.{n}`),
   appliqué aussi aux versions des diagrammes.
 - Synchro : bases enregistrées, avec mot de passe chiffré, synchronisées à la demande ou selon une planification cron
-  (Hangfire).
+  (Hangfire). La liste des bases devient le seul moyen de synchroniser depuis le site ; son formulaire a un bouton
+  **Tester la connexion**.
 
 ## 2.2.0
 

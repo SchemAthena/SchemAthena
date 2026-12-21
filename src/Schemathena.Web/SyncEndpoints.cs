@@ -19,11 +19,41 @@ internal static class SyncEndpoints
     /// <summary>Password : null ou vide = inchangé ; ClearPassword = l'oublier.</summary>
     public record SourceRequest(string? Name, string? Connector, string? Address, string? User, string? Password, bool ClearPassword, string? Schemas, bool Prune, string? Cron, bool Enabled);
 
+    public record TestRequest(string? Connector, string? Address, string? User, string? Password, string? Source);
+
     public static void MapSync(this IEndpointRouteBuilder api)
     {
         // vide = synchro indisponible : la page n'affiche pas l'onglet
         api.MapGet("/connectors", (HttpContext ctx, SchemathenaAccess access, IEnumerable<ICatalogConnector> connectors) =>
             access.CanSync(ctx) ? connectors.Select(c => new { c.Id, c.Name, c.AddressExample }) : []);
+
+        // « Tester la connexion » du formulaire d'une base : ouvre puis referme une connexion, sans rien lire.
+        // Mot de passe vide + Source : celui enregistré, seulement si type, adresse et compte n'ont pas changé.
+        api.MapPost("/sync/test", (TestRequest r, HttpContext ctx, SchemathenaAccess access, IEnumerable<ICatalogConnector> connectors, SyncSources sources) =>
+        {
+            if (!access.CanSync(ctx)) return Results.Text(Texts.Tr("err.syncForbidden"), statusCode: 403);
+            if (connectors.FirstOrDefault(c => c.Id == r.Connector) is not { } connector)
+                return Results.Text(Texts.Tr("err.unknownConnector", r.Connector ?? "", string.Join(", ", connectors.Select(c => c.Id))), statusCode: 400);
+            if (string.IsNullOrWhiteSpace(r.Address)) return Results.Text(Texts.Tr("err.testAddress"), statusCode: 400);
+            string address = r.Address.Trim(), user = r.User?.Trim() ?? "", password = r.Password ?? "";
+            if (password == "" && !string.IsNullOrEmpty(r.Source) && sources.Get(r.Source) is { } s)
+            {
+                if (s.Connector != connector.Id || s.Address != address || s.User != user)
+                    return Results.Text(Texts.Tr("err.testPassword"), statusCode: 400);
+                try { password = sources.Password(s); }
+                catch (InvalidOperationException e) { return Results.Text(e.Message, statusCode: 400); }
+            }
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            try
+            {
+                using var session = connector.Open(new CatalogLogin(address, user, password));
+                return Results.Json(new { server = session.ServerVersion, ms = watch.ElapsedMilliseconds });
+            }
+            catch (Exception e) when (e is DbException or InvalidOperationException or ArgumentException or IOException or TimeoutException)
+            {
+                return Results.Text(Texts.Tr("err.syncFailed", connector.Name, e.Message), statusCode: 400);
+            }
+        });
 
         api.MapPost("/sync", (SyncRequest r, HttpContext ctx, SchemathenaAccess access, IEnumerable<ICatalogConnector> connectors, ModelStore store, SyncSources sources) =>
         {
