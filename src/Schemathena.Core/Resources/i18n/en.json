@@ -363,7 +363,7 @@
   "manage.automatic": "automatic",
   "manage.errParent": "Referenced table “{0}”: write SCHEMA.TABLE.",
   "manage.errColumns": "Key to {0}: as many local columns as referenced columns.",
-  "manage.tableCode": "Table code",
+  "manage.tableCode": "Table name",
   "manage.column": "Column",
   "manage.foreignKeys": "Foreign keys",
   "manage.foreignKey": "Foreign key",

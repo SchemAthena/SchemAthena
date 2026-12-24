@@ -98,7 +98,7 @@ modèle ; le résultat de la dernière exécution s'affiche dans la liste.
 - `referenceColumns` : une table qui contient une de ces colonnes est une « table de référence » (en-tête vert).
   Sans réglage : aucune.
 
-Dans les motifs, `*` remplace une suite quelconque, `?` un caractère et `{TABLE}` le code de la table.
+Dans les motifs, `*` remplace une suite quelconque, `?` un caractère et `{TABLE}` le nom de la table.
 La casse est indifférente.
 
 ## Noms de schéma

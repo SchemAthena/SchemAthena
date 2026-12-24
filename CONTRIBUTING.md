@@ -34,6 +34,7 @@ dotnet run --project src/Schemathena.App -- serve --data ./data
 3. Review the draft and publish it. The Docker image is pushed at that point.
 
 The wiki is copied from `docs` on every change to `main`.
+The [website](https://schemathena.github.io/SchemAthena/) is published from `site` in the same way.
 
 ## Project rules
 
