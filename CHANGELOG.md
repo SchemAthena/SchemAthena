@@ -4,6 +4,11 @@
 
 Version numbers follow [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+- Diagram editor: a shape or group covered by a larger one that contains it can be selected and moved on its own.
+- Diagram editor: a plain click on an item of a multiple selection keeps only that item selected.
+
 ## 2.3.0
 
 - Versions: the latest version can be deleted from the administration. The model is not touched and

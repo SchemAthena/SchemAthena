@@ -4,6 +4,12 @@
 
 Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## Non publié
+
+- Éditeur de diagrammes : une forme ou un groupe recouvert par un plus grand qui le contient peut être sélectionné et
+  déplacé seul.
+- Éditeur de diagrammes : un simple clic sur un élément d'une sélection multiple ne garde que lui.
+
 ## 2.3.0
 
 - Versions : suppression de la dernière version depuis l'administration. Le modèle n'est pas touché et aucun changement n'est

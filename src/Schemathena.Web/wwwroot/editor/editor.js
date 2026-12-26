@@ -158,13 +158,32 @@ function track(e, onMove, onUp) {
   addEventListener('mousemove', move); addEventListener('mouseup', up);
 }
 
-/** Modification continue (glisser) : une seule entrée d'annulation. */
-function dragEdit(e, apply) {
+/** Modification continue (glisser) : une seule entrée d'annulation. onClick : relâché sans avoir bougé. */
+function dragEdit(e, apply, onClick) {
   const before = snapshot();
   track(e, (p) => { doc = JSON.parse(before); apply(p); canvas.diagram = doc; canvas.render(); }, (moved) => {
     if (moved && snapshot() !== before) { undo.push(before); redo = []; }
+    if (!moved && onClick) return onClick();
     drawProps(); updateBar();
   });
+}
+
+const centerIn = (b, s) => {
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+  return cx >= s.x && cx <= s.x + s.w && cy >= s.y && cy <= s.y + s.h;
+};
+
+/** Élément sous la souris. Une forme ne masque pas celles qu'elle contient : la plus petite l'emporte. */
+function hitAt(e) {
+  const hit = e.target.closest('[data-kind]');
+  if (hit?.dataset.kind !== 'shape') return hit;
+  const top = shapeOf(hit.dataset.id);
+  let best = hit, area = top.w * top.h;
+  for (const n of document.elementsFromPoint(e.clientX, e.clientY)) {
+    const g = n.closest('.shape'), s = g?.parentNode === hit.parentNode && shapeOf(g.dataset.id);
+    if (s && s.w * s.h < area && centerIn(s, top)) { best = g; area = s.w * s.h; }
+  }
+  return best;
 }
 
 function down(e) {
@@ -176,7 +195,7 @@ function down(e) {
   if (handle) return dragHandle(e, handle.dataset), true;
   if (tool !== 'select' && tool !== 'link') return draw(e), true;
 
-  const hit = e.target.closest('[data-kind]'), id = hit?.dataset.id;
+  const hit = hitAt(e), id = hit?.dataset.id;
   if (tool === 'link') {
     if (!hit || hit.dataset.kind === 'link') { linkFrom = ''; updateBar(); return false; }
     if (!linkFrom) { linkFrom = id; select([id]); }
@@ -198,20 +217,17 @@ function down(e) {
     select([...s]); return true;
   }
   if (!canvas.selection.has(id)) select([id]);
-  if (kind !== 'link') moveSelection(e);
+  if (kind !== 'link') moveSelection(e, id);
   return true;
 }
 
-function moveSelection(e) {
+function moveSelection(e, id) {
   const moving = new Set([...canvas.selection].filter((id) => canvas.boxes.has(id)));
   // un groupe emporte ce dont le centre est à l'intérieur
   for (const id of [...moving]) {
     const g = shapeOf(id);
     if (g?.type !== 'group') continue;
-    for (const b of canvas.boxes.values()) {
-      const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
-      if (b.w * b.h < g.w * g.h && cx >= g.x && cx <= g.x + g.w && cy >= g.y && cy <= g.y + g.h) moving.add(b.id);
-    }
+    for (const b of canvas.boxes.values()) if (b.w * b.h < g.w * g.h && centerIn(b, g)) moving.add(b.id);
   }
   const inner = canvas.links.filter((l) => moving.has(l.from) && moving.has(l.to) && l.points?.length).map((l) => l.id);
   dragEdit(e, (p) => {
@@ -219,7 +235,7 @@ function moveSelection(e) {
     const dx = snapValue(ref.x + p.dx) - ref.x, dy = snapValue(ref.y + p.dy) - ref.y;
     for (const id of moving) { const it = itemOf(id); if (it) { it.x += dx; it.y += dy; } }
     for (const id of inner) doc.links.find((l) => l.id === id)?.points?.forEach((q) => { q.x += dx; q.y += dy; });
-  });
+  }, () => select([id]));                                 // simple clic dans une sélection multiple : ne garder que cet élément
 }
 
 function dragHandle(e, { handle, id, index }) {
