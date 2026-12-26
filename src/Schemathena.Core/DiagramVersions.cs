@@ -2,14 +2,6 @@ using System.Text.Json;
 
 namespace Schemathena.Core;
 
-public class DiagramVersion
-{
-    public string Version { get; set; } = "";
-    public DateTime Date { get; set; }
-    public string Comment { get; set; } = "";
-    public DiagramDef Diagram { get; set; } = new();
-}
-
 /// <summary>Versions d'un diagramme : une copie complète par version, clé CODE/numéro (réglage « version-format »).</summary>
 public class DiagramVersions(IDocumentStore documents)
 {

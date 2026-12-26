@@ -1,0 +1,69 @@
+@inject IDialogs Dialogs
+@inject SyncRunner Runner
+@inject Toasts Toasts
+@* Synchro d'une base : aperçu, puis écriture dans le modèle. L'aperçu ne vaut que pour les champs qui l'ont produit. *@
+<form class="card" autocomplete="off" @onsubmit="() => Toasts.Try(Preview)" @onsubmit:preventDefault>
+    <h2>@Tr("admin.sources.syncTitle", Source.Name)</h2>
+    <div class="meta">@Tr("admin.sync.help")</div>
+    <div class="fields">
+        <label class="f col wide">@Tr("admin.sync.schemas") <input type="text" @bind="schemas" @bind:event="oninput" @bind:after="Reset" disabled="@busy" spellcheck="false" required /></label>
+        @if (Source.Secret == null) { <label class="f col">@Tr("admin.sync.password") <input type="password" @bind="password" @bind:event="oninput" @bind:after="Reset" disabled="@busy" autocomplete="new-password" /></label> }
+    </div>
+    <div class="line"><label class="chk"><input type="checkbox" @bind="prune" @bind:after="Reset" disabled="@busy" /> @Tr("admin.sync.prune")</label></div>
+    <div class="line">
+        <button type="submit" disabled="@busy">@Tr("admin.sync.preview")</button>
+        <button type="button" class="pri" disabled="@(busy || !canApply)" @onclick="() => Toasts.Try(Apply)">@Tr("admin.sync.apply")</button>
+        <button type="button" class="end" disabled="@busy" @onclick="OnClose">@Tr("common.close")</button>
+    </div>
+    <pre class="report" aria-live="polite">@output</pre>
+</form>
+
+@code {
+    [Parameter, EditorRequired] public SyncSource Source { get; set; } = default!;
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback Applied { get; set; }
+    string schemas = "", password = "", output = "";   // schémas et suppression repris de la base, modifiables pour cette fois
+    bool prune, busy, canApply;
+    int deletions;
+
+    protected override void OnInitialized() => (schemas, prune) = (Source.Schemas, Source.Prune);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // rien à saisir : l'aperçu part aussitôt
+        if (firstRender && (Source.Secret != null || Source.User == "")) { await Toasts.Try(Preview); StateHasChanged(); }
+    }
+
+    void Reset() { canApply = false; deletions = 0; output = ""; }
+
+    async Task Preview()
+    {
+        var reports = await Run(apply: false);
+        deletions = SyncReportText.Deletions(reports);
+        canApply = SyncReportText.HasChanges(reports);
+    }
+
+    async Task Apply()
+    {
+        var text = Tr("admin.sync.confirmText") + (deletions > 0 ? " " + Tr("admin.sync.confirmDelete", deletions) : "");
+        if (!await Dialogs.Confirm(Tr("admin.sync.confirmTitle"), text, Tr("admin.sync.apply"), danger: deletions > 0)) return;
+        await Run(apply: true);
+        password = "";
+        Toasts.Show(Tr("admin.sync.applied"));
+        await Applied.InvokeAsync();
+    }
+
+    async Task<List<SchemaReport>> Run(bool apply)
+    {
+        Reset();
+        busy = true; output = Tr("admin.sync.running"); StateHasChanged();
+        try
+        {
+            var reports = await Task.Run(() => Runner.Run(Source, password, schemas, prune, apply));   // la page reste vivante pendant la lecture
+            output = SyncReportText.Of(reports, apply);
+            return reports;
+        }
+        catch (Exception e) when (Expected.Is(e)) { output = e.Message; throw; }
+        finally { busy = false; }
+    }
+}

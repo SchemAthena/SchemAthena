@@ -1,6 +1,7 @@
-// Éditeur de diagrammes : liste, outils, propriétés, annulation, versions. Le dessin vient de diagram-core.js (celui du site).
-import { t as tx, locale } from '../i18n.js';
-import { h, ask, Popup, editTable, deleteTable, diagramForm, renameDiagram, deleteDiagram, schemaSelect } from '../manage.js';
+// Canevas de l'éditeur : dessin en cours, souris, propriétés, annulation. Le dessin vient de diagram-core.js (celui du site) ;
+// les popups et les règles sont côté serveur (EditorHost.cs), appelées par « host ».
+import { t as tx } from '../i18n.js';
+import { h, schemaSelect } from './dom.js';
 import { Canvas, el, bounds, linkPoints, moveSegment, spread, middle, COLORS, MARKERS, DEFAULT_VIEW, SQUARE } from '../diagram-core.js';
 
 const $ = (id) => document.getElementById(id);
@@ -12,6 +13,7 @@ const LINE_STYLES = { solid: tx('line.solid'), dashed: tx('line.dashed'), dotted
 const ROUTES = { straight: tx('route.straight'), ortho: tx('route.ortho'), curve: tx('route.curve') };
 
 let list = [], doc = null, saved = '', undo = [], redo = [], tool = 'select', linkFrom = '', clipboard = null;
+let host = null;            // EditorHost : host.invokeMethodAsync('EditTable', …)
 const tables = new Map();   // identifiant en majuscules → détail d'une table (colonnes, clés étrangères)
 
 const canvas = new Canvas(svg, { onDown: down, onRender: drawOverlay, onSelect: () => { drawProps(); drawOverlay(); updateBar(); } });
@@ -102,6 +104,9 @@ function drawList() {
   }));
 }
 
+const ask = (title, text, ok, danger = false) => host.invokeMethodAsync('Confirm', title, text, ok, danger);
+// diagramme ouvert dans l'adresse , sans entrée d'historique par diagramme ouvert
+const setHash = (code) => history.replaceState(history.state, '', location.pathname + location.search + (code && '#' + code));
 const leave = async () => !dirty() || ask(tx('editor.leaveTitle'), tx('editor.leaveText', doc.code), tx('editor.leave'), true);
 
 const open_ = run(async (code) => {
@@ -110,14 +115,17 @@ const open_ = run(async (code) => {
   await loadTables(d.tables.map((t) => t.id));
   doc = d; saved = snapshot(); undo = []; redo = []; linkFrom = ''; tool = 'select';
   canvas.selection = new Set(); canvas.scroll.clear();
-  location.hash = encodeURIComponent(d.code);
+  setHash(encodeURIComponent(d.code));
   refresh(); canvas.fit(); drawList();
 });
 
-const save = run(async () => {
-  if (!doc) return;
+async function store() {
   await api('diagrams/' + encodeURIComponent(doc.code), 'PUT', doc);
   saved = snapshot(); updateBar(); await loadList();
+}
+const save = run(async () => {
+  if (!doc) return;
+  await store();
   toast(tx('common.saved'));
 });
 
@@ -400,75 +408,23 @@ async function addTables(ids) {
   if (empty || added.some((id) => { const n = canvas.boxes.get(id); return n && (n.x < vx || n.y < vy || n.x + n.w > vx + vw || n.y + n.h > vy + vh); })) canvas.fit();
 }
 
-// ---------------------------------------------------------------- boîtes de dialogue
+// ---------------------------------------------------------------- tables (choix, création, modification, suppression)
 
-/** Popup à boutons libres (liste de tables, versions). */
-function dialog(title, body, options) {
-  Popup.fire({ title, html: h('div', { class: 'fm' }, ...body), showCancelButton: true, showConfirmButton: false, cancelButtonText: tx('common.close'), width: 640, ...options });
+const present = () => doc.tables.map((t) => t.id);
+
+async function place(pick) {
+  if (!pick) return;
+  if (pick.created) $('model').textContent = tx('common.tablesCount', (await api('info')).tables);
+  await addTables(pick.ids);
+  if (pick.created) toast(tx('editor.tableCreated', pick.created));
 }
 
-/** Liste à cocher ; renvoie les identifiants cochés. */
-function checklist() {
-  const box = h('div', { class: 'items' }), checked = new Set();
-  return {
-    box, checked,
-    show(rows) {
-      box.replaceChildren(...rows.map((r) => {
-        const inside = doc.tables.some((t) => t.id === r.id);
-        return h('label', { class: 'item' },
-          h('input', { type: 'checkbox', disabled: inside, checked: inside || checked.has(r.id), onchange: (e) => (e.target.checked ? checked.add(r.id) : checked.delete(r.id)) }),
-          h('b', {}, r.code), h('span', { class: 'meta' }, r.schema), h('span', { class: 'grow meta' }, r.label),
-          r.dir && h('span', { class: 'meta' }, r.dir === 'up' ? tx('editor.referenced') : tx('editor.references')), inside && h('span', { class: 'meta' }, tx('editor.already')));
-      }));
-    },
-  };
-}
-
-const addChecked = (pick) => ({ showConfirmButton: true, confirmButtonText: tx('common.add'), preConfirm: () => [...pick.checked] });
-async function pickTables(title, body, pick, options) {
-  const r = await Popup.fire({ title, html: h('div', { class: 'fm' }, ...body), showCancelButton: true, width: 640, ...addChecked(pick), ...options });
-  if (r.isConfirmed) await addTables(r.value);
-  return r;
-}
-
-const openAddTables = run(async () => {
-  if (!doc) return;
-  const pick = checklist(), count = h('span', { class: 'meta' });
-  const schema = h('select', {}, h('option', { value: '' }, tx('common.allSchemas')), ...(await api('schemas')).map((s) => h('option', {}, s)));
-  const q = h('input', { placeholder: tx('header.search'), autocomplete: 'off' });
-  let timer, last = 0;
-  const search = run(async () => {
-    const n = ++last, r = await api(`tables?q=${encodeURIComponent(q.value)}&schema=${encodeURIComponent(schema.value)}`);
-    if (n !== last) return;
-    pick.show(r.items); count.textContent = r.total > r.items.length ? tx('editor.shownOf', r.items.length, r.total) : tx('common.tablesCount', r.total);
-  });
-  q.oninput = () => { clearTimeout(timer); timer = setTimeout(search, 200); };
-  schema.onchange = search;
-  search();
-  const r = await pickTables(tx('editor.addTables'), [q, schema, pick.box, count], pick, { showDenyButton: true, denyButtonText: tx('common.newTable') + '…', denyButtonColor: '#64748b', didOpen: () => q.focus() });
-  if (r.isDenied) await createTable(schema.value);
+const openAddTables = run(async () => { if (doc) await place(await host.invokeMethodAsync('AddTables', present())); });
+const openRelated = run(async () => { if (selectedTables().length) await place(await host.invokeMethodAsync('RelatedTables', selectedTables(), present())); });
+const createTable = run(async () => {
+  const id = await host.invokeMethodAsync('EditTable', null);
+  if (id) await place({ ids: [id], created: id });
 });
-
-const openRelated = run(async () => {
-  const from = selectedTables();
-  if (!from.length) return;
-  const rows = await api('related', 'POST', from), pick = checklist();
-  const missing = rows.filter((r) => !doc.tables.some((t) => t.id === r.id));
-  pick.show(missing);
-  const all = h('button', { type: 'button', class: 'add', onclick: () => { missing.forEach((r) => pick.checked.add(r.id)); pick.show(missing); } }, tx('editor.checkAll'));
-  await pickTables(tx('editor.relatedTitle2', missing.length), [all, pick.box], pick);
-});
-
-// ---------------------------------------------------------------- tables (création, modification, suppression)
-
-/** Table créée depuis le diagramme : elle y est ajoutée. */
-async function createTable(schema) {
-  const id = await editTable(null, { schema });
-  if (!id) return;
-  $('model').textContent = tx('common.tablesCount', (await api('info')).tables);
-  await addTables([id]);
-  toast(tx('editor.tableCreated', id));
-}
 
 // Modifier ou supprimer une table réécrit les diagrammes enregistrés : on enregistre d'abord.
 async function savedFirst() {
@@ -487,64 +443,48 @@ async function reopen() {
 
 const changeTable = run(async (id) => {
   if (!(await savedFirst())) return;
-  const saved_ = await editTable(id);
+  const saved_ = await host.invokeMethodAsync('EditTable', id);
   if (saved_) { await reopen(); toast(tx('editor.tableSaved', saved_)); }
 });
 
 const dropTable = run(async (id) => {
   if (!(await savedFirst())) return;
-  if (await deleteTable(id)) { await reopen(); toast(tx('editor.tableDeleted', id)); }
+  if (await host.invokeMethodAsync('DeleteTable', id)) { await reopen(); toast(tx('editor.tableDeleted', id)); }
 });
 
 // ---------------------------------------------------------------- diagrammes
 
 const openNew = run(async (copyOf = null) => {
   if (!(await leave())) return;
-  const values = await diagramForm({
-    title: copyOf ? tx('editor.duplicateDiagram') : tx('common.newDiagram'), withCode: true, confirmButtonText: tx('common.create'), categories: list.map((d) => d.category),
-    value: copyOf ? { ...copyOf, code: copyOf.code + tx('editor.copySuffix') } : { category: doc?.category },
-    save: (v) => api(`diagrams/${encodeURIComponent(v.code)}?create=true`, 'PUT', { ...(copyOf ? JSON.parse(JSON.stringify(copyOf)) : { tables: [], view: { ...DEFAULT_VIEW } }), ...v }),
-  });
-  if (!values) return;
-  doc = null; await loadList(); await open_(values.code);
+  const code = await (copyOf ? host.invokeMethodAsync('CopyDiagram', JSON.stringify(copyOf)) : host.invokeMethodAsync('NewDiagram', doc?.category ?? null));
+  if (!code) return;
+  doc = null; await loadList(); await open_(code);
 });
 
 const rename = run(async () => {
   if (dirty()) return toast(tx('editor.saveBeforeRename'), true);
-  const to = await renameDiagram(doc.code);
+  const to = await host.invokeMethodAsync('RenameDiagram', doc.code);
   if (!to) return;
   doc = null; await loadList(); await open_(to);
 });
 
 const remove = run(async () => {
-  if (!(await deleteDiagram(doc.code))) return;
-  doc = null; saved = ''; undo = []; redo = []; canvas.selection = new Set(); location.hash = '';
+  if (!(await host.invokeMethodAsync('DeleteDiagram', doc.code))) return;
+  doc = null; saved = ''; undo = []; redo = []; canvas.selection = new Set(); setHash('');
   refresh(); await loadList();
 });
 
+const saver = { saveIfDirty: async () => { if (dirty()) await store(); } };
 const openVersions = run(async () => {
   if (!doc) return;
-  const code = encodeURIComponent(doc.code), versions = await api(`diagrams/${code}/versions`);
-  const comment = h('input', { placeholder: tx('editor.versionComment'), autocomplete: 'off' });
-  const add = run(async () => {
-    if (dirty()) await save();
-    const v = await api(`diagrams/${code}/versions?comment=${encodeURIComponent(comment.value.trim())}`, 'POST');
-    toast(tx('editor.versionSaved', v.version)); openVersions();
-  });
-  comment.onkeydown = (e) => { if (e.key === 'Enter') add(); };
-  const rows = versions.map((v) => h('div', { class: 'item' },
-    h('b', {}, v.version), h('span', { class: 'meta' }, new Date(v.date).toLocaleString(locale())), h('span', { class: 'grow' }, v.comment), h('span', { class: 'meta' }, tx('common.tablesCount', v.tables)),
-    h('button', { type: 'button', title: tx('editor.restoreTitle'), onclick: run(async () => {
-      const d = await api(`diagrams/${code}/versions/${encodeURIComponent(v.version)}`);
-      await loadTables(d.tables.map((t) => t.id));
-      Popup.close(); change(() => (doc = { ...d, code: doc.code })); canvas.fit(); toast(tx('editor.restored', v.version));
-    }) }, tx('editor.restore')),
-    h('button', { type: 'button', class: 'x', title: tx('editor.deleteVersion'), onclick: run(async () => {
-      if (await ask(tx('editor.deleteVersionTitle', v.version), '', tx('common.delete'), true)) await api(`diagrams/${code}/versions/${encodeURIComponent(v.version)}`, 'DELETE');
-      openVersions();
-    }) }, '✕')));
-  dialog(tx('editor.versionsOf', doc.code), [h('div', { class: 'row2' }, comment, h('button', { type: 'button', class: 'add', onclick: add }, tx('editor.saveVersion'))),
-    h('div', { class: 'items' }, ...(rows.length ? rows : [h('div', { class: 'item meta' }, tx('editor.noVersion'))]))]);
+  const canvasRef = DotNet.createJSObjectReference(saver);
+  try {
+    const v = await host.invokeMethodAsync('Versions', doc.code, canvasRef);
+    if (!v) return;
+    const d = JSON.parse(v.diagram);
+    await loadTables(d.tables.map((t) => t.id));
+    change(() => (doc = { ...d, code: doc.code })); canvas.fit(); toast(tx('editor.restored', v.version));
+  } finally { DotNet.disposeJSObjectReference(canvasRef); }
 });
 
 // ---------------------------------------------------------------- panneau des propriétés
@@ -592,7 +532,7 @@ function diagramProps() {
   const hidden = (doc.links || []).filter((l) => l.fk && l.hidden);
   return [h('h4', {}, tx('common.diagram')),
     textField(tx('common.name'), doc.name, (v) => (doc.name = v)),
-    field(tx('common.schema'), schemaSelect({ current: doc.category, auto: list.find((d) => d.code === doc.code)?.category, known: list.map((d) => d.category), onchange: (v) => change(() => (doc.category = v)) }).nodes),
+    field(tx('common.schema'), schemaSelect({ current: doc.category, auto: list.find((d) => d.code === doc.code)?.category, known: list.map((d) => d.category), onchange: (v) => change(() => (doc.category = v)) })),
     textField(tx('common.description'), doc.description, (v) => (doc.description = v.trim() || null), true),
     h('div', { class: 'meta' }, tx('editor.summary', doc.tables.length, canvas.links.filter((l) => !l.hidden).length, shapes().length)),
     h('div', { class: 'btns' }, btn(tx('editor.renameCode'), rename), btn(tx('common.duplicate') + '…', () => openNew(doc)), btn(tx('common.delete') + '…', remove, 'danger')),
@@ -658,7 +598,7 @@ function manyProps(ids) {
 
 $('filter').oninput = drawList;
 $('bnew').onclick = () => openNew();
-$('bnewtable').onclick = run(() => createTable(''));
+$('bnewtable').onclick = createTable;
 $('breload').onclick = run(async () => {
   if (!(await leave())) return;
   await api('reload', 'POST'); tables.clear();
@@ -694,7 +634,7 @@ for (const [id, key, read] of [['vtypes', 'types', (e) => e.checked], ['vkeys', 
 addEventListener('keydown', (e) => {
   const ctrl = e.ctrlKey || e.metaKey, key = e.key.toLowerCase();
   if (ctrl && key === 's') { e.preventDefault(); document.activeElement?.blur(); return save(); }
-  if (Popup.isVisible() || /^(input|textarea|select)$/i.test(document.activeElement?.tagName) && document.activeElement.type !== 'checkbox') return;
+  if (document.querySelector('dialog[open]') || /^(input|textarea|select)$/i.test(document.activeElement?.tagName) && document.activeElement.type !== 'checkbox') return;
   if (!doc) return;
   if (ctrl && key === 'z') { e.preventDefault(); return e.shiftKey ? travel(redo, undo) : travel(undo, redo); }
   if (ctrl && key === 'y') { e.preventDefault(); return travel(redo, undo); }
@@ -716,29 +656,24 @@ addEventListener('keydown', (e) => {
   if (shortcut) setTool(shortcut);
 });
 
-// Liens et recherche de l'en-tête : popup de l'application. Fermeture de l'onglet : seul le navigateur peut avertir.
+// Lien de l'en-tête avec un dessin non enregistré : question d'abord, avant que Blazor ne suive le lien. Fermeture de l'onglet : seul le navigateur peut avertir.
 let quitting = false;
-async function quit(go) {
-  if (!(await leave())) return;
-  quitting = true; go();
-}
-document.addEventListener('click', (e) => {
-  const a = e.target.closest('a[href]');
+addEventListener('click', (e) => {
+  const a = e.target.closest?.('a[href]');
   if (!a || !dirty() || a.target === '_blank' || a.hasAttribute('download') || e.ctrlKey || e.metaKey || e.shiftKey) return;
-  e.preventDefault(); quit(() => (location.href = a.href));
-});
-document.addEventListener('submit', (e) => {
-  if (!dirty() || !e.target.matches('header form')) return;
-  e.preventDefault(); quit(() => e.target.submit());
-});
+  e.preventDefault(); e.stopPropagation();
+  run(async () => { if (await leave()) { quitting = true; location.href = a.href; } })();
+}, true);
+(window.ss ||= {}).unsaved = dirty;
 addEventListener('beforeunload', (e) => { if (dirty() && !quitting) e.preventDefault(); });
 
 // ---------------------------------------------------------------- démarrage
 
-run(async () => {
+export const start = run(async (dotNet) => {
+  host = dotNet;
   const info = await api('info');
   $('model').textContent = tx('common.tablesCount', info.tables);
   await loadList(); refresh();
   const code = decodeURIComponent(location.hash.slice(1));
   if (code && list.some((d) => d.code === code)) await open_(code);
-})();
+});

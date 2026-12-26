@@ -1,5 +1,5 @@
 @inject NavigationManager Nav
-@* Lien vers une page servie hors de Blazor (éditeur, administration) : chargement complet, ancre comprise. *@
+@* Lien vers une page de modification (éditeur, administration), qui a ses propres styles : chargement complet, ancre comprise. *@
 <a href="@Href" @onclick="Go" @onclick:preventDefault @attributes="Rest">@ChildContent</a>
 
 @code {

@@ -9,6 +9,10 @@ Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 - Éditeur de diagrammes : une forme ou un groupe recouvert par un plus grand qui le contient peut être sélectionné et
   déplacé seul.
 - Éditeur de diagrammes : un simple clic sur un élément d'une sélection multiple ne garde que lui.
+- Administration et popups de l'éditeur réécrites en C# (Blazor) ; SweetAlert2 n'est plus utilisé. L'erreur d'un formulaire
+  s'affiche dedans, et il reste ouvert.
+- Les adresses internes sous `/admin/api` et `/editeur/api` dont les pages n'ont plus besoin sont retirées ; l'export zip
+  (`/admin/api/export`) reste.
 
 ## 2.3.0
 

@@ -1,0 +1,75 @@
+@inject IDialogs Dialogs
+@inject SyncSources Sources
+@inject SyncSourceEditor Editor
+@inject SyncRunner Runner
+@inject Toasts Toasts
+@inject NavigationManager Nav
+<div class="card">
+    <h2>@Tr("admin.sources.title")</h2>
+    <div class="meta">@Tr("admin.sources.help")</div>
+    @if (!Nav.IsSecure()) { <div class="warn">@Tr("admin.sync.insecure")</div> }
+    <div class="scroll"><table class="sources">
+        <thead><tr><th>@Tr("admin.sources.name")</th><th>@Tr("admin.sync.connector")</th><th>@Tr("admin.sync.address")</th><th>@Tr("admin.sync.schemas")</th><th>@Tr("admin.sources.cron")</th><th>@Tr("admin.sources.last")</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var s in sources)
+        {
+            <tr @key="s.Id" class="@(s.Id == current?.Id ? "sel" : "")">
+                <td><b>@s.Name</b></td>
+                <td>@(Runner.Connectors.FirstOrDefault(c => c.Id == s.Connector)?.Name ?? s.Connector)</td>
+                <td>@(s.User == "" ? s.Address : s.User + "@" + s.Address)</td>
+                <td>@s.Schemas</td>
+                <td>
+                    @if (s.Cron == null) { <span class="meta">@Tr("admin.sources.manual")</span> }
+                    else { <code>@s.Cron</code> @if (!s.Enabled) { <span class="badge">@Tr("admin.sources.paused")</span> } }
+                </td>
+                <td title="@s.LastMessage">
+                    @if (s.LastRun is { } last) { <span class="@(s.LastOk == true ? "ok" : "err")">@(s.LastOk == true ? "✓ " : "✗ ")</span>@Dates.Full(last)<div class="meta">@s.LastMessage</div> }
+                    else { <span class="meta">@Tr("admin.sources.never")</span> }
+                </td>
+                <td class="act">
+                    <IconButton Icon="run" Title="@Tr("admin.sources.sync")" OnClick="() => Open(s)" />
+                    <IconButton Icon="edit" Title="@Tr("admin.sources.edit")" OnClick="() => Edit(s)" />
+                    <IconButton Icon="trash" Title="@Tr("admin.sources.delete")" Danger OnClick="() => Delete(s)" />
+                </td>
+            </tr>
+        }
+        @if (sources.Count == 0) { <tr><td colspan="7" class="meta">@Tr("admin.sources.none")</td></tr> }
+        </tbody>
+    </table></div>
+    <div class="line"><button type="button" class="pri" @onclick="() => Toasts.Try(() => Edit(null))">+ @Tr("admin.sources.new")</button></div>
+</div>
+@if (current != null) { <SyncRunCard @key="current.Id" Source="current" OnClose="() => current = null" Applied="Applied" /> }
+
+@code {
+    [Parameter] public EventCallback Changed { get; set; }
+    List<SyncSource> sources = [];
+    SyncSource? current;   // base en cours de synchro
+
+    protected override void OnInitialized() => Load();
+
+    void Load()
+    {
+        sources = Sources.All();
+        // la base en cours a pu changer (mot de passe) ou disparaître
+        current = sources.FirstOrDefault(s => s.Id == current?.Id);
+    }
+
+    Task Open(SyncSource s) { current = s; return Task.CompletedTask; }
+
+    async Task Applied() { Load(); await Changed.InvokeAsync(); }
+
+    async Task Edit(SyncSource? s)
+    {
+        if (!await Dialogs.Show<SourceDialog, bool>(new() { ["Source"] = s })) return;
+        Toasts.Show(Tr("admin.sources.saved"));
+        Load();
+    }
+
+    async Task Delete(SyncSource s)
+    {
+        if (!await Dialogs.Confirm(Tr("admin.sources.deleteConfirm", s.Name), "", Tr("admin.sources.delete"), danger: true)) return;
+        Editor.Delete(s.Id);
+        Toasts.Show(Tr("admin.sources.deleted"));
+        Load();
+    }
+}

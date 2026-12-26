@@ -1,0 +1,22 @@
+@* Tables à cocher ; celles du diagramme le sont déjà et ne peuvent pas être décochées. *@
+<div class="items">
+    @foreach (var r in Rows)
+    {
+        var inside = Present.Contains(r.Table.Id);
+        <label @key="r.Table.Id" class="item">
+            <input type="checkbox" disabled="@inside" checked="@(inside || Checked.Contains(r.Table.Id))" @onchange="e => Toggle(r.Table.Id, e.Value is true)" />
+            <b>@r.Table.Code</b><span class="meta">@r.Table.Schema</span><span class="grow meta">@r.Table.Label</span>
+            @if (Relation) { <span class="meta">@Tr(r.Referenced ? "editor.referenced" : "editor.references")</span> }
+            @if (inside) { <span class="meta">@Tr("editor.already")</span> }
+        </label>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IEnumerable<RelatedTable> Rows { get; set; } = [];
+    [Parameter, EditorRequired] public HashSet<string> Checked { get; set; } = [];
+    [Parameter] public HashSet<string> Present { get; set; } = [];
+    /// <summary>Indique si la table est référencée ou référence.</summary>
+    [Parameter] public bool Relation { get; set; }
+    void Toggle(string id, bool on) { if (on) Checked.Add(id); else Checked.Remove(id); }
+}

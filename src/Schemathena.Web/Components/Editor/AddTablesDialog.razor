@@ -1,0 +1,22 @@
+@inject ModelStore Store
+<FormDialog Title="@Tr("editor.addTables")" Ok="@Tr("common.add")" Width="min(640px, 96vw - 75px)" Save="() => new AddTablesResult(selected)">
+    <Actions><button type="button" class="left" @onclick="() => Entry.Close(new AddTablesResult([], true, schema))">@Tr("common.newTable")…</button></Actions>
+    <ChildContent>
+        <FilterInput @bind-Value="query" Placeholder="@Tr("header.search")" Autofocus />
+        <select @bind="schema" aria-label="@Tr("common.schema")">
+            <option value="">@Tr("common.allSchemas")</option>
+            @foreach (var s in Store.Schemas) { <option value="@s">@s</option> }
+        </select>
+        @{ var found = TableSearch.Find(Store, query, schema); }
+        <TableChecklist Rows="found.Take(Max).Select(t => new RelatedTable(t, false))" Checked="selected" Present="Present" />
+        <span class="meta">@(found.Count > Max ? Tr("editor.shownOf", Max, found.Count) : Tr("common.tablesCount", found.Count))</span>
+    </ChildContent>
+</FormDialog>
+
+@code {
+    const int Max = 200;
+    [CascadingParameter] DialogEntry Entry { get; set; } = default!;
+    [Parameter] public HashSet<string> Present { get; set; } = [];
+    readonly HashSet<string> selected = [];
+    string query = "", schema = "";
+}

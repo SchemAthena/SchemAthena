@@ -66,14 +66,4 @@ internal static class Localization
         return $"<details class=\"lang\"><summary title=\"{title}\" aria-label=\"{title} ({current.ToUpperInvariant()})\">{Flag(current)}{current.ToUpperInvariant()}</summary>"
             + $"<div class=\"choices\" role=\"group\" aria-label=\"{title}\">{items}</div></details>";
     }
-
-    /// <summary>Remplace les « {{clé}} » d'une page HTML par leurs textes (encodés).</summary>
-    public static string Translate(string html) =>
-        System.Text.RegularExpressions.Regex.Replace(html, @"\{\{([\w.-]+)\}\}", m =>
-            m.Groups[1].Value switch
-            {
-                "lang" => Texts.Language,
-                "lang.menu" => Menu(),
-                var key => System.Net.WebUtility.HtmlEncode(Texts.Tr(key)),
-            });
 }

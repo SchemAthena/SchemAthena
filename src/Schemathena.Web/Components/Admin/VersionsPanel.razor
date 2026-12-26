@@ -1,0 +1,62 @@
+@inject ModelStore Store
+@inject IDialogs Dialogs
+@inject Toasts Toasts
+<div class="card">
+    <h2>@Tr("admin.versions.title")</h2>
+    <div class="meta">@Tr("admin.versions.help")</div>
+    <div class="line"><input type="text" @bind="number" placeholder="@Tr("admin.versions.number")" /><input type="text" @bind="comment" placeholder="@Tr("common.comment")" /></div>
+    <div class="line">
+        <button type="button" @onclick="() => Toasts.Try(Preview)">@Tr("admin.versions.preview")</button>
+        <button type="button" class="pri" @onclick="() => Toasts.Try(Create)">@Tr("admin.versions.create")</button>
+        <label class="chk"><input type="checkbox" @bind="force" /> @Tr("admin.versions.force")</label>
+    </div>
+    <pre>@output</pre>
+</div>
+<VersionFormatCard />
+@{ var all = Store.Log.All(); }
+<table>
+    <thead><tr><th>@Tr("common.version")</th><th>@Tr("common.date")</th><th>@Tr("common.comment")</th><th class="num">@Tr("common.tables")</th><th class="num">@Tr("nav.diagrams")</th><th class="num">@Tr("admin.versions.changes")</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var v in paging.Slice(all, ""))
+    {
+        <tr @key="v.Version">
+            <td><b>@v.Version</b></td><td>@Dates.Day(v.Date)</td><td>@v.Comment</td><td class="num">@v.Tables</td><td class="num">@v.Diagrams</td>
+            <td class="num">@(v.Initial ? Tr("admin.initial") : v.Items.Count)</td>
+            <td class="act">@if (ChangeLog.CanDelete(all, v.Version)) { <IconButton Icon="trash" Title="@Tr("admin.versions.delete")" Danger OnClick="() => Delete(v.Version)" /> }</td>
+        </tr>
+    }
+    @if (all.Count == 0) { <tr><td colspan="7" class="meta">@Tr("admin.noVersion")</td></tr> }
+    </tbody>
+</table>
+<Pager P="paging" Total="all.Count" Changed="() => { }" />
+
+@code {
+    const int MaxShown = 500;
+    [Parameter] public EventCallback Changed { get; set; }
+    readonly Paging paging = new();
+    string number = "", comment = "", output = "";
+    bool force;
+
+    Task Preview() { output = Text("admin.nextVersion", Versioning.Preview(Store, number, comment)); return Task.CompletedTask; }
+
+    async Task Create()
+    {
+        var p = Versioning.Create(Store, number, comment, force);
+        output = Text("admin.versionCreated", p);
+        Toasts.Show(Tr("admin.versionCreatedToast", p.Version));
+        await Changed.InvokeAsync();
+    }
+
+    static string Text(string title, VersionPreview p) => string.Join("\n", p.Entry.Items.Take(MaxShown).Select(Line).Prepend(p.Summary).Prepend(Tr(title, p.Version)));
+
+    static string Line(ChangeItem i) =>
+        $"{i.Op switch { "added" => "+", "removed" => "-", _ => "~" }} {(i.Kind == "diagram" ? Tr("admin.diagramPrefix") + " " : "")}{i.Id}{string.Concat(i.Lines.Select(l => "\n    " + Expand(l)))}";
+
+    // seule la dernière version se supprime ; ses changements sont rattachés à la précédente (s'il y en a une)
+    async Task Delete(string version)
+    {
+        if (!await Dialogs.Confirm(Tr("admin.versions.deleteTitle", version), Tr("admin.versions.deleteText"), Tr("admin.versions.delete"), danger: true)) return;
+        Toasts.Show(Store.Log.Delete(version) is { } heir ? Tr("admin.versions.deleted", heir) : Tr("admin.versions.deletedLast"));
+        await Changed.InvokeAsync();
+    }
+}

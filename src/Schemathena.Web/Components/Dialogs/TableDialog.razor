@@ -1,0 +1,89 @@
+@inject ModelStore Store
+@* Création (Id null) ou modification d'une table ; rend l'identifiant enregistré. *@
+<FormDialog Title="@(Id == null ? Tr("common.newTable") : Tr("manage.editTable", Id))" Width="min(1100px, 96vw - 75px)" Save="Save">
+    <div class="cols3">
+        <label><span>@Tr("common.schema")</span><input @bind="form.Schema" list="dl-schemas" autocomplete="off" spellcheck="false" /></label>
+        <label><span>@Tr("manage.tableCode")</span><input @bind="form.Code" autocomplete="off" spellcheck="false" autofocus="@(Id == null)" /></label>
+        <label><span>@Tr("common.label")</span><input @bind="form.Label" autocomplete="off" spellcheck="false" autofocus="@(Id != null)" /></label>
+    </div>
+    <label><span>@Tr("common.comment")</span><textarea @bind="form.Comment"></textarea></label>
+
+    <h4>@Tr("common.columns")</h4>
+    <div class="grid"><table>
+        <thead><tr><th>PK</th><th>@Tr("common.code")</th><th>@Tr("common.type")</th><th>NN</th><th>@Tr("common.label")</th><th>@Tr("common.comment")</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var c in form.Columns)
+        {
+            <tr @key="c">
+                <td><input type="checkbox" title="@Tr("manage.primaryKey")" @bind="c.Pk" /></td>
+                <td><input @bind="c.Code" placeholder="CODE" autocomplete="off" spellcheck="false" @ref="lastColumn" /></td>
+                <td><input @bind="c.Type" placeholder="varchar2(50)" autocomplete="off" spellcheck="false" /></td>
+                <td><input type="checkbox" title="@Tr("manage.mandatory")" @bind="c.Mandatory" /></td>
+                <td><input @bind="c.Label" autocomplete="off" spellcheck="false" /></td>
+                <td><textarea rows="1" @bind="c.Comment"></textarea></td>
+                <td><button type="button" class="x" title="@Tr("common.remove")" @onclick="() => form.Columns.Remove(c)">✕</button></td>
+            </tr>
+        }
+        </tbody>
+    </table></div>
+    <button type="button" class="add" @onclick="AddColumn">+ @Tr("manage.column")</button>
+
+    <h4>@Tr("manage.foreignKeys")</h4>
+    <div class="grid"><table>
+        <thead><tr><th>@Tr("manage.parentTable")</th><th>@Tr("common.columns")</th><th>@Tr("manage.to")</th><th>@Tr("common.name")</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var k in form.Keys)
+        {
+            <tr @key="k">
+                <td><input @bind="k.Parent" @bind:after="() => Suggest(k)" list="dl-tables" placeholder="SCHEMA.TABLE" autocomplete="off" spellcheck="false" @ref="lastKey" /></td>
+                <td><input @bind="k.Local" placeholder="@Tr("manage.localColumns")" autocomplete="off" spellcheck="false" /></td>
+                <td><input @bind="k.Target" placeholder="@Tr("manage.targetColumns")" autocomplete="off" spellcheck="false" /></td>
+                <td><input @bind="k.Name" placeholder="@Tr("manage.automatic")" autocomplete="off" spellcheck="false" /></td>
+                <td><button type="button" class="x" title="@Tr("common.remove")" @onclick="() => form.Keys.Remove(k)">✕</button></td>
+            </tr>
+        }
+        </tbody>
+    </table></div>
+    <button type="button" class="add" @onclick="AddKey">+ @Tr("manage.foreignKey")</button>
+
+    @if (Id != null) { <p class="note">@Tr("manage.syncNote")</p> }
+    <datalist id="dl-schemas">@foreach (var s in Store.Schemas) { <option value="@s"></option> }</datalist>
+    <datalist id="dl-tables">@foreach (var id in tables) { <option value="@id"></option> }</datalist>
+</FormDialog>
+
+@code {
+    [Parameter] public string? Id { get; set; }
+    /// <summary>Schéma proposé pour une nouvelle table.</summary>
+    [Parameter] public string? Schema { get; set; }
+    TableForm form = default!;
+    List<string> tables = [];
+    ElementReference lastColumn, lastKey;   // la dernière ligne dessinée l'emporte
+    enum Added { None, Column, Key }
+    Added added;
+
+    protected override void OnInitialized()
+    {
+        tables = Store.Tables.Select(t => t.Id).Order(StringComparer.OrdinalIgnoreCase).ToList();
+        form = Id != null && Store.Table(Id) is { } t ? new(t) : new(string.IsNullOrEmpty(Schema) ? Store.Schemas.FirstOrDefault() ?? "" : Schema);
+    }
+
+    void AddColumn() { form.Columns.Add(new()); added = Added.Column; }
+    void AddKey() { form.Keys.Add(new()); added = Added.Key; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var target = added;
+        added = Added.None;
+        if (target != Added.None) await (target == Added.Column ? lastColumn : lastKey).FocusAsync();
+    }
+
+    // table choisie : sa clé primaire est proposée
+    void Suggest(TableForm.Key k)
+    {
+        if (Store.Table(k.Parent.Trim()) is not { } parent) return;
+        k.Target = TableForm.Join(parent.Pk);
+        if (k.Local == "") k.Local = k.Target;
+    }
+
+    object Save() => TableEditing.Save(Store, Id, form.ToTable(), form.Renamed()).Id;
+}

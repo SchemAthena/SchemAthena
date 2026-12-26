@@ -8,6 +8,10 @@ Version numbers follow [semantic versioning](https://semver.org/).
 
 - Diagram editor: a shape or group covered by a larger one that contains it can be selected and moved on its own.
 - Diagram editor: a plain click on an item of a multiple selection keeps only that item selected.
+- Administration and editor dialogs rewritten in C# (Blazor); SweetAlert2 is no longer used. An error in a form is shown in
+  the form, which stays open.
+- The internal addresses under `/admin/api` and `/editeur/api` that the pages no longer need are removed; the zip export
+  (`/admin/api/export`) stays.
 
 ## 2.3.0
 
