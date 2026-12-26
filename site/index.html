@@ -99,11 +99,11 @@
   <div class="ways">
     <div>
       <div><h3>Windows or Linux</h3><p>.NET is included in the download.</p></div>
-      <p><a href="https://github.com/SchemAthena/SchemAthena/releases/latest">Download the archive</a>, extract it, run <code>schemathena</code>, then open <code>https://localhost:5443</code>.</p>
+      <p><a href="https://github.com/SchemAthena/SchemAthena/releases/latest">Download the archive</a>, extract it, run <code>schemathena</code>, then open <code>http://localhost:5080</code>.</p>
     </div>
     <div>
-      <div><h3>Docker</h3><p>The site opens on <code>https://localhost:8020</code>.</p></div>
-      <pre tabindex="0"><code>docker run -d --name schemathena -p 127.0.0.1:8020:8443 \
+      <div><h3>Docker</h3><p>The site opens on <code>http://localhost:8020</code>.</p></div>
+      <pre tabindex="0"><code>docker run -d --name schemathena -p 127.0.0.1:8020:8080 \
   -e Schemathena__Editing=Everyone -e Schemathena__Language=en \
   -v schemathena-data:/data ghcr.io/schemathena/schemathena:latest</code></pre>
     </div>

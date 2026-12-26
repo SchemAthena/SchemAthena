@@ -6,8 +6,12 @@ Version numbers follow [semantic versioning](https://semver.org/).
 
 ## Unreleased
 
-- A plain HTTP request received on the HTTPS port (Docker Desktop link, address typed with `http://`) is redirected to
-  `https://` instead of ending in a connection error.
+- HTTPS is handled by ASP.NET Core alone (`UseHttpsRedirection`, `UseHsts`, Kestrel certificate). SchemAthena no longer creates
+  a certificate, and the `RequireHttps` setting is removed.
+- **To check when updating from 3.0.0**: the default address is `http://localhost:5080` again, and the container port 8080. If
+  you keep `https://localhost:5443` in `Urls`, give a certificate, otherwise the site does not start. Behind a reverse proxy,
+  set `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`. In a host application, remove `o.RequireHttps` and call
+  `UseHttpsRedirection`. See [HTTPS](https://github.com/SchemAthena/SchemAthena/blob/main/docs/configuration.md#https).
 
 ## 3.0.0
 

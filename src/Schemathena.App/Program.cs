@@ -37,14 +37,15 @@ if (command == "serve")
     var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = rest.ToArray(), ContentRootPath = AppContext.BaseDirectory });
     builder.Configuration.AddInMemoryCollection(settings);
     builder.WebHost.UseStaticWebAssets();
-    var data = Path.Combine(builder.Environment.ContentRootPath, builder.Configuration["Schemathena:DataDirectory"] ?? "data");
-    if (LocalCertificate.Find(builder.Configuration, Path.Combine(data, "https")) is { } certificate)
-        builder.WebHost.ConfigureKestrel(k => k.ConfigureHttpsDefaults(h => h.ServerCertificate = certificate));
-    builder.WebHost.ConfigureKestrel(k => k.ConfigureEndpointDefaults(HttpOnHttpsPort.Redirect));
     builder.AddSchemathena();
     foreach (var connector in Schemathena.App.Connectors.All) builder.Services.AddSingleton(connector);
     var app = builder.Build();
-    if (!app.Environment.IsDevelopment()) app.UseExceptionHandler("/Error", createScopeForErrors: true);
+    if (!app.Environment.IsDevelopment())
+    {
+        app.UseExceptionHandler("/Error", createScopeForErrors: true);
+        app.UseHsts();
+    }
+    app.UseHttpsRedirection();
     app.MapSchemathena(app.Configuration["Schemathena:Path"] ?? "");
     app.Services.GetRequiredService<ModelStore>();   // base ouverte dès le démarrage : une erreur apparaît tout de suite
     app.Run();

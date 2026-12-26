@@ -22,6 +22,8 @@ public class AccessTests
     [InlineData("127.0.0.1", "example.org", null, false)]
     [InlineData("127.0.0.1", "localhost:5080", "X-Forwarded-For", false)]
     [InlineData("127.0.0.1", "localhost:5080", "X-Real-IP", false)]
+    [InlineData("127.0.0.1", "localhost:5080", "X-Original-For", false)]
+    [InlineData("127.0.0.1", "localhost:5080", "X-Original-Proto", false)]
     [InlineData("127.0.0.1", "localhost:5080", "Forwarded", false)]
     public void Local_mode_only_trusts_direct_local_requests(string ip, string host, string? header, bool expected) =>
         Assert.Equal(expected, CanEdit(new SchemathenaOptions(), ip, host, header));

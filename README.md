@@ -16,7 +16,7 @@ available in **English and French**.
 ## Install
 
 Download the Windows or Linux executable from the [releases page](https://github.com/SchemAthena/SchemAthena/releases),
-run it and open <https://localhost:5443>. Docker and the other options are described in
+run it and open <http://localhost:5080>. Docker and the other options are described in
 [Installation](docs/installation.md).
 
 ## Run from source
@@ -40,7 +40,7 @@ The site is at <https://localhost:5443>. To start from scratch, skip the import 
 docker compose up -d --build
 ```
 
-The site is at <https://localhost:8020>, reachable from your machine only. Load the model in
+The site is at <http://localhost:8020>, reachable from your machine only. Load the model in
 **Administration → Import / export**.
 
 ### Standalone executable

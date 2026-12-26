@@ -22,7 +22,9 @@ public class SchemathenaAccess(IOptions<SchemathenaOptions> options)
         mode switch { EditingMode.Everyone => true, EditingMode.None => false, _ => IsLocal(ctx) };
 
     // en-têtes ajoutés par les relais : leur présence suffit à ne plus se croire « local »
-    private static readonly string[] ProxyHeaders = { "X-Forwarded-For", "X-Forwarded-Host", "X-Forwarded-Proto", "X-Real-IP", "Forwarded", "Via" };
+    // (X-Original-* : ceux que UseForwardedHeaders laisse à la place des X-Forwarded-* qu'il a pris en compte)
+    private static readonly string[] ProxyHeaders =
+        { "X-Forwarded-For", "X-Forwarded-Host", "X-Forwarded-Proto", "X-Original-For", "X-Original-Host", "X-Original-Proto", "X-Real-IP", "Forwarded", "Via" };
 
     // « local » : connexion depuis cette machine, sans relais, et adressée à localhost (pas de détournement DNS).
     // Un relais local qui n'ajoute aucun de ces en-têtes est indétectable : la documentation demande alors Editing=None ou CanEdit.

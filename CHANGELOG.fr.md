@@ -6,8 +6,12 @@ Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## Non publié
 
-- Une requête HTTP reçue sur le port HTTPS (lien de Docker Desktop, adresse tapée en `http://`) est redirigée vers `https://`
-  au lieu de finir en erreur de connexion.
+- Le HTTPS est géré par ASP.NET Core seul (`UseHttpsRedirection`, `UseHsts`, certificat de Kestrel). SchemAthena ne crée plus de
+  certificat, et le réglage `RequireHttps` est retiré.
+- **À vérifier en mettant à jour depuis la 3.0.0** : l'adresse par défaut est de nouveau `http://localhost:5080`, et le port du
+  conteneur 8080. Si vous gardez `https://localhost:5443` dans `Urls`, donnez un certificat, sinon le site ne démarre pas.
+  Derrière un relais, définissez `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`. Dans une application hôte, retirez
+  `o.RequireHttps` et appelez `UseHttpsRedirection`. Voir [HTTPS](docs/fr/configuration.md#https).
 
 ## 3.0.0
 

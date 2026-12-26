@@ -16,13 +16,12 @@ model settings (naming conventions), stored in the database with the tables.
 | `DataDirectory` | `data` | relative to the application folder |
 | `Editing` | `Local` | who can edit, see below |
 | `Sync` | `Local` | who can sync from the site, see [below](#sync-from-the-site) |
-| `RequireHttps` | `true` | never serve over plain HTTP, see [below](#https) |
 | `Path` | empty | mount path, standalone executable only (for example `/schemathena`) |
 | `Language` | `fr` | default interface language: `fr` or `en`, see below |
 | `KeysDirectory` | empty | keys that encrypt the passwords of saved databases; empty = `keys` in `DataDirectory` |
 | `ConfigureHangfire` | `true` | `false` if the host application already configures Hangfire |
 
-The listening address is the `Urls` key, outside the section (`https://localhost:5443` by default), or the `--urls` option.
+The listening address is the `Urls` key, outside the section (`http://localhost:5080` by default), or the `--urls` option.
 
 ## Language
 
@@ -47,32 +46,41 @@ SchemAthena stay in their original language.
 
 ## HTTPS
 
-The site is served over HTTPS only. The certificate is, in this order:
+HTTPS is handled by ASP.NET Core. By default the site listens on `http://localhost:5080`, reachable from your machine only. To
+open it to a network, give a certificate and an `https` address in `appsettings.json`:
 
-1. yours, given in the configuration (recommended on a network):
+```json
+{
+  "Urls": "https://0.0.0.0:5443;http://0.0.0.0:5080",
+  "Kestrel": { "Certificates": { "Default": { "Path": "site.pfx", "Password": "" } } }
+}
+```
 
-   ```json
-   {
-     "Urls": "https://0.0.0.0:5443",
-     "Kestrel": { "Certificates": { "Default": { "Path": "site.pfx", "Password": "" } } }
-   }
-   ```
+HTTP requests are then redirected to the HTTPS address, and browsers are told to use only HTTPS for this host name (HSTS, never
+on `localhost`). Without an `https` address, nothing is redirected: ASP.NET Core only logs `Failed to determine the https port
+for redirect`.
 
-2. the .NET development certificate, if the SDK created one (`dotnet dev-certs https --trust` makes browsers accept it);
-3. a certificate that SchemAthena creates in `https`, inside `DataDirectory`, and renews every year. The connection is
-   encrypted, but browsers ask you to confirm the first visit.
+**From source**, `dotnet run` listens on <https://localhost:5443> with the .NET development certificate, and redirects
+`http://localhost:5080` to it. `dotnet dev-certs https --trust` creates the certificate and makes browsers accept it.
 
-**Behind a reverse proxy that handles HTTPS**, give SchemAthena a plain address that only the proxy can reach
-(`"Urls": "http://127.0.0.1:5080"`), and have the proxy send the `X-Forwarded-Proto` header. Without it, the redirection
-described below loops.
+**With Docker**, the container serves HTTP on port 8080. For HTTPS, mount the certificate and publish both ports. The container
+user must be able to read the file, and `ASPNETCORE_HTTPS_PORT` is the port seen by the browser:
 
-A plain HTTP request that arrives on the HTTPS port, for example from the link in Docker Desktop, is redirected to `https://`
-at the same address.
+```yaml
+    ports:
+      - "8020:8080"
+      - "8443:8443"
+    environment:
+      Urls: https://+:8443;http://+:8080
+      ASPNETCORE_HTTPS_PORT: "8443"
+      Kestrel__Certificates__Default__Path: /https/site.pfx
+      Kestrel__Certificates__Default__Password: ""
+    volumes:
+      - ./https:/https:ro
+```
 
-With `RequireHttps` (`true` by default), nothing is served over plain HTTP, even if you add an `http` address: requests are
-redirected to `ASPNETCORE_HTTPS_PORT`, or to the port of the first `https` address in `Urls`, or 443. At the root of a site,
-browsers are also told to use HTTPS only for this host name for 30 days (HSTS, never on `localhost`). This concerns the
-other sites of the same host name too: set `RequireHttps` to `false` if one of them only answers over HTTP.
+**Behind a reverse proxy that handles HTTPS**, keep an `http` address that only the proxy can reach, have the proxy send
+`X-Forwarded-For` and `X-Forwarded-Proto`, and set the environment variable `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`.
 
 ## Editing rights
 
@@ -99,7 +107,7 @@ the same values as `Editing`. It comes on top of the right to edit (`Editing` or
 With the default value, `Local`, the tab is hidden from other machines, and also **with Docker**: seen from the
 container, no request is local. To enable it there, set `Schemathena__Sync: Everyone` and keep the port bound to
 `127.0.0.1`. On a network, only open it behind authentication: the database password goes through the site.
-If you turned `RequireHttps` off, passwords cannot be entered on a page opened over plain HTTP from another machine.
+Passwords cannot be entered on a page opened over plain HTTP from another machine: use [HTTPS](#https).
 
 ### Saved databases and automatic sync
 
