@@ -127,7 +127,7 @@ process. Automatic sync **applies** the changes to the model; the result of the 
 
 ## Naming conventions
 
-Enter them in **Administration → Conventions**, or in a `conventions.json` file imported with the model.
+Enter them row by row in **Administration → Rules**, or in a `conventions.json` file imported with the model.
 
 ```json
 {
@@ -156,7 +156,7 @@ brings them together. Same tab, or `schema-names.json` file:
 }
 ```
 
-An exact name wins over a pattern, then the first pattern wins. The mapping applies to later syncs; to apply it to tables
+An exact name wins over a pattern, then the first pattern wins. In the grid, the arrow moves a row up. The mapping applies to later syncs; to apply it to tables
 already present:
 
 ```powershell
@@ -165,7 +165,7 @@ schemathena normalize-schemas
 
 ## Ignored tables
 
-One list of patterns per schema, in **Administration → Ignored tables**. These tables are not read by the sync, and it
+One list of patterns per schema, entered row by row in **Administration → Rules**. These tables are not read by the sync, and it
 removes them from the model if they are there. Technical tables whose name starts with one to four letters followed by
 `$` (`BIN$…`, `DR$…`, `C$_…`) are always excluded.
 

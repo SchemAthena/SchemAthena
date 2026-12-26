@@ -27,12 +27,10 @@
             case "versions": <VersionsPanel Changed="Refresh" /> break;
             case "echanges": <ExchangePanel Changed="Refresh" /> break;
             case "synchro": <SyncPanel Changed="Refresh" /> break;
-            case "ignorees": <IgnorePanel Schemas="schemas" Changed="Refresh" /> break;
-            case "conventions":
-                <SettingCard Name="@Conventions.Setting" Title="@Tr("admin.conventions.title")" Help="@Tr("admin.conventions.help")" SaveText="@Tr("admin.conventions.save")" Changed="Refresh"
-                    Example="@("{ \"systemColumns\": [\"CREATED_AT\", \"{TABLE}_UPDATED_*\"], \"referenceColumns\": [\"IS_ACTIVE\"] }")" />
-                <SettingCard Name="@SchemaNames.Setting" Title="@Tr("admin.schemaNames.title")" Help="@Tr("admin.schemaNames.help")" SaveText="@Tr("admin.schemaNames.save")" Changed="Refresh"
-                    Example="@("{ \"SALES_TEST\": \"SALES\", \"SALES_DEV?\": \"SALES\" }")" />
+            case "regles":
+                <IgnorePanel Schemas="schemas" Changed="Refresh" />
+                <SchemaNamesPanel Changed="Refresh" />
+                <ConventionsPanel Changed="Refresh" />
                 break;
             default: <TablesPanel @ref="tables" Changed="Refresh" /> break;
         }
@@ -57,8 +55,7 @@
             yield return new("versions", "common.versions", Store.Log.All().Count);
             yield return new("echanges", "admin.tab.exchange");
             if (CanSync && Runner.Connectors.Count > 0) yield return new("synchro", "admin.tab.sync");
-            yield return new("ignorees", "admin.tab.ignored");
-            yield return new("conventions", "admin.tab.conventions");
+            yield return new("regles", "admin.tab.rules");
         }
     }
 
@@ -80,6 +77,7 @@
         if (hash.StartsWith("table=")) (tab, opening) = ("tables", () => tables!.Edit(hash[6..]));
         else if (hash == "newtable") (tab, opening) = ("tables", () => tables!.Edit(null));
         else if (hash == "newdiagram") (tab, opening) = ("diagrammes", () => diagrams!.Create());
+        else if (hash is "ignorees" or "conventions") tab = "regles";   // anciens onglets
         else tab = Tabs.Any(t => t.Id == hash) ? hash : "tables";
     }
 

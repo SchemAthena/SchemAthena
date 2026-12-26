@@ -1,0 +1,30 @@
+@inject ModelStore Store
+@* Ajout (Rule absente) ou modification d'un motif de tables ignorées. *@
+<FormDialog @ref="form" Title="@(Rule?.Pattern ?? Tr("admin.newPattern"))" Save="Save">
+    <label><span>@Tr("common.schema")</span><input @bind="schema" list="ignore-schemas" autocomplete="off" spellcheck="false" autofocus="@(Rule == null)" /></label>
+    <datalist id="ignore-schemas">@foreach (var s in Schemas) { <option value="@s"></option> }</datalist>
+    <label><span>@Tr("admin.pattern")</span><input @bind="pattern" @bind:event="oninput" @onkeydown="Key" autocomplete="off" spellcheck="false" placeholder="TMP_*" autofocus="@(Rule != null)" /></label>
+    <div class="meta">@Tr("admin.ignore.patternHelp")</div>
+    <label><span>@Tr("common.comment")</span><input @bind="comment" @bind:event="oninput" @onkeydown="Key" autocomplete="off" /></label>
+</FormDialog>
+
+@code {
+    [Parameter] public IgnoreRule? Rule { get; set; }
+    [Parameter] public IReadOnlyList<string> Schemas { get; set; } = [];
+    FormDialog form = default!;
+    string schema = "", pattern = "", comment = "";
+
+    protected override void OnInitialized()
+    {
+        if (Rule != null) (schema, pattern, comment) = (Rule.Schema, Rule.Pattern, Rule.Comment);
+        else if (Schemas.Count == 1) schema = Schemas[0];
+    }
+
+    void Key(KeyboardEventArgs e) { if (e.Key == "Enter") form.Submit(); }
+
+    object Save()
+    {
+        IgnoreEditing.Save(Store.Documents, Rule, new(schema, pattern, comment));
+        return true;
+    }
+}

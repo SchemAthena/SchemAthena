@@ -13,18 +13,21 @@ public static class SchemaNames
 {
     public const string Setting = "schema-names";
 
-    private static IReadOnlyList<(string Pattern, string Schema)> _rules = Array.Empty<(string, string)>();
+    private static IReadOnlyList<SchemaNameRule> _rules = [];
+
+    /// <summary>Correspondances enregistrées, dans leur ordre de priorité.</summary>
+    public static IReadOnlyList<SchemaNameRule> Rules => _rules;
 
     public static void Load(IDocumentStore documents) =>
-        _rules = documents.Get(Collections.Settings, Setting) is { } json ? Parse(json) : Array.Empty<(string, string)>();
+        _rules = documents.Get(Collections.Settings, Setting) is { } json ? Parse(json) : [];
 
     /// <exception cref="JsonException">Le texte n'est pas un objet JSON { "compte": "schéma" }.</exception>
-    public static IReadOnlyList<(string Pattern, string Schema)> Parse(string json)
+    public static IReadOnlyList<SchemaNameRule> Parse(string json)
     {
         var map = JsonSerializer.Deserialize<Dictionary<string, string?>>(json) ?? new();
         if (map.Any(x => string.IsNullOrWhiteSpace(x.Key) || string.IsNullOrWhiteSpace(x.Value)))
             throw new JsonException(Texts.Tr("err.emptySchemaName"));
-        return map.Select(x => (x.Key.Trim(), x.Value!.Trim().ToUpperInvariant())).ToList();
+        return map.Select(x => new SchemaNameRule(x.Key.Trim(), x.Value!.Trim().ToUpperInvariant())).ToList();
     }
 
     public static string Normalize(string name)

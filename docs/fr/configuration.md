@@ -124,7 +124,7 @@ modèle ; le résultat de la dernière exécution s'affiche dans la liste.
 
 ## Conventions de nommage
 
-À saisir dans **Administration → Conventions**, ou dans un fichier `conventions.json` importé avec le modèle.
+À saisir ligne par ligne dans **Administration → Règles**, ou dans un fichier `conventions.json` importé avec le modèle.
 
 ```json
 {
@@ -153,7 +153,7 @@ correspondance les réunit. Même onglet, ou fichier `schema-names.json` :
 }
 ```
 
-Un nom exact passe avant un motif, puis le premier motif l'emporte. La correspondance s'applique aux synchros
+Un nom exact passe avant un motif, puis le premier motif l'emporte. Dans la grille, la flèche remonte une ligne. La correspondance s'applique aux synchros
 suivantes ; pour l'appliquer aux tables déjà présentes :
 
 ```powershell
@@ -162,7 +162,7 @@ schemathena normalize-schemas
 
 ## Tables ignorées
 
-Une liste de motifs par schéma, dans **Administration → Tables ignorées**. Ces tables ne sont pas lues par la
+Une liste de motifs par schéma, à saisir ligne par ligne dans **Administration → Règles**. Ces tables ne sont pas lues par la
 synchro, et elle les retire du modèle si elles y sont. Les tables techniques dont le nom commence par une à quatre
 lettres suivies de `$` (`BIN$…`, `DR$…`, `C$_…`) sont toujours exclues.
 

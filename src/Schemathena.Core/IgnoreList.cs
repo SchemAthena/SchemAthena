@@ -5,7 +5,7 @@ namespace Schemathena.Core;
 /// <summary>
 /// Tables que la synchro ignore (reprises, interventions, sauvegardes, temporaires…) : jamais lues, et retirées du modèle si elles y sont.
 /// Un document par schéma, un motif par ligne (« * » = suite quelconque, « ? » = un caractère, casse indifférente) ;
-/// les lignes commençant par # sont des commentaires.
+/// les lignes commençant par # sont des commentaires. Modification : voir IgnoreEditing.
 /// </summary>
 public class IgnoreList
 {
@@ -22,17 +22,6 @@ public class IgnoreList
                 list._bySchema[doc.Key] = new Regex("^(?:" + string.Join("|", patterns) + ")$", RegexOptions.IgnoreCase);
         }
         return list;
-    }
-
-    /// <summary>Liste d'un schéma telle qu'elle a été saisie ; vide s'il n'en a pas.</summary>
-    public static string Read(IDocumentStore documents, string schema) => documents.Get(Collections.Ignore, schema) ?? "";
-
-    /// <summary>Enregistre la liste d'un schéma ; un texte vide la supprime.</summary>
-    public static void Save(IDocumentStore documents, string schema, string? patterns)
-    {
-        var key = DocumentPaths.Safe(schema.Trim().ToUpperInvariant());
-        if (string.IsNullOrWhiteSpace(patterns)) documents.Delete(Collections.Ignore, key);
-        else documents.Put(Collections.Ignore, key, patterns);
     }
 
     /// <summary>schema = nom normalisé (voir SchemaNames), comme dans le modèle.</summary>

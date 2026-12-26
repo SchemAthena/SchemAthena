@@ -1,0 +1,24 @@
+@inject ModelStore Store
+@* Ajout (Rule absente) ou modification d'une correspondance compte → schéma. *@
+<FormDialog @ref="form" Title="@(Rule?.Account ?? Tr("admin.schemaNames.new"))" Save="Save">
+    <label><span>@Tr("admin.schemaNames.account")</span><input @bind="account" @bind:event="oninput" @onkeydown="Key" autocomplete="off" spellcheck="false" placeholder="@Tr("admin.schemaNames.accountExample")" autofocus /></label>
+    <div class="meta">@Tr("admin.schemaNames.patternHelp")</div>
+    <label><span>@Tr("common.schema")</span><input @bind="schema" list="model-schemas" autocomplete="off" spellcheck="false" /></label>
+    <datalist id="model-schemas">@foreach (var s in Store.Schemas) { <option value="@s"></option> }</datalist>
+</FormDialog>
+
+@code {
+    [Parameter] public SchemaNameRule? Rule { get; set; }
+    FormDialog form = default!;
+    string account = "", schema = "";
+
+    protected override void OnInitialized() { if (Rule != null) (account, schema) = (Rule.Account, Rule.Schema); }
+
+    void Key(KeyboardEventArgs e) { if (e.Key == "Enter") form.Submit(); }
+
+    object Save()
+    {
+        SchemaNameEditing.Save(Store, Rule, new(account, schema));
+        return true;
+    }
+}

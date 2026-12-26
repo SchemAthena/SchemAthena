@@ -241,7 +241,6 @@ main:has(.dgpage){padding-top:0;padding-bottom:14px}
 .panel.tables .eye{border:0;background:none;padding:0 4px;cursor:pointer}
 .panel.tables .off a,.panel.tables .eye.off{opacity:.35}
 p.edit{float:right;margin:0}
-h1:focus{outline:none}
 
 /* ---------- liste à gauche, contenu à droite (tables, diagrammes), comme l'éditeur ---------- */
 body:has(.split){height:100vh;display:flex;flex-direction:column;overflow:hidden}
