@@ -4,6 +4,11 @@
 
 Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## Non publié
+
+- Une requête HTTP reçue sur le port HTTPS (lien de Docker Desktop, adresse tapée en `http://`) est redirigée vers `https://`
+  au lieu de finir en erreur de connexion.
+
 ## 3.0.0
 
 - Éditeur de diagrammes : une forme ou un groupe recouvert par un plus grand qui le contient peut être sélectionné et

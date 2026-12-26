@@ -4,6 +4,11 @@
 
 Version numbers follow [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+- A plain HTTP request received on the HTTPS port (Docker Desktop link, address typed with `http://`) is redirected to
+  `https://` instead of ending in a connection error.
+
 ## 3.0.0
 
 - Diagram editor: a shape or group covered by a larger one that contains it can be selected and moved on its own.

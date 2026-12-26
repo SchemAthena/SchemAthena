@@ -61,6 +61,9 @@ Le site n'est servi qu'en HTTPS. Le certificat est, dans cet ordre :
 atteindre (`"Urls": "http://127.0.0.1:5080"`), et faites envoyer l'en-tête `X-Forwarded-Proto` par le relais. Sans lui, la
 redirection décrite ci-dessous tourne en boucle.
 
+Une requête HTTP qui arrive sur le port HTTPS, par exemple depuis le lien de Docker Desktop, est redirigée vers `https://` à la
+même adresse.
+
 Avec `RequireHttps` (`true` par défaut), rien n'est servi en HTTP, même si vous ajoutez une adresse `http` : les requêtes
 sont redirigées vers `ASPNETCORE_HTTPS_PORT`, sinon vers le port de la première adresse `https` de `Urls`, sinon 443. À la
 racine d'un site, les navigateurs reçoivent aussi la consigne de n'utiliser que HTTPS pour ce nom d'hôte pendant 30 jours

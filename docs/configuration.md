@@ -66,6 +66,9 @@ The site is served over HTTPS only. The certificate is, in this order:
 (`"Urls": "http://127.0.0.1:5080"`), and have the proxy send the `X-Forwarded-Proto` header. Without it, the redirection
 described below loops.
 
+A plain HTTP request that arrives on the HTTPS port, for example from the link in Docker Desktop, is redirected to `https://`
+at the same address.
+
 With `RequireHttps` (`true` by default), nothing is served over plain HTTP, even if you add an `http` address: requests are
 redirected to `ASPNETCORE_HTTPS_PORT`, or to the port of the first `https` address in `Urls`, or 443. At the root of a site,
 browsers are also told to use HTTPS only for this host name for 30 days (HSTS, never on `localhost`). This concerns the
