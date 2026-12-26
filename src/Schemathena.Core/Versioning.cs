@@ -1,7 +1,5 @@
 namespace Schemathena.Core;
 
-public record VersionPreview(string Version, string? Since, ChangeEntry Entry, Snapshot Now, string Summary);
-
 /// <summary>Création d'une version du modèle (même règle pour la ligne de commande et l'administration).</summary>
 public static class Versioning
 {
@@ -26,6 +24,17 @@ public static class Versioning
     }
 
     public static bool IsEmpty(VersionPreview p) => !p.Entry.Initial && p.Entry.Items.Count == 0;
+
+    /// <summary>Crée la version ; force : même si rien n'a changé.</summary>
+    /// <exception cref="ArgumentException">Numéro invalide ou déjà pris.</exception>
+    /// <exception cref="InvalidOperationException">Aucun changement depuis la dernière version.</exception>
+    public static VersionPreview Create(ModelStore store, string? wanted, string? comment, bool force)
+    {
+        var p = Preview(store, wanted, comment);
+        if (IsEmpty(p) && !force) throw new InvalidOperationException(Texts.Tr("err.noChange"));
+        Commit(store, p);
+        return p;
+    }
 
     public static void Commit(ModelStore store, VersionPreview p) => store.Log.Commit(p.Entry, p.Now);
 }

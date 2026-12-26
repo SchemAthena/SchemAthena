@@ -436,7 +436,7 @@
   "admin.sync.prune": "supprimer du modèle les tables absentes de la base",
   "admin.sync.preview": "Voir les changements",
   "admin.sync.apply": "Appliquer au modèle",
-  "admin.sync.insecure": "Connexion non chiffrée (HTTP) : le mot de passe circulerait en clair. Passez en HTTPS ou ouvrez le site depuis la machine hôte.",
+  "admin.sync.insecure": "Connexion non chiffrée (HTTP) : un mot de passe circulerait en clair, il ne peut donc pas être saisi ici. Passez en HTTPS ou ouvrez le site depuis la machine hôte.",
   "admin.sync.running": "Lecture de la base…",
   "admin.sync.previewDone": "Aperçu : rien n'est encore écrit dans le modèle.",
   "admin.sync.applied": "Modèle mis à jour",
@@ -606,7 +606,7 @@
   "sync.changed": "Tables modifiées ({0})",
   "sync.jobSummary": "+{0} nouvelles · ~{1} modifiées · -{2} supprimées · {3} schéma(s) illisible(s)",
 
-  "cli.usage": "SchemAthena : dictionnaire de données et diagrammes.\n\n  schemathena [serve]                         lance le site (http://localhost:5080, --urls pour changer)\n  schemathena import <dossier|zip> [--replace]   charge un modèle (format « model/ ») dans la base\n  schemathena export <dossier|fichier.zip>       écrit la base au format « model/ »\n  schemathena version [--comment <texte>] [--version <numéro>] [--dry-run] [--force]\n  schemathena sync <utilisateur> <hote:port/service> <SCHEMA1[,SCHEMA2…]> [--connector <type>] [--dry-run] [--prune]\n      Lit la structure de la base (lecture seule), comme Administration → Synchro ; type par défaut : oracle.\n      Mot de passe demandé, ou variable <TYPE>_PASSWORD (ORACLE_PASSWORD).\n  schemathena sync-csv <dossier des CSV> <SCHEMA1[,SCHEMA2…]> [--dry-run] [--prune]\n  schemathena normalize-schemas                  applique « schema-names » aux tables déjà dans la base\n\nBase utilisée (toutes commandes) :\n  --data <dossier>        dossier de la base embarquée (défaut : « data » à côté de l'application)\n  --db <connexion>        chaîne de connexion\n  --provider <nom>        moteur de base (défaut : sqlite)\n  --lang <fr|en>          langue des messages et de l'interface par défaut",
+  "cli.usage": "SchemAthena : dictionnaire de données et diagrammes.\n\n  schemathena [serve]                         lance le site (https://localhost:5443, --urls pour changer)\n  schemathena import <dossier|zip> [--replace]   charge un modèle (format « model/ ») dans la base\n  schemathena export <dossier|fichier.zip>       écrit la base au format « model/ »\n  schemathena version [--comment <texte>] [--version <numéro>] [--dry-run] [--force]\n  schemathena sync <utilisateur> <hote:port/service> <SCHEMA1[,SCHEMA2…]> [--connector <type>] [--dry-run] [--prune]\n      Lit la structure de la base (lecture seule), comme Administration → Synchro ; type par défaut : oracle.\n      Mot de passe demandé, ou variable <TYPE>_PASSWORD (ORACLE_PASSWORD).\n  schemathena sync-csv <dossier des CSV> <SCHEMA1[,SCHEMA2…]> [--dry-run] [--prune]\n  schemathena normalize-schemas                  applique « schema-names » aux tables déjà dans la base\n\nBase utilisée (toutes commandes) :\n  --data <dossier>        dossier de la base embarquée (défaut : « data » à côté de l'application)\n  --db <connexion>        chaîne de connexion\n  --provider <nom>        moteur de base (défaut : sqlite)\n  --lang <fr|en>          langue des messages et de l'interface par défaut",
   "cli.missingValue": "Valeur manquante après {0}.",
   "cli.password": "Mot de passe de {0} : ",
   "cli.unknownCommand": "Commande ou arguments non reconnus : {0}",

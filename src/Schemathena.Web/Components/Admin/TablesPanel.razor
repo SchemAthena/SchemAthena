@@ -1,0 +1,58 @@
+@inject ModelStore Store
+@inject TableDialogs Tables
+@inject Toasts Toasts
+<div class="bar">
+    <select @bind="schema" aria-label="@Tr("common.schema")">
+        <option value="">@Tr("common.allSchemas")</option>
+        @foreach (var s in Store.Schemas) { <option value="@s">@s</option> }
+    </select>
+    <FilterInput @bind-Value="filter" Placeholder="@Tr("common.filter")" />
+    <button type="button" class="pri end" @onclick="() => Toasts.Try(() => Edit(null))">+ @Tr("common.newTable")</button>
+</div>
+@{ var rows = Rows(); }
+<table>
+    <thead><tr><th>@Tr("common.table")</th><th>@Tr("common.schema")</th><th>@Tr("common.label")</th><th class="num">@Tr("common.columns")</th><th class="num">@Tr("nav.diagrams")</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var t in paging.Slice(rows, schema + "|" + filter))
+    {
+        <tr @key="t.Id">
+            <td><a href="@Urls.Table(t.Id)">@t.Code</a>@if (t.Manual) { <span class="badge" title="@Tr("admin.manualTitle")">@Tr("admin.manual")</span> }</td>
+            <td>@t.Schema</td><td>@t.Label</td><td class="num">@t.Columns.Count</td><td class="num">@Store.DiagramsOf(t.Id).Count()</td>
+            <td class="act">
+                <IconButton Icon="edit" Title="@Tr("admin.editTable")" OnClick="() => Edit(t.Id)" />
+                <IconButton Icon="trash" Title="@Tr("admin.deleteTable")" Danger OnClick="() => Delete(t.Id)" />
+            </td>
+        </tr>
+    }
+    @if (rows.Count == 0) { <tr><td colspan="6" class="meta">@Tr("admin.noTable")</td></tr> }
+    </tbody>
+</table>
+<Pager P="paging" Total="rows.Count" Changed="() => { }" />
+
+@code {
+    /// <summary>Le contenu du modèle a changé : la page redessine ses compteurs.</summary>
+    [Parameter] public EventCallback Changed { get; set; }
+    readonly Paging paging = new();
+    string schema = "", filter = "";
+
+    List<TableDef> Rows()
+    {
+        var words = Hl.Terms(filter);
+        return Store.Tables.Where(t => (schema == "" || t.Schema == schema) && Hl.Match(t.Id + " " + t.Label, words)).OrderBy(t => t.Id, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    public async Task Edit(string? id)
+    {
+        if (await Tables.Edit(id, schema) is not { } saved) return;
+        StateHasChanged();   // aussi quand la popup vient de l'adresse et non d'un clic
+        Toasts.Show(Tr("editor.tableSaved", saved));
+        await Changed.InvokeAsync();
+    }
+
+    async Task Delete(string id)
+    {
+        if (!await Tables.Delete(id)) return;
+        Toasts.Show(Tr("editor.tableDeleted", id));
+        await Changed.InvokeAsync();
+    }
+}

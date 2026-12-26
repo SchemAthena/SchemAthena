@@ -1,0 +1,28 @@
+@inject ModelStore Store
+@inject Toasts Toasts
+@* Réglage du modèle saisi en JSON ; vide = valeurs par défaut. *@
+<div class="card">
+    <h2>@Title</h2>
+    <div class="meta">@Help</div>
+    <label class="f col">JSON
+        <textarea spellcheck="false" placeholder="@Example" @bind="text"></textarea></label>
+    <div class="line"><button type="button" class="pri" @onclick="() => Toasts.Try(Save)">@SaveText</button></div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string Help { get; set; } = "";
+    [Parameter] public string Example { get; set; } = "";
+    [Parameter, EditorRequired] public string SaveText { get; set; } = "";
+    [Parameter] public EventCallback Changed { get; set; }
+    string text = "";
+    protected override void OnInitialized() => text = ModelSettings.Read(Store, Name);
+
+    async Task Save()
+    {
+        ModelSettings.Save(Store, Name, text);
+        Toasts.Show(Tr("admin.settingSaved"));
+        await Changed.InvokeAsync();
+    }
+}

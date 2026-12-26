@@ -18,9 +18,4 @@
     <PackageReference Include="Microsoft.AspNetCore.App.Internal.Assets" />
   </ItemGroup>
 
-  <!-- Pages de l'éditeur et de l'administration, servies par la bibliothèque. -->
-  <ItemGroup>
-    <EmbeddedResource Include="Pages\*.html" LogicalName="%(Filename).html" />
-  </ItemGroup>
-
 </Project>

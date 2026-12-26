@@ -13,5 +13,7 @@ public static class Urls
         return i < 0 ? Tables + "/" + E(id) : $"{Tables}/{E(id[..i])}/{E(id[(i + 1)..])}";
     }
 
+    public static string Editor(string code) => "editeur#" + E(code);
+
     public static string Diagram(string code) => $"{Diagrams}/{E(code)}";
 }

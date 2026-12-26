@@ -436,7 +436,7 @@
   "admin.sync.prune": "delete from the model the tables missing from the database",
   "admin.sync.preview": "Show changes",
   "admin.sync.apply": "Apply to the model",
-  "admin.sync.insecure": "Unencrypted connection (HTTP): the password would travel in clear text. Use HTTPS, or open the site from the host machine.",
+  "admin.sync.insecure": "Unencrypted connection (HTTP): a password would travel in clear text, so it cannot be entered here. Use HTTPS, or open the site from the host machine.",
   "admin.sync.running": "Reading the database…",
   "admin.sync.previewDone": "Preview: nothing has been written to the model yet.",
   "admin.sync.applied": "Model updated",
@@ -606,7 +606,7 @@
   "sync.changed": "Modified tables ({0})",
   "sync.jobSummary": "+{0} new · ~{1} modified · -{2} removed · {3} unreadable schema(s)",
 
-  "cli.usage": "SchemAthena: data dictionary and diagrams.\n\n  schemathena [serve]                         starts the site (http://localhost:5080, --urls to change it)\n  schemathena import <folder|zip> [--replace]    loads a model (“model/” format) into the database\n  schemathena export <folder|file.zip>           writes the database in the “model/” format\n  schemathena version [--comment <text>] [--version <number>] [--dry-run] [--force]\n  schemathena sync <user> <host:port/service> <SCHEMA1[,SCHEMA2…]> [--connector <type>] [--dry-run] [--prune]\n      Reads the structure of the database (read-only), like Administration → Sync; default type: oracle.\n      Asks for the password, or uses the <TYPE>_PASSWORD variable (ORACLE_PASSWORD).\n  schemathena sync-csv <CSV folder> <SCHEMA1[,SCHEMA2…]> [--dry-run] [--prune]\n  schemathena normalize-schemas                  applies “schema-names” to tables already in the database\n\nDatabase used (all commands):\n  --data <folder>         folder of the embedded database (default: “data” next to the application)\n  --db <connection>       connection string\n  --provider <name>       database engine (default: sqlite)\n  --lang <fr|en>          language of messages and default language of the site",
+  "cli.usage": "SchemAthena: data dictionary and diagrams.\n\n  schemathena [serve]                         starts the site (https://localhost:5443, --urls to change it)\n  schemathena import <folder|zip> [--replace]    loads a model (“model/” format) into the database\n  schemathena export <folder|file.zip>           writes the database in the “model/” format\n  schemathena version [--comment <text>] [--version <number>] [--dry-run] [--force]\n  schemathena sync <user> <host:port/service> <SCHEMA1[,SCHEMA2…]> [--connector <type>] [--dry-run] [--prune]\n      Reads the structure of the database (read-only), like Administration → Sync; default type: oracle.\n      Asks for the password, or uses the <TYPE>_PASSWORD variable (ORACLE_PASSWORD).\n  schemathena sync-csv <CSV folder> <SCHEMA1[,SCHEMA2…]> [--dry-run] [--prune]\n  schemathena normalize-schemas                  applies “schema-names” to tables already in the database\n\nDatabase used (all commands):\n  --data <folder>         folder of the embedded database (default: “data” next to the application)\n  --db <connection>       connection string\n  --provider <name>       database engine (default: sqlite)\n  --lang <fr|en>          language of messages and default language of the site",
   "cli.missingValue": "Missing value after {0}.",
   "cli.password": "Password for {0}: ",
   "cli.unknownCommand": "Unknown command or arguments: {0}",

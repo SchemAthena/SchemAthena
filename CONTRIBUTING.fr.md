@@ -39,9 +39,12 @@ Le [site vitrine](https://schemathena.github.io/SchemAthena/fr/) est publié dep
 ## Règles du projet
 
 - L'interface et les messages sont traduits : aucun texte visible écrit en dur. Ajoutez la clé dans
-  `src/Schemathena.Core/Resources/i18n/fr.json` **et** `en.json`, puis utilisez `Tr("clé")` (C#, Razor),
-  `{{clé}}` (pages HTML de `Pages/`) ou `t('clé')` (scripts, importé de `i18n.js`). Voir
+  `src/Schemathena.Core/Resources/i18n/fr.json` **et** `en.json`, puis utilisez `Tr("clé")` (C#, Razor)
+  ou `t('clé')` (scripts, importé de `i18n.js`). Voir
   [Langue](docs/fr/configuration.md#langue).
+- Le C# d'abord : les règles vont dans `Schemathena.Core`, les pages et les popups sont des composants Razor. Le JavaScript
+  est réservé à ce que seul le navigateur peut faire (dessin et souris dans les diagrammes, thème, reconnexion).
+- Une classe ou une interface par fichier `.cs`, qui porte son nom.
 - Les commentaires sont en français ; les noms dans le code sont en anglais.
 - La documentation est en anglais par défaut (`docs/`, `README.md`…) et en français en alternative (`docs/fr/`,
   `README.fr.md`…) : mettez les deux à jour.

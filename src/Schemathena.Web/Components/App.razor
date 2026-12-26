@@ -12,8 +12,7 @@
     <script src="@Assets["_content/Schemathena.Web/theme.js"]"></script>
     <script src="texts.js"></script>
     <link rel="stylesheet" href="@Assets["_content/Schemathena.Web/header.css"]" />
-    <link rel="stylesheet" href="@Assets["_content/Schemathena.Web/app.css"]" />
-    <link rel="stylesheet" href="@Assets["_content/Schemathena.Web/grid.css"]" />
+    @foreach (var css in Styles) { <link rel="stylesheet" href="@Assets[$"_content/Schemathena.Web/{css}.css"]" /> }
     <link rel="stylesheet" href="_content/Schemathena.Web/diagram.css" />
     <link rel="stylesheet" href="@Assets["_content/Schemathena.Web/Schemathena.Web.bundle.scp.css"]" />
     <ImportMap />
@@ -22,8 +21,8 @@
     <HeadOutlet @rendermode="InteractiveServer" />
 </head>
 
-<body>
-    <Routes @rendermode="InteractiveServer" CanEdit="Access.CanEdit(Http)" />
+<body data-tool="@IsTool">
+    <Routes @rendermode="InteractiveServer" CanEdit="Access.CanEdit(Http)" CanSync="Http != null && Access.CanSync(Http)" />
     <ReconnectModal />
     <script src="@Assets["_content/Schemathena.Web/app.js"]"></script>
     <script src="@Assets["_framework/blazor.web.js"]"></script>
@@ -33,4 +32,24 @@
 
 @code {
     [CascadingParameter] HttpContext? Http { get; set; }
+
+    // éditeur et administration : pages d'outil, avec leurs propres styles
+    string Page => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#', '/')[0].ToLowerInvariant();
+    bool IsTool => Page is "admin" or "editeur";
+    string[] Styles => Page switch
+    {
+        "admin" => ["editor/editor", "popups", "admin", "grid"],
+        "editeur" => ["editor/editor", "popups"],
+        _ => ["app", "grid"],
+    };
+
+    protected override void OnInitialized()
+    {
+        if (Http == null || !IsTool) return;
+        Http.Response.Headers.CacheControl = "no-store";
+        if (Access.CanEdit(Http)) return;
+        // refusé : la page le dit elle-même
+        if (Http.Features.Get<Microsoft.AspNetCore.Diagnostics.IStatusCodePagesFeature>() is { } pages) pages.Enabled = false;
+        Http.Response.StatusCode = StatusCodes.Status403Forbidden;
+    }
 }

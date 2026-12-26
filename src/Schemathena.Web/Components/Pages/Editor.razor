@@ -1,0 +1,89 @@
+@page "/editeur"
+@layout ToolLayout
+@implements IAsyncDisposable
+@inject EditorHost Host
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@* Page de l'éditeur. Son contenu est ensuite tenu par editor.js (dessin, souris, annulation) : le composant ne se redessine donc jamais. *@
+
+<PageTitle>SchemAthena — @Tr("editor.pageTitle")</PageTitle>
+<div id="app">
+<aside id="side">
+  <div class="row"><input id="filter" placeholder="@Tr("common.filter")" autocomplete="off" /><button id="bnew" class="pri" title="@Tr("editor.newDiagram")">+</button></div>
+  <div id="list"></div>
+  <div class="foot"><span id="model" class="meta"></span><button id="breload" title="@Tr("editor.reloadTitle")">⟳</button></div>
+</aside>
+
+<section id="main">
+  <div id="bar">
+    <b id="title">@Tr("editor.noDiagram")</b>
+    <a id="bshow" title="@Tr("editor.showTitle")" hidden>@Tr("editor.show")</a>
+    <span class="sep"></span>
+    <button id="bsave" class="pri" title="@Tr("editor.saveTitle")">@Tr("common.save")</button>
+    <button id="bundo" title="@Tr("editor.undo")">↶</button>
+    <button id="bredo" title="@Tr("editor.redo")">↷</button>
+    <span class="sep"></span>
+    <span class="seg" id="tools">
+      <button data-tool="select" title="@Tr("editor.tool.selectTitle")">➚ @Tr("editor.tool.select")</button>
+      <button data-tool="link" title="@Tr("editor.tool.linkTitle")">⤳ @Tr("editor.tool.link")</button>
+      <button data-tool="group" title="@Tr("editor.tool.groupTitle")">⬚ @Tr("editor.tool.group")</button>
+      <button data-tool="rect" title="@Tr("editor.tool.rectTitle")">▭</button>
+      <button data-tool="ellipse" title="@Tr("editor.tool.ellipseTitle")">◯</button>
+      <button data-tool="note" title="@Tr("editor.tool.noteTitle")">🗈 @Tr("editor.tool.note")</button>
+      <button data-tool="text" title="@Tr("editor.tool.textTitle")">A @Tr("editor.tool.text")</button>
+    </span>
+    <span class="sep"></span>
+    <button id="badd" title="@Tr("editor.addTablesTitle")">+ @Tr("common.tables")</button>
+    <button id="bnewtable" title="@Tr("editor.newTableTitle")">@Tr("common.newTable")</button>
+    <button id="brelated" title="@Tr("editor.relatedTitle")">+ @Tr("editor.related")</button>
+    <button id="bdel" title="@Tr("editor.removeTitle")">✕</button>
+    <span class="sep"></span>
+    <button id="bspread" title="@Tr("editor.spreadTitle")">@Tr("common.spread")</button>
+    <button id="bfit" title="@Tr("common.fitTitle")">@Tr("common.fit")</button>
+    <button id="bzin" title="@Tr("common.zoomIn")">＋</button>
+    <button id="bzout" title="@Tr("common.zoomOut")">－</button>
+    <label class="chk" title="@Tr("editor.gridTitle")"><input type="checkbox" id="snap" checked /> @Tr("editor.grid")</label>
+    <span class="sep"></span>
+    <button id="bversions">@Tr("common.versions")</button>
+    <button id="bsvg" title="@Tr("common.svgTitle")">SVG</button>
+    <button id="bpng" title="@Tr("common.pngTitle")">PNG</button>
+  </div>
+  <div id="viewbar">
+    <span class="meta">@Tr("editor.display")</span>
+    <label class="chk"><input type="checkbox" id="vkeys" /> @Tr("common.keys")</label>
+    <label class="chk"><input type="checkbox" id="vdata" /> @Tr("common.data")</label>
+    <label class="chk"><input type="checkbox" id="vtypes" /> @Tr("common.types")</label>
+    <label class="chk"><input type="checkbox" id="vlabels" /> @Tr("common.labels")</label>
+    <label>@Tr("common.maxRows") <select id="vmax"><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="30">30</option><option value="50">50</option><option value="0">@Tr("common.all")</option></select></label>
+    <label>@Tr("common.text") <select id="vtext"><option value="100">100 %</option><option value="125">125 %</option><option value="150">150 %</option><option value="175">175 %</option></select></label>
+    <span class="meta" id="hint"></span>
+  </div>
+  <div id="stage">
+    <svg id="svg" viewBox="0 0 1000 600" preserveAspectRatio="xMinYMin meet" tabindex="0"></svg>
+    <aside id="props"></aside>
+  </div>
+</section>
+</div>
+
+<div id="toast"></div>
+
+@code {
+    IJSObjectReference? module;
+    DotNetObjectReference<EditorHost>? host;
+
+    protected override bool ShouldRender() => false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        host = DotNetObjectReference.Create(Host);
+        module = await JS.InvokeAsync<IJSObjectReference>("import", new Uri(new Uri(Nav.BaseUri), "_content/Schemathena.Web/editor/editor.js").ToString());
+        await module.InvokeVoidAsync("start", host);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        host?.Dispose();
+        try { if (module != null) await module.DisposeAsync(); } catch (JSDisconnectedException) { }
+    }
+}

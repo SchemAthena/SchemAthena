@@ -1,11 +1,5 @@
 namespace Schemathena.Core;
 
-/// <summary>Sens suivi depuis la table : ce qu'elle référence, ce qui la référence, ou les deux.</summary>
-public enum GraphDirection { Both, Up, Down }
-
-/// <summary>Table du graphe. Level : 0 = table de départ, négatif = référencée, positif = la référence ; la valeur est la distance.</summary>
-public record GraphNode(string Id, int Level, TableDef? Table);
-
 /// <summary>Tables liées à une table par clé étrangère, de proche en proche, rangées par niveau.</summary>
 public record DependencyGraph(IReadOnlyList<GraphNode> Nodes, int HiddenUp, int HiddenDown)
 {

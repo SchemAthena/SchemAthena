@@ -1,0 +1,17 @@
+@* Élément <dialog> modal : le navigateur garde le focus dedans, et Échap annule. *@
+@inject IJSRuntime JS
+<dialog class="popup" @ref="element" @oncancel="() => Entry.Close()" @oncancel:preventDefault>
+    <CascadingValue Value="Entry" IsFixed="true">
+        <DynamicComponent Type="Entry.Component" Parameters="Entry.Parameters" />
+    </CascadingValue>
+</dialog>
+
+@code {
+    [Parameter, EditorRequired] public DialogEntry Entry { get; set; } = default!;
+    ElementReference element;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await JS.InvokeVoidAsync("ss.showModal", element);
+    }
+}

@@ -28,19 +28,4 @@ internal static class Protected
         });
         return group;
     }
-
-    private static string Resource(string name)
-    {
-        using var reader = new StreamReader(typeof(Protected).Assembly.GetManifestResourceStream(name + ".html")!);
-        return reader.ReadToEnd();
-    }
-
-    /// <summary>Page HTML embarquée, avec l'en-tête commun et la base de l'application. menu = entrée active.</summary>
-    public static IResult Page(HttpContext ctx, string name, string menu)
-    {
-        var header = Resource("header").Replace($"href=\"{menu}\"", $"href=\"{menu}\" class=\"active\"");
-        var basePath = System.Net.WebUtility.HtmlEncode(ctx.Request.PathBase.ToUriComponent() + "/");
-        var html = Resource(name).Replace("__HEADER__", header).Replace("__BASE__", basePath);
-        return Results.Content(Localization.Translate(html), "text/html; charset=utf-8");
-    }
 }
