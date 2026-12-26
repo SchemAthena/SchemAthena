@@ -2,12 +2,14 @@
 // les popups et les règles sont côté serveur (EditorHost.cs), appelées par « host ».
 import { t as tx } from '../i18n.js';
 import { h, schemaSelect } from './dom.js';
-import { Canvas, el, bounds, linkPoints, moveSegment, spread, middle, COLORS, MARKERS, DEFAULT_VIEW, SQUARE } from '../diagram-core.js';
+import { Canvas, el, bounds, linkPoints, moveSegment, spread, middle, COLORS, MARKERS, DEFAULT_VIEW, SQUARE, webUrl } from '../diagram-core.js';
 
 const $ = (id) => document.getElementById(id);
 const svg = $('svg'), props = $('props');
 const GRID = 10;
-const SHAPE_DEFAULTS = { group: [360, 260, tx('shape.group')], rect: [180, 110, ''], ellipse: [180, 110, ''], note: [200, 90, tx('shape.note')], text: [180, 26, tx('shape.text')] };
+const SHAPE_DEFAULTS = { group: [360, 260, tx('shape.group')], rect: [180, 110, ''], ellipse: [180, 110, ''], note: [200, 90, tx('shape.note')], text: [180, 26, tx('shape.text')],
+  diagram: [220, 50, ''], url: [220, 50, ''], database: [130, 90, tx('shape.database')], actor: [90, 90, tx('shape.actor')], legend: [180, 60, tx('shape.legend')] };
+const SHAPE_NAMES = Object.fromEntries(Object.keys(SHAPE_DEFAULTS).map((k) => [k, tx('shape.' + k)]));
 const COLOR_NAMES = Object.fromEntries(['', 'blue', 'green', 'orange', 'red', 'purple', 'yellow', 'gray'].map((c) => [c, tx('color.' + (c || 'default'))]));
 const LINE_STYLES = { solid: tx('line.solid'), dashed: tx('line.dashed'), dotted: tx('line.dotted') };
 const ROUTES = { straight: tx('route.straight'), ortho: tx('route.ortho'), curve: tx('route.curve') };
@@ -91,6 +93,7 @@ function updateBar() {
 const closedCategories = new Set();
 async function loadList() {
   list = await api('diagrams');
+  canvas.diagrams = new Map(list.map((d) => [d.code.toUpperCase(), d]));
   drawList();
 }
 function drawList() {
@@ -274,10 +277,11 @@ function draw(e) {
     const r = moved && rect.width > 20 && rect.height > 12 ? rect : { x: start.x, y: start.y, width: dw, height: dh };
     const s = { id: newId('s'), type, x: snapValue(r.x), y: snapValue(r.y), w: snapValue(r.width), h: snapValue(r.height) };
     if (text) s.text = text;
+    if (type === 'legend') s.labels = usedColors();
     tool = 'select';
     change(() => (doc.shapes ||= []).push(s));
     select([s.id]);
-    const field = props.querySelector('textarea'); if (field && text) field.select();
+    if (text || type === 'diagram' || type === 'url') focusField();
   });
 }
 
@@ -322,7 +326,24 @@ function drawOverlay() {
   }
 }
 
-// double-clic : point de passage sur un lien (ou retrait), texte d'une forme
+/** Premier champ utile du panneau : la cible d'un lien, sinon le texte. */
+function focusField() {
+  const f = props.querySelector('.target') || props.querySelector('textarea');
+  f?.focus(); f?.select?.();
+}
+
+/** Couleurs déjà utilisées par le diagramme : point de départ d'une légende. */
+const usedColors = () => Object.fromEntries(COLORS.filter((c) => c && [...doc.tables, ...shapes()].some((i) => i.color === c)).map((c) => [c, COLOR_NAMES[c]]));
+
+const targetDiagram = (s) => (s.type === 'diagram' && canvas.diagrams.get((s.target || '').toUpperCase())) || null;
+/** Suit un lien vers un diagramme (dans l'éditeur) ou une page (nouvel onglet). Faux s'il n'y a rien à ouvrir. */
+function openTarget(s) {
+  const d = targetDiagram(s), url = s.type === 'url' && webUrl(s.target);
+  if (d) open_(d.code); else if (url) window.open(url, '_blank', 'noopener');
+  return !!(d || url);
+}
+
+// double-clic : point de passage sur un lien (ou retrait), cible ou texte d'une forme
 svg.addEventListener('dblclick', (e) => {
   if (!doc) return;
   const handle = e.target.closest('[data-handle="point"]');
@@ -340,7 +361,7 @@ svg.addEventListener('dblclick', (e) => {
     }
     change(() => { const x = editLink(l.id); x.points ||= []; x.points.splice(at, 0, { x: snapValue(p.x), y: snapValue(p.y) }); });
     select([l.id]);
-  } else if (hit?.dataset.kind === 'shape') props.querySelector('textarea')?.select();
+  } else if (hit?.dataset.kind === 'shape' && !openTarget(shapeOf(hitAt(e).dataset.id))) focusField();
 });
 
 // ---------------------------------------------------------------- actions
@@ -553,11 +574,43 @@ function tableProps(t) {
   ];
 }
 
+/** Cible d'un lien : un diagramme de la liste, ou une adresse. */
+function targetField(s) {
+  let out;
+  if (s.type === 'diagram') {
+    const found = targetDiagram(s), options = { '': tx('shape.noTarget') };
+    if (s.target && !found) options[s.target] = `${s.target} (${tx('shape.missing')})`;
+    for (const d of list) if (d.code !== doc.code || d === found) options[d.code] = d.name && d.name !== d.code ? `${d.code} — ${d.name}` : d.code;
+    out = choice(tx('editor.target'), options, found?.code || s.target || '', (v) => (s.target = v || null));
+  } else if (s.type === 'url') {
+    out = textField(tx('editor.url'), s.target, (v) => {
+      v = v.trim();
+      if (v && !/^[a-z][a-z0-9+.-]*:(?!\d)/i.test(v)) v = 'https://' + v;
+      if (v && !webUrl(v)) return toast(tx('editor.badUrl'), true);
+      s.target = v || null;
+    });
+  } else return null;
+  out[1].classList.add('target');
+  return [...out, (targetDiagram(s) || webUrl(s.target)) && h('div', { class: 'btns' }, btn(tx('common.open') + ' ↗', () => openTarget(s)))];
+}
+
+/** Légende : une ligne par couleur ; une couleur sans texte n'est pas affichée. */
+function legendFields(s) {
+  return [h('h5', {}, tx('editor.legendLabels')), ...COLORS.filter(Boolean).map((c) => {
+    const i = h('input', { autocomplete: 'off', placeholder: COLOR_NAMES[c], 'aria-label': COLOR_NAMES[c] });
+    i.value = s.labels?.[c] || '';
+    i.onchange = () => change(() => { s.labels ||= {}; if (i.value.trim()) s.labels[c] = i.value.trim(); else delete s.labels[c]; });
+    return h('div', { class: 'lgd' }, h('span', { class: 'c-' + c }), i);
+  })];
+}
+
 function shapeProps(s) {
-  const names = Object.fromEntries(['group', 'rect', 'ellipse', 'note', 'text'].map((k) => [k, tx('shape.' + k)]));
-  return [h('h4', {}, names[s.type] || s.type),
-    textField(s.type === 'group' ? tx('editor.titleField') : tx('shape.text'), s.text, (v) => (s.text = v || null), true),
-    choice(tx('editor.shape'), names, s.type, (v) => (s.type = v)),
+  const titled = ['group', 'legend', 'diagram', 'url'].includes(s.type);
+  return [h('h4', {}, SHAPE_NAMES[s.type] || s.type),
+    targetField(s),
+    textField(titled ? tx('editor.titleField') : tx('shape.text'), s.text, (v) => (s.text = v || null), !titled || s.type === 'group'),
+    s.type === 'legend' && legendFields(s),
+    choice(tx('editor.shape'), SHAPE_NAMES, s.type, (v) => { s.type = v; delete s.target; delete s.labels; if (v === 'legend') s.labels = usedColors(); }),
     textField(tx('editor.textSize'), s.size || 0, (v) => (s.size = Math.max(0, +v || 0))),
     swatches(s.color, (v) => (s.color = v)),
     h('div', { class: 'btns' },
@@ -568,7 +621,7 @@ function shapeProps(s) {
 
 function linkProps(l) {
   const set = (key) => (v) => (editLink(l.id)[key] = v);
-  const short = (id) => (shapeOf(id) ? shapeOf(id).text || shapeOf(id).type : id);
+  const short = (id) => (shapeOf(id) ? shapeOf(id).text || shapeOf(id).target || SHAPE_NAMES[shapeOf(id).type] : id);
   return [h('h4', {}, l.fk ? tx('editor.fk') : tx('editor.virtualLink')), h('div', { class: 'meta' }, `${short(l.from)} → ${short(l.to)}`), l.fk && h('div', { class: 'meta' }, l.name),
     textField(tx('common.label'), l.label, (v) => (editLink(l.id).label = v || null)),
     choice(tx('editor.lineStyle'), LINE_STYLES, l.style, set('style')),
@@ -652,7 +705,7 @@ addEventListener('keydown', (e) => {
     return change(() => [...canvas.selection].map(itemOf).filter(Boolean).forEach((i) => { i.x += arrows[key][0] * step; i.y += arrows[key][1] * step; }));
   }
   if (key === 'a') return openAddTables();
-  const shortcut = { v: 'select', l: 'link', g: 'group', r: 'rect', e: 'ellipse', n: 'note', t: 'text' }[key];
+  const shortcut = { v: 'select', l: 'link', g: 'group', r: 'rect', e: 'ellipse', n: 'note', t: 'text', d: 'diagram', u: 'url', b: 'database', p: 'actor', k: 'legend' }[key];
   if (shortcut) setTool(shortcut);
 });
 

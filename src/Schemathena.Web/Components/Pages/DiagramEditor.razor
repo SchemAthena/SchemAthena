@@ -271,7 +271,8 @@ else
             {
                 needData = false;
                 var view = new DiagramViewOptions { Keys = kKeys, Data = kData, Labels = showLabels, Types = showTypes, Max = maxCols, Text = txt };
-                var json = JsonSerializer.Serialize(new { diagram = W, tables = Shown.Select(TableView.Of), view, spread = spreadOn }, ModelStore.Json);
+                var diagrams = W.DiagramLinks.Select(s => Store.Diagram(s.Target!)).OfType<DiagramDef>().Distinct().Select(d => new { d.Code, d.Name, Url = Urls.Diagram(d.Code) });
+                var json = JsonSerializer.Serialize(new { diagram = W, tables = Shown.Select(TableView.Of), diagrams, view, spread = spreadOn }, ModelStore.Json);
                 var fit = needFit; needFit = false;
                 await mod!.InvokeVoidAsync("setData", svg, json, fit);
                 await mod!.InvokeVoidAsync("setSelection", svg, sel);

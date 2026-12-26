@@ -37,6 +37,7 @@ Le choix est mémorisé dans un cookie. La langue par défaut se règle dans la 
 | molette | zoom |
 | glisser le fond | déplacer la vue |
 | double-clic sur une table | ouvrir sa fiche |
+| clic sur un élément marqué ↗ | ouvrir le diagramme ou la page web liés |
 | survol d'une colonne ou d'un lien | isoler la relation |
 | tables en bleu | référencées par la table sélectionnée |
 | tables en orange | référencent la table sélectionnée |
@@ -57,10 +58,16 @@ puis ajoutez des tables avec **+ Tables**. **+ Liées** ajoute celles qui sont r
 | `L` | créer un lien : origine, puis destination |
 | `G` | dessiner un groupe, qui emporte son contenu quand on le déplace ; glisser un élément du groupe ne déplace que lui |
 | `R`, `E`, `N`, `T` | rectangle, ellipse, note, texte |
+| `D`, `U` | lien vers un autre diagramme, lien vers une page web |
+| `B`, `P`, `K` | base de données ou système externe, acteur, légende des couleurs |
 | `A` | ajouter des tables |
 | `Suppr` | retirer la sélection du diagramme |
 | `Ctrl+Z`, `Ctrl+Y` | annuler, rétablir |
 | `Ctrl+S` | enregistrer |
+
+Un lien vers un diagramme ou une page web (`http` ou `https`) s'ouvre d'un clic en consultation, d'un double-clic dans
+l'éditeur. Renommer un diagramme met à jour les liens vers lui. Après une suppression, les liens restent et affichent
+« Diagramme introuvable ».
 
 Retirer une table d'un diagramme ne la supprime pas du modèle.
 

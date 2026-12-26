@@ -28,54 +28,66 @@ else
         <button role="tab" class="@(Tab == "d" ? "on" : "")" @onclick='() => SetTab("d")'>@Tr("nav.diagrams") <span class="n">@dh.Count</span></button>
     </div>
     <div class="tabpanel">
-    @if (Tab == "t")
-    {
-        @if (th.Count == 0) { <p class="meta">@Tr("home.noTableMatch")</p> }
-        else
+        @if (Tab == "t")
         {
-        <table>
-            <thead><tr><SortTh S="so" Key="table" Label="@Tr("common.table")" Changed="Resort" /><SortTh S="so" Key="schema" Label="@Tr("common.schema")" Changed="Resort" /><SortTh S="so" Key="cat" Label="@Tr("common.type")" Changed="Resort" /><SortTh S="so" Key="libelle" Label="@Tr("common.label")" Changed="Resort" /><SortTh S="so" Key="commentaire" Label="@Tr("common.comment")" Changed="Resort" /></tr></thead>
-            <tbody>
-            @foreach (var t in pg.Slice(so.Apply(th, TK).ToList(), Found))
+            @if (th.Count == 0)
             {
-                <tr><td><a href="@Urls.Table(t.Id)">@Hl.Of(t.Code, terms)</a></td><td>@t.Schema</td><td><CategoryBadge Category="t.Category()" /></td><td>@Hl.Of(t.Label, terms)</td><td>@Hl.Of(t.Comment, terms)</td></tr>
+                <p class="meta">@Tr("home.noTableMatch")</p>
             }
-            </tbody>
-        </table>
-        <Pager P="pg" Total="th.Count" Changed="Resort" />
-        }
-    }
-    else if (Tab == "c")
-    {
-        @if (ch.Count == 0) { <p class="meta">@Tr("home.noColumnMatch")</p> }
-        else
-        {
-        <table>
-            <thead><tr><SortTh S="so" Key="table" Label="@Tr("common.table")" Changed="Resort" /><SortTh S="so" Key="schema" Label="@Tr("common.schema")" Changed="Resort" /><SortTh S="so" Key="colonne" Label="@Tr("common.column")" Changed="Resort" /><SortTh S="so" Key="type" Label="@Tr("common.type")" Changed="Resort" /><SortTh S="so" Key="libelle" Label="@Tr("common.label")" Changed="Resort" /><SortTh S="so" Key="commentaire" Label="@Tr("common.comment")" Changed="Resort" /></tr></thead>
-            <tbody>
-            @foreach (var (t, c) in pg.Slice(so.Apply(ch, CK).ToList(), Found))
+            else
             {
-                <tr><td><a href="@Urls.Table(t.Id)">@t.Code</a></td><td>@t.Schema</td><td><a href="@Urls.Table(t.Id)">@Hl.Of(c.Code, terms)</a></td><td>@c.Type</td><td>@Hl.Of(c.Label, terms)</td><td>@Hl.Of(c.Comment, terms)</td></tr>
+                <table>
+                    <thead><tr><SortTh S="so" Key="table" Label="@Tr("common.table")" Changed="Resort" /><SortTh S="so" Key="schema" Label="@Tr("common.schema")" Changed="Resort" /><SortTh S="so" Key="cat" Label="@Tr("common.type")" Changed="Resort" /><SortTh S="so" Key="libelle" Label="@Tr("common.label")" Changed="Resort" /><SortTh S="so" Key="commentaire" Label="@Tr("common.comment")" Changed="Resort" /></tr></thead>
+                    <tbody>
+                        @foreach (var t in pg.Slice(so.Apply(th, TK).ToList(), Found))
+                        {
+                            <tr><td><a href="@Urls.Table(t.Id)">@Hl.Of(t.Code, terms)</a></td><td>@t.Schema</td><td><CategoryBadge Category="t.Category()" /></td><td>@Hl.Of(t.Label, terms)</td><td>@Hl.Of(t.Comment, terms)</td></tr>
+                        }
+                    </tbody>
+                </table>
+                <Pager P="pg" Total="th.Count" Changed="Resort" />
             }
-            </tbody>
-        </table>
-        <Pager P="pg" Total="ch.Count" Changed="Resort" />
         }
-    }
-    else
-    {
-        @if (dh.Count == 0) { <p class="meta">@Tr("home.noDiagramMatch")</p> }
+        else if (Tab == "c")
+        {
+            @if (ch.Count == 0)
+            {
+                <p class="meta">@Tr("home.noColumnMatch")</p>
+            }
+            else
+            {
+                <table>
+                    <thead><tr><SortTh S="so" Key="table" Label="@Tr("common.table")" Changed="Resort" /><SortTh S="so" Key="schema" Label="@Tr("common.schema")" Changed="Resort" /><SortTh S="so" Key="colonne" Label="@Tr("common.column")" Changed="Resort" /><SortTh S="so" Key="type" Label="@Tr("common.type")" Changed="Resort" /><SortTh S="so" Key="libelle" Label="@Tr("common.label")" Changed="Resort" /><SortTh S="so" Key="commentaire" Label="@Tr("common.comment")" Changed="Resort" /></tr></thead>
+                    <tbody>
+                        @foreach (var (t, c) in pg.Slice(so.Apply(ch, CK).ToList(), Found))
+                        {
+                            <tr><td><a href="@Urls.Table(t.Id)">@t.Code</a></td><td>@t.Schema</td><td><a href="@Urls.Table(t.Id)">@Hl.Of(c.Code, terms)</a></td><td>@c.Type</td><td>@Hl.Of(c.Label, terms)</td><td>@Hl.Of(c.Comment, terms)</td></tr>
+                        }
+                    </tbody>
+                </table>
+                <Pager P="pg" Total="ch.Count" Changed="Resort" />
+            }
+        }
         else
         {
-        <table>
-            <thead><tr><SortTh S="so" Key="code" Label="@Tr("common.diagram")" Changed="Resort" /><SortTh S="so" Key="nom" Label="@Tr("common.name")" Changed="Resort" /><SortTh S="so" Key="tables" Label="@Tr("common.tables")" Changed="Resort" Class="num" /></tr></thead>
-            <tbody>
-            @foreach (var d in pg.Slice(so.Apply(dh, DK).ToList(), Found)) { <tr><td><a href="@Urls.Diagram(d.Code)">@Hl.Of(d.Code, terms)</a></td><td>@Hl.Of(d.Name, terms)</td><td class="num">@d.Tables.Count</td></tr> }
-            </tbody>
-        </table>
-        <Pager P="pg" Total="dh.Count" Changed="Resort" />
+            @if (dh.Count == 0)
+            {
+                <p class="meta">@Tr("home.noDiagramMatch")</p>
+            }
+            else
+            {
+                <table>
+                    <thead><tr><SortTh S="so" Key="code" Label="@Tr("common.diagram")" Changed="Resort" /><SortTh S="so" Key="nom" Label="@Tr("common.name")" Changed="Resort" /><SortTh S="so" Key="tables" Label="@Tr("common.tables")" Changed="Resort" Class="num" /></tr></thead>
+                    <tbody>
+                        @foreach (var d in pg.Slice(so.Apply(dh, DK).ToList(), Found))
+                        {
+                            <tr><td><a href="@Urls.Diagram(d.Code)">@Hl.Of(d.Code, terms)</a></td><td>@Hl.Of(d.Name, terms)</td><td class="num">@d.Tables.Count</td></tr>
+                        }
+                    </tbody>
+                </table>
+                <Pager P="pg" Total="dh.Count" Changed="Resort" />
+            }
         }
-    }
     </div>
 }
 

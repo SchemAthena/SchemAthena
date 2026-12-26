@@ -12,6 +12,8 @@ export function el(tag, attrs, ...children) {
   for (const c of children) if (c !== null && c !== undefined) e.append(c);
   return e;
 }
+/** Adresse d'un lien web, seulement si elle est en http(s) : un modèle importé peut contenir n'importe quoi. */
+export const webUrl = (s) => (/^https?:\/\/\S+$/i.test(s || '') ? s : '');
 const cut = (s, n) => (n < 4 ? '' : s.length > n ? s.slice(0, n - 1) + '…' : s);
 
 // code de table coupé en lignes de 9 caractères au plus (aux « _ » ou « . »), 3 lignes maximum
@@ -47,7 +49,7 @@ export function layout(diagram, tables, view, scroll = new Map()) {
     const off = cols.length > vis ? Math.max(0, Math.min(cols.length - vis, scroll.get(d.id) || 0)) : 0;
     boxes.set(d.id, { id: d.id, kind: 'table', d, t, disp, cols, fkCols, x: d.x, y: d.y, w: Math.floor(w), h: hdr + (d.collapsed ? 0 : vis * row) + 4, hdr, row, vis, off, total: cols.length, fs });
   }
-  for (const s of diagram.shapes || []) boxes.set(s.id, { id: s.id, kind: 'shape', s, x: s.x, y: s.y, w: s.w, h: s.h });
+  for (const s of diagram.shapes || []) boxes.set(s.id, { id: s.id, kind: 'shape', s, x: s.x, y: s.y, w: s.w, h: s.type === 'legend' ? Math.max(s.h, legendHeight(s)) : s.h });
   return boxes;
 }
 
@@ -225,12 +227,65 @@ function textBlock(text, x, y, size, attrs) {
   return t;
 }
 
-function drawShape(b) {
+// couleurs expliquées par une légende, dans l'ordre de la palette
+const legendRows = (s) => COLORS.filter((c) => c && s.labels?.[c]);
+const legendHeight = (s) => 12 + (legendRows(s).length + (s.text ? 1 : 0)) * (s.size || 12) * 1.7;
+
+function drawLegend(g, b, size) {
+  const s = b.s, step = size * 1.7, max = Math.floor((s.w - size - 26) / (size * 0.56));
+  g.append(el('rect', { class: 'sx', width: s.w, height: b.h, rx: 6 }));
+  let y = 6 + step / 2;
+  if (s.text) { g.append(el('text', { class: 'st title', x: 10, y: y + size / 3, style: `font-size:${size}px` }, cut(s.text.replace(/\n/g, ' '), max + 2))); y += step; }
+  for (const c of legendRows(s)) {
+    g.append(el('rect', { class: 'sw c-' + c, x: 10, y: y - size / 2, width: size, height: size, rx: 3 }), el('text', { class: 'st', x: size + 17, y: y + size / 3, style: `font-size:${size}px` }, cut(s.labels[c], max)));
+    y += step;
+  }
+}
+
+function drawDatabase(g, s, size) {
+  const r = Math.min(12, s.h / 5), arc = (to, sweep, y) => `A${s.w / 2},${r} 0 0 ${sweep} ${to},${y}`;
+  g.append(el('path', { class: 'sx', d: `M0,${r}${arc(s.w, 1, r)}V${s.h - r}${arc(0, 1, s.h - r)}Z` }), el('path', { class: 'sx lid', d: `M0,${r}${arc(s.w, 0, r)}` }));
+  if (s.text) g.append(centered(s.text, s.w / 2, (s.h + r) / 2, size));
+}
+
+function drawActor(g, s, size) {
+  const text = s.text ? s.text.split('\n').length * size * 1.3 + 4 : 0, h = Math.max(12, s.h - text);
+  const r = Math.min(h * 0.22, s.w * 0.2), half = Math.min(s.w / 2, r * 2), top = 2 * r + 4, x = s.w / 2;
+  g.append(el('rect', { class: 'area', width: s.w, height: s.h }), el('circle', { class: 'sx', cx: x, cy: r + 1, r }),
+    el('path', { class: 'sx', d: `M${x - half},${h}A${half},${Math.max(1, h - top)} 0 0 1 ${x + half},${h}Z` }));
+  if (s.text) g.append(textBlock(s.text, x, h + size + 2, size, { class: 'st', 'text-anchor': 'middle' }));
+}
+
+// lien vers un diagramme ou une page : icône, titre, puis ce vers quoi il mène
+function drawTarget(g, s, size, diagrams) {
+  const toDiagram = s.type === 'diagram', target = s.target || '', found = toDiagram ? diagrams.get(target.toUpperCase()) : webUrl(target);
+  const page = target.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
+  const title = s.text?.replace(/\n/g, ' ') || (toDiagram ? target : page) || tx('shape.' + s.type);
+  const sub = !target ? tx('shape.noTarget') : !found ? tx(toDiagram ? 'shape.missing' : 'editor.badUrl') : s.text ? (toDiagram ? target : page) : toDiagram ? found.name : '';
+  const two = sub && sub !== title && s.h >= size * 2.8, mid = s.h / 2, room = s.w - 58, small = size * 0.85;
+  if (!found) g.classList.add('missing');
+  g.append(el('title', {}, [title, target].filter((x, i, all) => x && all.indexOf(x) === i).join('\n')), el('rect', { class: 'sx', width: s.w, height: s.h, rx: 8 }),
+    icon(toDiagram ? 'diagram' : 'web', 11, mid - 8, 1.6), el('text', { class: 'st title', x: 35, y: two ? mid - size * 0.2 : mid + size / 3, style: `font-size:${size}px` }, cut(title, Math.floor(room / (size * 0.6)))));
+  if (two) g.append(el('text', { class: 'st sub', x: 35, y: mid + size * 1.05, style: `font-size:${small}px` }, cut(sub, Math.floor(room / (small * 0.54)))));
+  if (found) g.append(icon('out', s.w - 19, 8, 1));
+}
+
+const centered = (text, x, y, size) => textBlock(text, x, y - ((text.split('\n').length - 1) * size * 1.3) / 2 + size / 3, size, { class: 'st', 'text-anchor': 'middle' });
+
+function drawShape(b, diagrams) {
   const s = b.s, g = el('g', { class: `shape ${s.type}${colorClass(s.color)}`, 'data-id': s.id, 'data-kind': 'shape', transform: `translate(${s.x},${s.y})` });
   const size = s.size || (s.type === 'group' ? 13 : s.type === 'text' ? 16 : 12);
   if (s.type === 'ellipse') {
     g.append(el('ellipse', { class: 'sx', cx: s.w / 2, cy: s.h / 2, rx: s.w / 2, ry: s.h / 2 }));
-    if (s.text) g.append(textBlock(s.text, s.w / 2, s.h / 2 - ((s.text.split('\n').length - 1) * size * 1.3) / 2 + size / 3, size, { class: 'st', 'text-anchor': 'middle' }));
+    if (s.text) g.append(centered(s.text, s.w / 2, s.h / 2, size));
+  } else if (s.type === 'diagram' || s.type === 'url') {
+    drawTarget(g, s, size, diagrams);
+  } else if (s.type === 'database') {
+    drawDatabase(g, s, size);
+  } else if (s.type === 'actor') {
+    drawActor(g, s, size);
+  } else if (s.type === 'legend') {
+    drawLegend(g, b, size);
   } else if (s.type === 'note') {
     g.append(el('path', { class: 'sx', d: `M0,0H${s.w - 12}L${s.w},12V${s.h}H0Z` }), el('path', { class: 'fold', d: `M${s.w - 12},0V12H${s.w}` }));
     if (s.text) g.append(textBlock(s.text, 9, size + 8, size, { class: 'st' }));
@@ -249,6 +304,9 @@ const ICONS = {
   link: 'M4.2 5.8 5.8 4.2M4.6 3 5.8 1.8a1.7 1.7 0 0 1 2.4 2.4L7 5.4M5.4 7 4.2 8.2A1.7 1.7 0 0 1 1.8 5.8L3 4.6',
   note: 'M1 1h8v5.5L6.5 9H1ZM9 6.5H6.5V9',
   table: 'M1 1.5h8v7H1ZM1 4h8',
+  diagram: 'M.8 1h3.7v2.8H.8ZM5.5 6.2h3.7V9H5.5ZM2.6 3.8v3.8h2.9',
+  web: 'M5 .8a4.2 4.2 0 1 0 0 8.4a4.2 4.2 0 1 0 0-8.4M.8 5h8.4M5 .8c-2.3 2.4-2.3 6 0 8.4M5 .8c2.3 2.4 2.3 6 0 8.4',
+  out: 'M4 1.5h4.5V6M8.5 1.5L2 8',
 };
 const icon = (name, x, y, fs, cls = '') => el('path', { class: `ic ${name}${cls}`, d: ICONS[name], transform: `translate(${x},${y}) scale(${fs})` });
 // rectangle aux seuls coins du haut arrondis
@@ -320,22 +378,29 @@ function drawLink(l, boxes) {
 }
 
 let serial = 0;
-/** Redessine tout le diagramme dans le svg. Renvoie les boîtes et les liens (pour la souris). */
-export function render(svg, diagram, tables, view, scroll = new Map()) {
+/** Redessine tout le diagramme dans le svg. Renvoie les boîtes et les liens (pour la souris).
+    diagrams : diagrammes connus, CODE → {name, url}. follow : les éléments qui mènent ailleurs sont de vrais liens (consultation). */
+export function render(svg, diagram, tables, view, scroll = new Map(), { diagrams = new Map(), follow = false } = {}) {
   const uid = svg.dataset.uid || (svg.dataset.uid = 'd' + ++serial);
   const boxes = layout(diagram, tables, view, scroll), ls = links(diagram, boxes);
   const layer = (cls, items) => el('g', { class: cls }, ...items);
   const shapes = [...boxes.values()].filter((b) => b.kind === 'shape');
-  const of = (...types) => shapes.filter((b) => types.includes(b.s.type)).map(drawShape);
+  const of = (...types) => shapes.filter((b) => types.includes(b.s.type)).map((b) => {
+    const g = drawShape(b, diagrams), s = b.s;
+    if (!follow) return g;
+    if (s.type === 'url' && webUrl(s.target)) return el('a', { href: s.target, target: '_blank', rel: 'noopener noreferrer' }, g);
+    const url = s.type === 'diagram' && diagrams.get((s.target || '').toUpperCase())?.url;
+    return url ? el('a', { href: url }, g) : g;
+  });
   svg.classList.add('dgc');
   svg.style.setProperty('--fs', (10.5 * view.text) / 100 + 'px');
   svg.style.setProperty('--fs3', (9 * view.text) / 100 + 'px');
   svg.style.setProperty('--fs2', (9.5 * view.text) / 100 + 'px');
   svg.replaceChildren(
-    layer('l-groups', of('group')), layer('l-shapes', of('rect', 'ellipse')),
+    layer('l-groups', of('group')), layer('l-shapes', of('rect', 'ellipse', 'database', 'actor')),
     layer('l-links', ls.filter((l) => !l.hidden).map((l) => drawLink(l, boxes))),
     layer('l-tables', [...boxes.values()].filter((b) => b.kind === 'table').map((b) => drawTable(b, view, uid))),
-    layer('l-notes', of('note', 'text')), el('g', { class: 'l-overlay' }));
+    layer('l-notes', of('note', 'text', 'legend', 'diagram', 'url')), el('g', { class: 'l-overlay' }));
   return { boxes, links: ls };
 }
 
@@ -381,6 +446,7 @@ export class Canvas {
     this.svg = svg; this.h = handlers; this.view = { ...DEFAULT_VIEW }; this.tables = new Map(); this.diagram = { tables: [] };
     this.scroll = new Map(); this.selection = new Set(); this.hover = {}; this.boxes = new Map(); this.links = [];
     this.vb = [0, 0, 1000, 600];
+    this.diagrams = new Map(); this.follow = false;   // voir render()
     this.maxScale = 0;   // grossissement maximum de « Ajuster », 0 = sans limite
     this.focusSelection = !handlers.onDown;   // en lecture, la table sélectionnée reste mise en évidence ; en édition, seulement au survol
     this.bind();
@@ -394,7 +460,7 @@ export class Canvas {
   }
 
   render() {
-    const r = render(this.svg, this.diagram, this.tables, this.view, this.scroll);
+    const r = render(this.svg, this.diagram, this.tables, this.view, this.scroll, { diagrams: this.diagrams, follow: this.follow });
     this.boxes = r.boxes; this.links = r.links;
     this.applyViewBox(); this.applyFocus(); this.h.onRender?.();
   }
@@ -477,7 +543,12 @@ export class Canvas {
       this.zoom(e.deltaY < 0 ? 0.85 : 1 / 0.85, this.point(e));
     }, { passive: false });
 
+    // glisser la vue en partant d'un lien ne l'ouvre pas (detail = 0 : touche Entrée)
+    let dragged = false;
+    svg.addEventListener('click', (e) => { if (dragged && e.detail && e.target.closest('a')) { e.preventDefault(); e.stopPropagation(); } }, true);
+
     svg.addEventListener('mousedown', (e) => {
+      dragged = false;
       if (e.button === 0 && e.target.classList?.contains('sbh')) {
         const n = e.target.closest('.node'), id = n.dataset.id, total = +n.dataset.total, vis = +n.dataset.vis;
         const track = +n.querySelector('.sbt').getAttribute('height') - +e.target.getAttribute('height');
@@ -513,6 +584,7 @@ export class Canvas {
     window.addEventListener('mouseup', () => {
       if (bar) { bar = null; return; }
       const d = drag; drag = null;
+      if (d) dragged = d.moved;
       if (d && !d.moved && this.h.onClick) { if (d.id && svg.isConnected) this.h.onClick(d.id); return; }
       if (d && !d.id && !d.moved && svg.isConnected) { this.select([]); this.h.onSelect?.(''); }   // clic dans le vide : désélection
     });
@@ -529,6 +601,7 @@ export class Canvas {
     const b = bounds(this.boxes, this.links), c = this.svg.cloneNode(true), width = Math.ceil(b.w + 40), height = Math.ceil(b.h + 40);
     c.removeAttribute('data-focus'); c.removeAttribute('tabindex'); c.removeAttribute('id'); c.setAttribute('class', 'dgc');
     c.querySelector('.l-overlay')?.remove();
+    c.querySelectorAll('a:not([target])').forEach((a) => a.removeAttribute('href'));   // un lien vers le site ne mène nulle part hors de lui
     c.querySelectorAll('[data-hot]').forEach((e) => e.removeAttribute('data-hot'));
     c.querySelectorAll('.sel').forEach((e) => e.classList.remove('sel'));
     c.querySelectorAll('.hl').forEach((e) => e.classList.remove('hl'));

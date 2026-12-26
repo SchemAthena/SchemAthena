@@ -35,6 +35,7 @@ that language. The choice is kept in a cookie. The default language is set in th
 | mouse wheel | zoom |
 | drag the background | pan |
 | double-click a table | open its page |
+| click an item marked ↗ | open the linked diagram or web page |
 | hover a column or a link | isolate the relation |
 | tables in blue | referenced by the selected table |
 | tables in orange | reference the selected table |
@@ -54,10 +55,15 @@ with **+ Tables**. **+ Related** adds those linked to the selection.
 | `L` | create a link: source, then target |
 | `G` | draw a group, which carries its content when moved; drag an item inside it to move that item alone |
 | `R`, `E`, `N`, `T` | rectangle, ellipse, note, text |
+| `D`, `U` | link to another diagram, link to a web page |
+| `B`, `P`, `K` | database or external system, actor, colour legend |
 | `A` | add tables |
 | `Del` | remove the selection from the diagram |
 | `Ctrl+Z`, `Ctrl+Y` | undo, redo |
 | `Ctrl+S` | save |
+
+A link to a diagram or a web page (`http` or `https`) opens with a click when viewing, and a double-click in the editor.
+Renaming a diagram updates the links to it. After a deletion, the links stay and show "Diagram not found".
 
 Removing a table from a diagram does not delete it from the model.
 
