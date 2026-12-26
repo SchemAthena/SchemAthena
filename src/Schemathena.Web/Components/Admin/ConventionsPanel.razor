@@ -1,0 +1,56 @@
+@inject ModelStore Store
+@inject IDialogs Dialogs
+@inject Toasts Toasts
+@{ var rules = ConventionEditing.All(); var isDefault = ConventionEditing.IsDefault(Store); }
+<div class="card">
+    <h2>@Tr("admin.conventions.title")@if (isDefault) { <span class="badge">@Tr("admin.conventions.default")</span> }</h2>
+    <div class="meta">@Tr("admin.conventions.help")</div>
+    <div class="scroll"><table>
+        <thead><tr><th>@Tr("common.type")</th><th>@Tr("admin.pattern")</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var r in rules)
+        {
+            <tr>
+                <td>@Tr(ConventionDialog.Label(r.Kind))</td>
+                <td><code>@r.Pattern</code></td>
+                <td class="act">
+                    <IconButton Icon="edit" Title="@Tr("common.edit")" OnClick="() => Edit(r)" />
+                    <IconButton Icon="trash" Title="@Tr("common.remove")" Danger OnClick="() => Delete(r)" />
+                </td>
+            </tr>
+        }
+        @if (rules.Count == 0) { <tr><td colspan="3" class="meta">@Tr("admin.conventions.none")</td></tr> }
+        </tbody>
+    </table></div>
+    <div class="line">
+        <button type="button" class="pri" @onclick="() => Toasts.Try(() => Edit(null))">+ @Tr("admin.newPattern")</button>
+        @if (!isDefault) { <button type="button" @onclick="() => Toasts.Try(Reset)">@Tr("admin.conventions.reset")</button> }
+    </div>
+</div>
+
+@code {
+    [Parameter] public EventCallback Changed { get; set; }
+
+    async Task Edit(ConventionRule? rule)
+    {
+        if (!await Dialogs.Show<ConventionDialog, bool>(new() { ["Rule"] = rule })) return;
+        Toasts.Show(Tr("admin.patternSaved"));
+        await Changed.InvokeAsync();
+    }
+
+    async Task Delete(ConventionRule rule)
+    {
+        if (!await Dialogs.Confirm(Tr("admin.conventions.deleteConfirm", rule.Pattern), "", Tr("common.remove"), danger: true)) return;
+        ConventionEditing.Delete(Store, rule);
+        Toasts.Show(Tr("admin.patternDeleted"));
+        await Changed.InvokeAsync();
+    }
+
+    async Task Reset()
+    {
+        if (!await Dialogs.Confirm(Tr("admin.conventions.resetConfirm"), Tr("admin.conventions.resetText"), Tr("admin.conventions.reset"), danger: true)) return;
+        ConventionEditing.Reset(Store);
+        Toasts.Show(Tr("admin.settingSaved"));
+        await Changed.InvokeAsync();
+    }
+}

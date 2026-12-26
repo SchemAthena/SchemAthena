@@ -1,0 +1,48 @@
+@inject ModelStore Store
+@inject IDialogs Dialogs
+@inject Toasts Toasts
+@{ var rules = SchemaNames.Rules; }
+<div class="card">
+    <h2>@Tr("admin.schemaNames.title")</h2>
+    <div class="meta">@Tr("admin.schemaNames.help")</div>
+    <div class="scroll"><table>
+        <thead><tr><th>@Tr("admin.schemaNames.account")</th><th>@Tr("common.schema")</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var r in rules)
+        {
+            <tr @key="r.Account">
+                <td><code>@r.Account</code></td>
+                <td>@r.Schema</td>
+                <td class="act">
+                    @if (r != rules[0]) { <IconButton Icon="up" Title="@Tr("admin.schemaNames.up")" OnClick="() => MoveUp(r)" /> }
+                    <IconButton Icon="edit" Title="@Tr("common.edit")" OnClick="() => Edit(r)" />
+                    <IconButton Icon="trash" Title="@Tr("common.remove")" Danger OnClick="() => Delete(r)" />
+                </td>
+            </tr>
+        }
+        @if (rules.Count == 0) { <tr><td colspan="3" class="meta">@Tr("admin.schemaNames.none")</td></tr> }
+        </tbody>
+    </table></div>
+    <div class="line"><button type="button" class="pri" @onclick="() => Toasts.Try(() => Edit(null))">+ @Tr("admin.schemaNames.new")</button></div>
+</div>
+
+@code {
+    [Parameter] public EventCallback Changed { get; set; }
+
+    async Task Edit(SchemaNameRule? rule)
+    {
+        if (!await Dialogs.Show<SchemaNameDialog, bool>(new() { ["Rule"] = rule })) return;
+        await Saved();
+    }
+
+    async Task Delete(SchemaNameRule rule)
+    {
+        if (!await Dialogs.Confirm(Tr("admin.schemaNames.deleteConfirm", rule.Account, rule.Schema), "", Tr("common.remove"), danger: true)) return;
+        SchemaNameEditing.Delete(Store, rule);
+        await Saved();
+    }
+
+    Task MoveUp(SchemaNameRule rule) { SchemaNameEditing.MoveUp(Store, rule); return Saved(); }
+
+    Task Saved() { Toasts.Show(Tr("admin.settingSaved")); return Changed.InvokeAsync(); }
+}

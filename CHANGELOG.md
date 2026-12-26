@@ -4,8 +4,12 @@
 
 Version numbers follow [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 4.0.0
 
+- Administration: a **Rules** tab replaces **Ignored tables** and **Conventions** (schema names included). In its grids, each
+  row can be added, edited and removed, instead of text and JSON boxes. The stored format does not change.
+- Administration: the page title is no longer outlined when the page opens.
+- `Schemathena.Core` package: `IgnoreList.Read` and `IgnoreList.Save` are replaced by `IgnoreEditing`.
 - HTTPS is handled by ASP.NET Core alone (`UseHttpsRedirection`, `UseHsts`, Kestrel certificate). SchemAthena no longer creates
   a certificate, and the `RequireHttps` setting is removed.
 - **To check when updating from 3.0.0**: the default address is `http://localhost:5080` again, and the container port 8080. If

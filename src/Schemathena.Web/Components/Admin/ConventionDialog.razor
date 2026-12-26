@@ -1,0 +1,27 @@
+@inject ModelStore Store
+@* Ajout (Rule absente) ou modification d'un motif de colonne. *@
+<FormDialog @ref="form" Title="@(Rule?.Pattern ?? Tr("admin.newPattern"))" Save="Save">
+    <label><span>@Tr("common.type")</span><select @bind="kind">@foreach (var k in Enum.GetValues<ConventionKind>()) { <option value="@k">@Tr(Label(k))</option> }</select></label>
+    <label><span>@Tr("admin.pattern")</span><input @bind="pattern" @bind:event="oninput" @onkeydown="Key" autocomplete="off" spellcheck="false" placeholder="@("{TABLE}_UPDATED_*")" autofocus /></label>
+    <div class="meta">@Tr("admin.conventions.patternHelp")</div>
+</FormDialog>
+
+@code {
+    [Parameter] public ConventionRule? Rule { get; set; }
+    FormDialog form = default!;
+    ConventionKind kind;
+    string pattern = "";
+
+    /// <summary>Clé du libellé d'un type de motif.</summary>
+    public static string Label(ConventionKind kind) => kind == ConventionKind.System ? "admin.conventions.system" : "admin.conventions.reference";
+
+    protected override void OnInitialized() { if (Rule != null) (kind, pattern) = (Rule.Kind, Rule.Pattern); }
+
+    void Key(KeyboardEventArgs e) { if (e.Key == "Enter") form.Submit(); }
+
+    object Save()
+    {
+        ConventionEditing.Save(Store, Rule, new(kind, pattern));
+        return true;
+    }
+}

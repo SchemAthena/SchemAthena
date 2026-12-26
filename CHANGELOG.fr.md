@@ -4,8 +4,12 @@
 
 Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
-## Non publié
+## 4.0.0
 
+- Administration : un onglet **Règles** remplace **Tables ignorées** et **Conventions** (noms de schéma compris). Ses grilles
+  permettent d'ajouter, modifier et retirer chaque ligne, au lieu de zones de texte et de JSON. Le format enregistré ne change pas.
+- Administration : le titre de la page n'est plus entouré d'un cadre à l'ouverture.
+- Paquet `Schemathena.Core` : `IgnoreList.Read` et `IgnoreList.Save` sont remplacés par `IgnoreEditing`.
 - Le HTTPS est géré par ASP.NET Core seul (`UseHttpsRedirection`, `UseHsts`, certificat de Kestrel). SchemAthena ne crée plus de
   certificat, et le réglage `RequireHttps` est retiré.
 - **À vérifier en mettant à jour depuis la 3.0.0** : l'adresse par défaut est de nouveau `http://localhost:5080`, et le port du
