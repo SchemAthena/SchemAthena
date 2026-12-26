@@ -4,7 +4,7 @@
 
 Version numbers follow [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 4.1.0
 
 - Diagram editor: new items: link to another diagram, link to a web page, database, actor and colour legend. The links open
   with a click when viewing the diagram; renaming a diagram updates the links to it.

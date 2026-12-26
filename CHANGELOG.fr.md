@@ -4,7 +4,7 @@
 
 Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
-## Non publié
+## 4.1.0
 
 - Éditeur de diagrammes : nouveaux éléments : lien vers un autre diagramme, lien vers une page web, base de données, acteur
   et légende des couleurs. Les liens s'ouvrent d'un clic en consultation ; renommer un diagramme met à jour les liens vers lui.
