@@ -4,7 +4,7 @@
 
 Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
-## Non publié
+## 3.0.0
 
 - Éditeur de diagrammes : une forme ou un groupe recouvert par un plus grand qui le contient peut être sélectionné et
   déplacé seul.
