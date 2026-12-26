@@ -18,6 +18,21 @@ public class EditingTests
     }
 
     [Fact]
+    public void Renaming_a_diagram_updates_the_links_to_it()
+    {
+        var store = Samples.Empty();
+        DiagramEditing.Create(store, new() { Code = "A" });
+        DiagramEditing.Create(store, new()
+        {
+            Code = "B",
+            Shapes = [new() { Id = "1", Type = "diagram", Target = "a" }, new() { Id = "2", Type = "diagram", Target = "Z" }, new() { Id = "3", Type = "url", Target = "A" }],
+        });
+        DiagramEditing.Rename(store, "A", "C");
+        store.Load();   // relu depuis le stockage : la mise à jour est bien enregistrée
+        Assert.Equal(["C", "Z", "A"], store.Diagram("B")!.Shapes!.Select(s => s.Target));
+    }
+
+    [Fact]
     public void Diagrams_are_renamed_and_deleted()
     {
         var store = Samples.Empty();

@@ -51,6 +51,19 @@
 .dgc .shape .st{font-family:var(--d-sans);fill:var(--d-fg)}
 .dgc .shape.group .st{font-weight:700;fill:var(--c,var(--d-mut))}
 .dgc .shape.text .st{fill:var(--c,var(--d-fg))}
+.dgc .shape .title{font-weight:700}
+.dgc .shape.database .lid{fill:none}
+.dgc .shape.actor .area{fill:transparent}
+.dgc .shape.legend .sx{fill:var(--d-surface)}
+.dgc .shape.legend .sw{fill:var(--c)}
+.dgc .shape.diagram,.dgc .shape.url{--k:var(--c,var(--d-ac))}
+.dgc .shape.diagram .sx,.dgc .shape.url .sx{fill:color-mix(in srgb,var(--k) 10%,var(--d-surface));stroke:var(--k)}
+.dgc .shape.diagram .ic,.dgc .shape.url .ic{stroke:var(--k)}
+.dgc .shape .sub{fill:var(--d-mut)}
+.dgc .shape.missing .sx{stroke-dasharray:4 3}
+.dgc a,.dgc a:hover{text-decoration:none}
+.dgc a[href]{cursor:pointer;outline:none}
+.dgc a[href]:hover .sx,.dgc a[href]:focus-visible .sx{stroke-width:2.4}
 
 /* sélection et survol */
 .dgc .node.sel .bx{stroke:var(--d-ac);stroke-width:2.6}

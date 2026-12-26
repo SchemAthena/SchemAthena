@@ -4,6 +4,11 @@
 
 Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## Non publié
+
+- Éditeur de diagrammes : nouveaux éléments : lien vers un autre diagramme, lien vers une page web, base de données, acteur
+  et légende des couleurs. Les liens s'ouvrent d'un clic en consultation ; renommer un diagramme met à jour les liens vers lui.
+
 ## 4.0.0
 
 - Administration : un onglet **Règles** remplace **Tables ignorées** et **Conventions** (noms de schéma compris). Ses grilles

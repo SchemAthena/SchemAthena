@@ -6,10 +6,12 @@ const canvases = new WeakMap();
 const get = (svg) => canvases.get(svg);
 
 export function init(svg, dotNet) {
-  canvases.set(svg, new Canvas(svg, {
+  const c = new Canvas(svg, {
     onSelect: (id) => dotNet.invokeMethodAsync('OnSelect', id),
     onOpen: (id) => dotNet.invokeMethodAsync('OnOpen', id),
-  }));
+  });
+  c.follow = true;
+  canvases.set(svg, c);
 }
 export function setData(svg, json, fit) {
   const c = get(svg), d = JSON.parse(json);
@@ -20,6 +22,7 @@ export function setData(svg, json, fit) {
     for (const t of d.diagram.tables) Object.assign(t, pos.get(t.id));
     for (const l of d.diagram.links || []) l.points = null;
   }
+  c.diagrams = new Map(d.diagrams.map((x) => [x.code.toUpperCase(), x]));
   c.setData(d.diagram, d.tables, d.view);
   if (fit) { c.scroll.clear(); c.fit(); }
 }

@@ -138,6 +138,7 @@ public class ModelStore
     }
 
     public void SaveDiagram(DiagramDef d) { lock (_lock) { _diagrams[d.Code] = d; Write(Collections.Diagrams, d.Code, d); } }
+    /// <summary>Renomme un diagramme, ses versions et les liens des autres diagrammes vers lui.</summary>
     public void RenameDiagram(string code, string newCode)
     {
         lock (_lock)
@@ -148,6 +149,12 @@ public class ModelStore
                 Versions.Rename(d.Code, newCode);
                 Documents.Delete(Collections.Diagrams, d.Code);
                 d.Code = newCode; SaveDiagram(d);
+                foreach (var other in _diagrams.Values.ToList())
+                {
+                    var links = other.DiagramLinks.Where(s => s.Target!.Equals(code, StringComparison.OrdinalIgnoreCase)).ToList();
+                    foreach (var link in links) link.Target = newCode;
+                    if (links.Count > 0) SaveDiagram(other);
+                }
             });
         }
     }

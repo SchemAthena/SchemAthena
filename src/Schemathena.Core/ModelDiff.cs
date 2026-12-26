@@ -49,8 +49,8 @@ public static class ModelDiff
         foreach (var k in nl.Where(k => ol.All(o => o.Id != k.Id))) l.Add("+ " + "{{diff.link}}" + " " + Link(k));
         foreach (var k in ol.Where(k => nl.All(o => o.Id != k.Id))) l.Add("- " + "{{diff.link}}" + " " + Link(k));
         var os = e.Shapes ?? new(); var ns = d.Shapes ?? new();
-        foreach (var k in ns.Where(k => os.All(o => o.Id != k.Id))) l.Add($"+ {"{{diff.element}}"} {k.Type} {k.Text}".TrimEnd());
-        foreach (var k in os.Where(k => ns.All(o => o.Id != k.Id))) l.Add($"- {"{{diff.element}}"} {k.Type} {k.Text}".TrimEnd());
+        foreach (var k in ns.Where(k => os.All(o => o.Id != k.Id))) l.Add($"+ {"{{diff.element}}"} {k.Type} {k.Text ?? k.Target}".TrimEnd());
+        foreach (var k in os.Where(k => ns.All(o => o.Id != k.Id))) l.Add($"- {"{{diff.element}}"} {k.Type} {k.Text ?? k.Target}".TrimEnd());
         return l;
     }
 
