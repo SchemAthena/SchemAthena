@@ -4,7 +4,7 @@
 
 Version numbers follow [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 3.0.0
 
 - Diagram editor: a shape or group covered by a larger one that contains it can be selected and moved on its own.
 - Diagram editor: a plain click on an item of a multiple selection keeps only that item selected.
@@ -14,7 +14,9 @@ Version numbers follow [semantic versioning](https://semver.org/).
   (`/admin/api/export`) stays.
 - **To check when updating**: the site is served over HTTPS only, at <https://localhost:5443> instead of
   `http://localhost:5080`. Without a certificate in the configuration, one is created. If you keep your
-  `appsettings.json`, replace its `Urls` address. With Docker, the container port is 8443 instead of 8080. Behind a reverse proxy or in a host application, read [HTTPS](docs/configuration.md#https).
+  `appsettings.json`, replace its `Urls` address. With Docker, the container port is 8443 instead of 8080.
+  Behind a reverse proxy or in a host application, read
+  [HTTPS](https://github.com/SchemAthena/SchemAthena/blob/main/docs/configuration.md#https).
 - `RequireHttps` setting (on by default): HTTP requests are redirected, never served. When it is off, a sync password cannot
   be entered over plain HTTP from another machine.
 
