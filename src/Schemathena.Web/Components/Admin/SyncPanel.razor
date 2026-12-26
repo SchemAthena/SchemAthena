@@ -3,11 +3,11 @@
 @inject SyncSourceEditor Editor
 @inject SyncRunner Runner
 @inject Toasts Toasts
-@inject NavigationManager Nav
+@inject PasswordGuard Guard
 <div class="card">
     <h2>@Tr("admin.sources.title")</h2>
     <div class="meta">@Tr("admin.sources.help")</div>
-    @if (!Nav.IsSecure()) { <div class="warn">@Tr("admin.sync.insecure")</div> }
+    @if (!Guard.Allowed) { <div class="warn">@Tr("admin.sync.insecure")</div> }
     <div class="scroll"><table class="sources">
         <thead><tr><th>@Tr("admin.sources.name")</th><th>@Tr("admin.sync.connector")</th><th>@Tr("admin.sync.address")</th><th>@Tr("admin.sync.schemas")</th><th>@Tr("admin.sources.cron")</th><th>@Tr("admin.sources.last")</th><th></th></tr></thead>
         <tbody>

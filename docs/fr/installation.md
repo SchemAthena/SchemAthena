@@ -8,7 +8,7 @@
    [page des versions](https://github.com/SchemAthena/SchemAthena/releases). .NET est inclus.
 2. Décompressez-la dans un dossier où vous avez le droit d'écrire.
 3. Lancez `schemathena.exe` (Windows) ou `./schemathena` (Linux).
-4. Ouvrez <http://localhost:5080>.
+4. Ouvrez <https://localhost:5443>. Le navigateur signale le certificat la première fois : voir [HTTPS](configuration.md#https).
 
 La base est créée dans le sous-dossier `data`. L'exécutable n'est pas signé : Windows peut afficher un avertissement au
 premier lancement. `SHA256SUMS.txt`, joint à chaque version, permet de vérifier le téléchargement.
@@ -16,7 +16,7 @@ premier lancement. `SHA256SUMS.txt`, joint à chaque version, permet de vérifie
 Pour changer de port ou de dossier de données :
 
 ```powershell
-.\schemathena.exe serve --urls http://localhost:8090 --data D:\schemathena
+.\schemathena.exe serve --urls https://localhost:8090 --data D:\schemathena
 ```
 
 ## Docker
@@ -27,14 +27,14 @@ Depuis une copie du dépôt, le plus simple est :
 docker compose up -d --build
 ```
 
-Le site est sur <http://localhost:8020>. Vu du conteneur, aucune requête n'est locale : `docker-compose.yml` ouvre donc la
+Le site est sur <https://localhost:8020>. Vu du conteneur, aucune requête n'est locale : `docker-compose.yml` ouvre donc la
 modification à tous (`Editing: Everyone`), mais ne publie le port que sur votre machine. Pour l'exposer au réseau, lisez
 d'abord [Droits de modification](configuration.md#droits-de-modification).
 
 Sans les sources, avec l'image publiée à chaque version :
 
 ```powershell
-docker run -d --name schemathena -p 127.0.0.1:8020:8080 -e Schemathena__Editing=Everyone -v schemathena-data:/data ghcr.io/schemathena/schemathena:latest
+docker run -d --name schemathena -p 127.0.0.1:8020:8443 -e Schemathena__Editing=Everyone -v schemathena-data:/data ghcr.io/schemathena/schemathena:latest
 ```
 
 ## Depuis les sources

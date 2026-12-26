@@ -1,13 +1,13 @@
 @inject SyncSourceEditor Editor
 @inject SyncRunner Runner
-@inject NavigationManager Nav
+@inject PasswordGuard Guard
 @* Création (Source absente) ou modification d'une base ; le mot de passe enregistré n'est jamais affiché. *@
-<FormDialog Title="@(Source?.Name ?? Tr("admin.sources.new"))" Width="min(560px, 96vw - 75px)" Save="() => { Editor.Save(Source?.Id, v); return true; }">
+<FormDialog Title="@(Source?.Name ?? Tr("admin.sources.new"))" Width="min(560px, 96vw - 75px)" Save="Save">
     <label><span>@Tr("admin.sources.name")</span><input @bind="v.Name" autocomplete="off" spellcheck="false" autofocus /></label>
     <label><span>@Tr("admin.sync.connector")</span><select @bind="v.Connector" @bind:after="Forget">@foreach (var c in Runner.Connectors) { <option value="@c.Id">@c.Name</option> }</select></label>
     <label><span>@Tr("admin.sync.address")</span><input @bind="v.Address" @bind:after="Forget" autocomplete="off" spellcheck="false" placeholder="@Runner.Connectors.FirstOrDefault(c => c.Id == v.Connector)?.AddressExample" /></label>
     <label><span>@Tr("admin.sync.user")</span><input @bind="v.User" @bind:after="Forget" autocomplete="off" spellcheck="false" /></label>
-    <label><span>@Tr("admin.sync.password")</span><input type="password" @bind="v.Password" @bind:after="Forget" autocomplete="new-password" placeholder="@(Source?.Secret != null ? Tr("admin.sources.passwordKeep") : "")" /></label>
+    <label><span>@Tr("admin.sync.password")</span><input type="password" disabled="@(!Guard.Allowed)" @bind="v.Password" @bind:after="Forget" autocomplete="new-password" placeholder="@(Source?.Secret != null ? Tr("admin.sources.passwordKeep") : "")" /></label>
     @if (Source?.Secret != null) { <label class="chk"><input type="checkbox" @bind="v.ClearPassword" /> @Tr("admin.sources.passwordClear")</label> }
     <div class="line"><button type="button" class="test-btn" disabled="@testing" @onclick="Test">@Tr("admin.sources.test")</button><div class="test @state" aria-live="polite">@result</div></div>
     <label><span>@Tr("admin.sync.schemas")</span><input @bind="v.Schemas" autocomplete="off" spellcheck="false" /></label>
@@ -15,7 +15,7 @@
     <label><span>@Tr("admin.sources.cron")</span><input @bind="v.Cron" autocomplete="off" spellcheck="false" placeholder="0 3 * * *" /></label>
     <div class="meta">@Tr("admin.sources.cronHelp")</div>
     <label class="chk"><input type="checkbox" @bind="v.Enabled" /> @Tr("admin.sources.enabled")</label>
-    @if (!Nav.IsSecure()) { <div class="warn">@Tr("admin.sync.insecure")</div> }
+    @if (!Guard.Allowed) { <div class="warn">@Tr("admin.sync.insecure")</div> }
 </FormDialog>
 
 @code {
@@ -25,6 +25,13 @@
     bool testing;
 
     protected override void OnInitialized() => v = Source != null ? SyncSourceInput.Of(Source) : new() { Connector = Runner.Connectors[0].Id };
+
+    object Save()
+    {
+        Guard.Check(v.Password);
+        Editor.Save(Source?.Id, v);
+        return true;
+    }
 
     void Forget() => result = "";
 
@@ -36,6 +43,7 @@
         var test = new ConnectionTest(v.Connector, v.Address, v.User, password, Source?.Id);
         try
         {
+            Guard.Check(password);
             var (server, ms) = await Task.Run(() => Runner.Test(test));
             (state, result) = ("ok", "✓ " + Tr("admin.sources.testOk", server != "" ? server : Runner.Connector(v.Connector).Name, ms));
         }

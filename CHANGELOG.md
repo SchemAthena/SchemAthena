@@ -12,6 +12,11 @@ Version numbers follow [semantic versioning](https://semver.org/).
   the form, which stays open.
 - The internal addresses under `/admin/api` and `/editeur/api` that the pages no longer need are removed; the zip export
   (`/admin/api/export`) stays.
+- **To check when updating**: the site is served over HTTPS only, at <https://localhost:5443> instead of
+  `http://localhost:5080`. Without a certificate in the configuration, one is created. With Docker, the container port is
+  8443 instead of 8080. Behind a reverse proxy or in a host application, read [HTTPS](docs/configuration.md#https).
+- `RequireHttps` setting (on by default): HTTP requests are redirected, never served. When it is off, a sync password cannot
+  be entered over plain HTTP from another machine.
 
 ## 2.3.0
 

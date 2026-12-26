@@ -36,6 +36,7 @@ public static class SchemathenaSetup
         services.AddSingleton<SchemathenaAccess>();
         AddScheduling(builder, configure);
         services.AddScoped<UrlQuery>();
+        services.AddScoped<PasswordGuard>();
         services.AddScoped<Components.BrowseState>();
         services.AddScoped<DialogService>();
         services.AddScoped<IDialogs>(sp => sp.GetRequiredService<DialogService>());
@@ -87,8 +88,10 @@ public static class SchemathenaSetup
     public static WebApplication MapSchemathena(this WebApplication app, string path = "")
     {
         path = path.TrimEnd('/');
+        var https = app.Services.GetRequiredService<IOptions<SchemathenaOptions>>().Value.RequireHttps;
         if (path == "")
         {
+            if (https) app.UseMiddleware<HttpsRequirement>(true);
             app.Use(Localization.Middleware);
             app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
             app.UseAntiforgery();
@@ -97,6 +100,8 @@ public static class SchemathenaSetup
         }
         app.Map(path, branch =>
         {
+            // sans HSTS : il s'appliquerait à tout le domaine de l'hôte
+            if (https) branch.UseMiddleware<HttpsRequirement>(false);
             // l'hôte a pu associer une de ses routes (page « attrape-tout ») : on route à nouveau dans la branche
             branch.Use((ctx, next) => { ctx.SetEndpoint(null); ctx.Request.RouteValues.Clear(); return next(); });
             branch.Use(Localization.Middleware);

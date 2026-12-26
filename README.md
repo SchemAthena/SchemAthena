@@ -16,7 +16,7 @@ available in **English and French**.
 ## Install
 
 Download the Windows or Linux executable from the [releases page](https://github.com/SchemAthena/SchemAthena/releases),
-run it and open <http://localhost:5080>. Docker and the other options are described in
+run it and open <https://localhost:5443>. Docker and the other options are described in
 [Installation](docs/installation.md).
 
 ## Run from source
@@ -31,7 +31,7 @@ dotnet run --project src/Schemathena.App -- import samples/demo-model --data ./d
 dotnet run --project src/Schemathena.App -- serve --data ./data --lang en
 ```
 
-The site is at <http://localhost:5080>. To start from scratch, skip the import and create your tables in
+The site is at <https://localhost:5443>. To start from scratch, skip the import and create your tables in
 **Administration**.
 
 ### With Docker
@@ -40,7 +40,7 @@ The site is at <http://localhost:5080>. To start from scratch, skip the import a
 docker compose up -d --build
 ```
 
-The site is at <http://localhost:8020>, reachable from your machine only. Load the model in
+The site is at <https://localhost:8020>, reachable from your machine only. Load the model in
 **Administration → Import / export**.
 
 ### Standalone executable

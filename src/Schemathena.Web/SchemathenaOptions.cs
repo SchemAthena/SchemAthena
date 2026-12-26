@@ -18,6 +18,8 @@ public class SchemathenaOptions
     public EditingMode Editing { get; set; } = EditingMode.Local;
     /// <summary>Qui, parmi ceux qui peuvent modifier, peut lancer une synchro depuis le site : elle ouvre une connexion du serveur vers l'adresse saisie.</summary>
     public EditingMode Sync { get; set; } = EditingMode.Local;
+    /// <summary>Rien n'est servi en HTTP : toute requête non chiffrée est redirigée vers HTTPS. Un relais qui gère le HTTPS doit envoyer X-Forwarded-Proto.</summary>
+    public bool RequireHttps { get; set; } = true;
     /// <summary>Langue de l'interface par défaut : « fr » ou « en ». Chaque visiteur peut en changer depuis l'en-tête (cookie).</summary>
     public string Language { get; set; } = "fr";
     /// <summary>Règle propre à l'hôte, prioritaire sur Editing : ctx => ctx.User.IsInRole("dba").</summary>

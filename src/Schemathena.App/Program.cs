@@ -1,5 +1,6 @@
 using System.Text;
 using Schemathena;
+using Schemathena.App;
 using Schemathena.App.Commands;
 using Schemathena.Core;
 
@@ -36,6 +37,9 @@ if (command == "serve")
     var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = rest.ToArray(), ContentRootPath = AppContext.BaseDirectory });
     builder.Configuration.AddInMemoryCollection(settings);
     builder.WebHost.UseStaticWebAssets();
+    var data = Path.Combine(builder.Environment.ContentRootPath, builder.Configuration["Schemathena:DataDirectory"] ?? "data");
+    if (LocalCertificate.Find(builder.Configuration, Path.Combine(data, "https")) is { } certificate)
+        builder.WebHost.ConfigureKestrel(k => k.ConfigureHttpsDefaults(h => h.ServerCertificate = certificate));
     builder.AddSchemathena();
     foreach (var connector in Schemathena.App.Connectors.All) builder.Services.AddSingleton(connector);
     var app = builder.Build();

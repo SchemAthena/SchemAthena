@@ -7,12 +7,20 @@
 By default, only the machine hosting SchemAthena can edit, and only through `localhost` or `127.0.0.1`.
 Open the site at that address, or change the [editing rights](configuration.md#editing-rights).
 
+## The site no longer answers at `http://localhost:5080`
+
+The site is served over HTTPS only: open <https://localhost:5443>.
+
+## The browser says the connection is not private
+
+SchemAthena created its own certificate. Confirm the visit, or [use your own certificate](configuration.md#https).
+
 ## The port is already in use
 
 Choose another one:
 
 ```powershell
-.\schemathena.exe serve --urls http://localhost:8090
+.\schemathena.exe serve --urls https://localhost:8090
 ```
 
 ## The site is empty although I imported a model

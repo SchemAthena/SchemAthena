@@ -15,7 +15,7 @@ Dictionnaire de données et diagrammes de bases, en .NET 10, avec une base SQLit
 ## Installer
 
 Téléchargez l'exécutable pour Windows ou Linux sur la
-[page des versions](https://github.com/SchemAthena/SchemAthena/releases), lancez-le et ouvrez <http://localhost:5080>.
+[page des versions](https://github.com/SchemAthena/SchemAthena/releases), lancez-le et ouvrez <https://localhost:5443>.
 Docker et les autres possibilités sont décrits dans [Installation](docs/fr/installation.md).
 
 ## Démarrer depuis les sources
@@ -30,7 +30,7 @@ dotnet run --project src/Schemathena.App -- import samples/demo-model --data ./d
 dotnet run --project src/Schemathena.App -- serve --data ./data
 ```
 
-Le site est sur <http://localhost:5080>. Pour partir de zéro, sautez l'import et créez vos tables dans
+Le site est sur <https://localhost:5443>. Pour partir de zéro, sautez l'import et créez vos tables dans
 **Administration**.
 
 ### Avec Docker
@@ -39,7 +39,7 @@ Le site est sur <http://localhost:5080>. Pour partir de zéro, sautez l'import e
 docker compose up -d --build
 ```
 
-Le site est sur <http://localhost:8020>, accessible depuis votre machine seulement. Le modèle se charge dans
+Le site est sur <https://localhost:8020>, accessible depuis votre machine seulement. Le modèle se charge dans
 **Administration → Import / export**.
 
 ### Exécutable autonome

@@ -1,5 +1,6 @@
 @inject IDialogs Dialogs
 @inject SyncRunner Runner
+@inject PasswordGuard Guard
 @inject Toasts Toasts
 @* Synchro d'une base : aperçu, puis écriture dans le modèle. L'aperçu ne vaut que pour les champs qui l'ont produit. *@
 <form class="card" autocomplete="off" @onsubmit="() => Toasts.Try(Preview)" @onsubmit:preventDefault>
@@ -7,7 +8,7 @@
     <div class="meta">@Tr("admin.sync.help")</div>
     <div class="fields">
         <label class="f col wide">@Tr("admin.sync.schemas") <input type="text" @bind="schemas" @bind:event="oninput" @bind:after="Reset" disabled="@busy" spellcheck="false" required /></label>
-        @if (Source.Secret == null) { <label class="f col">@Tr("admin.sync.password") <input type="password" @bind="password" @bind:event="oninput" @bind:after="Reset" disabled="@busy" autocomplete="new-password" /></label> }
+        @if (Source.Secret == null) { <label class="f col">@Tr("admin.sync.password") <input type="password" @bind="password" @bind:event="oninput" @bind:after="Reset" disabled="@(busy || !Guard.Allowed)" autocomplete="new-password" /></label> }
     </div>
     <div class="line"><label class="chk"><input type="checkbox" @bind="prune" @bind:after="Reset" disabled="@busy" /> @Tr("admin.sync.prune")</label></div>
     <div class="line">
@@ -55,6 +56,7 @@
 
     async Task<List<SchemaReport>> Run(bool apply)
     {
+        Guard.Check(password);
         Reset();
         busy = true; output = Tr("admin.sync.running"); StateHasChanged();
         try

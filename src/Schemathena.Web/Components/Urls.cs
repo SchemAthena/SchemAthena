@@ -15,8 +15,5 @@ public static class Urls
 
     public static string Editor(string code) => "editeur#" + E(code);
 
-    /// <summary>Page servie en HTTPS ou depuis la machine hôte : un mot de passe saisi n'y circule pas en clair.</summary>
-    public static bool IsSecure(this Microsoft.AspNetCore.Components.NavigationManager nav) => new Uri(nav.Uri) is var u && (u.Scheme == Uri.UriSchemeHttps || u.IsLoopback);
-
     public static string Diagram(string code) => $"{Diagrams}/{E(code)}";
 }
