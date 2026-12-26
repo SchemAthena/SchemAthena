@@ -34,6 +34,7 @@ dotnet run --project src/Schemathena.App -- serve --data ./data
 3. Relisez le brouillon et publiez-le. L'image Docker est envoyée à ce moment-là.
 
 Le wiki est recopié depuis `docs` à chaque changement sur `main`.
+Le [site vitrine](https://schemathena.github.io/SchemAthena/fr/) est publié depuis `site` de la même façon.
 
 ## Règles du projet
 

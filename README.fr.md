@@ -1,6 +1,6 @@
 # SchemAthena
 
-[English](README.md) · **Français**
+[English](README.md) · **Français** · [Site web](https://schemathena.github.io/SchemAthena/fr/)
 
 Dictionnaire de données et diagrammes de bases, en .NET 10, avec une base SQLite embarquée.
 

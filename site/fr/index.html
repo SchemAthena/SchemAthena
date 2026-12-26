@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SchemAthena&nbsp;: dictionnaire de données et diagrammes de bases</title>
+<meta name="description" content="Dictionnaire de données et éditeur de diagrammes de bases, libre et auto-hébergé. Fiches de tables, versions du modèle, synchro Oracle en lecture seule. Windows, Linux, Docker.">
+<link rel="canonical" href="https://schemathena.github.io/SchemAthena/fr/">
+<link rel="alternate" hreflang="en" href="https://schemathena.github.io/SchemAthena/">
+<link rel="alternate" hreflang="fr" href="https://schemathena.github.io/SchemAthena/fr/">
+<link rel="alternate" hreflang="x-default" href="https://schemathena.github.io/SchemAthena/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SchemAthena">
+<meta property="og:title" content="SchemAthena&nbsp;: dictionnaire de données et diagrammes de bases">
+<meta property="og:description" content="Fiches de tables, diagrammes, versions du modèle et synchro Oracle en lecture seule. Libre, sous licence MIT.">
+<meta property="og:url" content="https://schemathena.github.io/SchemAthena/fr/">
+<meta property="og:image" content="https://schemathena.github.io/SchemAthena/images/share-fr.png">
+<meta property="og:image:width" content="1400">
+<meta property="og:image:height" content="735">
+<meta property="og:image:alt" content="SchemAthena, vos bases de données enfin lisibles, avec un diagramme de cinq tables liées">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../images/logo-180.png">
+<link rel="stylesheet" href="../style.css">
+<script src="../diagram.js" defer></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"SchemAthena","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, Linux","url":"https://schemathena.github.io/SchemAthena/fr/","downloadUrl":"https://github.com/SchemAthena/SchemAthena/releases/latest","sameAs":"https://github.com/SchemAthena/SchemAthena","license":"https://github.com/SchemAthena/SchemAthena/blob/main/LICENSE","inLanguage":["en","fr"],"description":"Dictionnaire de données et éditeur de diagrammes de bases auto-hébergé, avec versions du modèle et synchro en lecture seule.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
+</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><img src="../favicon.svg" width="32" height="32" alt="">SchemAthena</a>
+  <nav aria-label="Principal">
+    <a class="opt" href="#installer">Installer</a>
+    <a class="opt" href="#docs">Documentation</a>
+    <a href="https://github.com/SchemAthena/SchemAthena">GitHub</a>
+    <a href="../" lang="en" hreflang="en">English</a>
+  </nav>
+</div></header>
+
+<main>
+<section class="canvas"><div class="wrap stage">
+  <div class="intro">
+    <h1>Vos bases de données, enfin lisibles</h1>
+    <p>SchemAthena est un dictionnaire de données et un éditeur de diagrammes à héberger chez vous. Libre, sous licence MIT.</p>
+    <div class="actions">
+      <a class="btn" href="https://github.com/SchemAthena/SchemAthena/releases/latest">Télécharger la dernière version</a>
+      <a class="btn alt" href="https://github.com/SchemAthena/SchemAthena">Voir le code sur GitHub</a>
+    </div>
+  </div>
+  <div class="board" role="group" aria-label="Exemple de diagramme&nbsp;: clients, commandes et produits">
+    <svg class="links" aria-hidden="true"></svg>
+    <div class="tbl" id="t-client" style="--x:.62;--y:48px;--mx:0;--my:0px"><b>CLIENT</b><span class="pk">ID_CLIENT<i>number(10)</i></span><span>NOM<i>varchar2(120)</i></span><span>EMAIL<i>varchar2(200)</i></span></div>
+    <div class="tbl" id="t-commande" style="--x:1;--y:168px;--mx:1;--my:40px"><b>COMMANDE</b><span class="pk">ID_COMMANDE<i>number(12)</i></span><span data-fk="client">ID_CLIENT<i>number(10)</i></span><span>DATE_COMMANDE<i>date</i></span><span>STATUT<i>varchar2(20)</i></span></div>
+    <div class="tbl" id="t-ligne" style="--x:1;--y:400px;--mx:1;--my:250px"><b>LIGNE_COMMANDE</b><span data-fk="commande">ID_COMMANDE<i>number(12)</i></span><span class="pk">NUM_LIGNE<i>number(4)</i></span><span data-fk="produit">ID_PRODUIT<i>number(10)</i></span><span>QUANTITE<i>number(8)</i></span></div>
+    <div class="tbl" id="t-produit" style="--x:.55;--y:490px;--mx:0;--my:150px"><b>PRODUIT</b><span class="pk">ID_PRODUIT<i>number(10)</i></span><span>REFERENCE<i>varchar2(30)</i></span><span data-fk="categorie">ID_CATEGORIE<i>number(6)</i></span><span>PRIX_HT<i>number(10,2)</i></span></div>
+    <div class="tbl ref" id="t-categorie" style="--x:0;--y:530px;--mx:0;--my:325px"><b>CATEGORIE</b><span class="pk">ID_CATEGORIE<i>number(6)</i></span><span>NOM<i>varchar2(80)</i></span></div>
+  </div>
+  <p class="hint" hidden>Déplacez une table par son en-tête. Survolez un lien pour voir ses colonnes.</p>
+</div></section>
+
+<section class="part"><div class="wrap">
+  <h2>Chaque table a sa fiche</h2>
+  <p class="lead">Colonnes, index, références, graphe des dépendances, diagrammes et historique sont au même endroit. La recherche couvre les tables, les colonnes et les diagrammes, et le dictionnaire s'exporte en Excel ou en CSV.</p>
+  <img class="shot" src="../images/table-fr.png" width="1800" height="900" loading="lazy" alt="La fiche de la table COMMANDE dans SchemAthena&nbsp;: colonnes, types, index, clés étrangères et commentaires">
+</div></section>
+
+<section class="part tint"><div class="wrap split">
+  <div>
+    <h2>Voyez ce qui change d'une version à l'autre</h2>
+    <p class="lead">Figez le modèle quand vous en avez besoin. SchemAthena liste les tables, colonnes et clés ajoutées ou supprimées depuis la version précédente. Les diagrammes ont leurs propres versions, que vous pouvez restaurer.</p>
+  </div>
+  <ul class="diff" aria-label="Exemple d'historique">
+    <li class="v">Version 2&nbsp;: fournisseurs ajoutés, pays retirés</li>
+    <li class="add">+ table STOCK.FOURNISSEUR</li>
+    <li class="del">− table VENTES.PAYS</li>
+    <li class="t">~ VENTES.CLIENT</li>
+    <li class="del">− colonne UPDATED_AT</li>
+    <li class="del">− clé étrangère FK_CLIENT_PAYS</li>
+    <li class="t">~ VENTES.PRODUIT</li>
+    <li class="add">+ colonne POIDS_KG NUMBER(8,3)</li>
+  </ul>
+</div></section>
+
+<section class="part"><div class="wrap split">
+  <div>
+    <h2>Synchronisez depuis Oracle, sans jamais y écrire</h2>
+    <p class="lead">SchemAthena lit le catalogue Oracle et montre les changements avant de les appliquer au modèle. Vos libellés et commentaires sont conservés. La synchro se lance à la demande, à heure fixe ou en ligne de commande.</p>
+    <p class="lead">Pas d'accès direct à la base&nbsp;? Importez des fichiers CSV. <a href="https://github.com/SchemAthena/SchemAthena/blob/main/docs/fr/synchro-oracle.md">Lire la page Synchro Oracle</a></p>
+  </div>
+  <pre tabindex="0"><code>schemathena sync SCOTT serveur:1521/ORCL VENTES,STOCK --dry-run</code></pre>
+</div></section>
+
+<section class="part tint" id="installer"><div class="wrap">
+  <h2>Installez-le à votre façon</h2>
+  <p class="lead">Les données sont dans une base SQLite embarquée. Il n'y a pas de serveur de base de données à installer.</p>
+  <div class="ways">
+    <div>
+      <div><h3>Windows ou Linux</h3><p>.NET est inclus dans l'archive.</p></div>
+      <p><a href="https://github.com/SchemAthena/SchemAthena/releases/latest">Téléchargez l'archive</a>, décompressez-la, lancez <code>schemathena</code>, puis ouvrez <code>http://localhost:5080</code>.</p>
+    </div>
+    <div>
+      <div><h3>Docker</h3><p>Le site s'ouvre sur <code>http://localhost:8020</code>.</p></div>
+      <pre tabindex="0"><code>docker run -d --name schemathena -p 127.0.0.1:8020:8080 \
+  -e Schemathena__Editing=Everyone -e Schemathena__Language=fr \
+  -v schemathena-data:/data ghcr.io/schemathena/schemathena:latest</code></pre>
+    </div>
+    <div>
+      <div><h3>Dans une application ASP.NET Core</h3><p>Votre application décide qui peut modifier. <a href="https://github.com/SchemAthena/SchemAthena/blob/main/docs/fr/integration.md">Guide d'intégration</a></p></div>
+      <pre tabindex="0"><code>builder.AddSchemathena(o =&gt; o.CanEdit = ctx =&gt; ctx.User.IsInRole("dba"));
+var app = builder.Build();
+app.MapSchemathena("/schemathena");</code></pre>
+    </div>
+  </div>
+  <p class="note">SchemAthena n'a pas de comptes utilisateurs&nbsp;: toute personne qui atteint le site peut le consulter. Lisez <a href="https://github.com/SchemAthena/SchemAthena/blob/main/docs/fr/configuration.md#droits-de-modification">Droits de modification</a> avant de l'ouvrir à un réseau.</p>
+</div></section>
+
+<section class="part" id="docs"><div class="wrap">
+  <h2>Documentation</h2>
+  <ul class="docs">
+    <li><a href="https://github.com/SchemAthena/SchemAthena/blob/main/docs/fr/installation.md">Installation</a><span>Installer, charger un premier modèle, mettre à jour</span></li>
+    <li><a href="https://github.com/SchemAthena/SchemAthena/blob/main/docs/fr/utilisation.md">Utilisation</a><span>Tables, diagrammes, versions, raccourcis</span></li>
+    <li><a href="https://github.com/SchemAthena/SchemAthena/blob/main/docs/fr/configuration.md">Configuration</a><span>Langue, droits, conventions de nommage</span></li>
+    <li><a href="https://github.com/SchemAthena/SchemAthena/blob/main/docs/fr/format-modele.md">Format d'échange</a><span>Le modèle en fichiers JSON, adapté à git</span></li>
+    <li><a href="https://github.com/SchemAthena/SchemAthena/blob/main/docs/fr/depannage.md">Dépannage</a><span>Les problèmes courants et leurs solutions</span></li>
+    <li><a href="https://github.com/SchemAthena/SchemAthena/blob/main/CONTRIBUTING.fr.md">Contribuer</a><span>Signalements et pull requests bienvenus</span></li>
+  </ul>
+</div></section>
+</main>
+
+<footer class="part tint"><div class="wrap">
+  <p>SchemAthena est un logiciel libre, sous <a href="https://github.com/SchemAthena/SchemAthena/blob/main/LICENSE">licence MIT</a>.</p>
+  <a href="https://github.com/SchemAthena/SchemAthena/blob/main/CHANGELOG.fr.md">Journal des versions</a>
+  <a href="https://github.com/SchemAthena/SchemAthena/issues">Signaler un problème</a>
+</div></footer>
+</body>
+</html>

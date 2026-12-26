@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SchemAthena: self-hosted data dictionary and database diagrams</title>
+<meta name="description" content="Open source data dictionary and database diagram editor. Browse tables, draw diagrams, version the model and sync from Oracle, read-only. Windows, Linux, Docker.">
+<link rel="canonical" href="https://schemathena.github.io/SchemAthena/">
+<link rel="alternate" hreflang="en" href="https://schemathena.github.io/SchemAthena/">
+<link rel="alternate" hreflang="fr" href="https://schemathena.github.io/SchemAthena/fr/">
+<link rel="alternate" hreflang="x-default" href="https://schemathena.github.io/SchemAthena/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SchemAthena">
+<meta property="og:title" content="SchemAthena: self-hosted data dictionary and database diagrams">
+<meta property="og:description" content="Browse tables, draw diagrams, version the model and sync from Oracle, read-only. Open source, MIT license.">
+<meta property="og:url" content="https://schemathena.github.io/SchemAthena/">
+<meta property="og:image" content="https://schemathena.github.io/SchemAthena/images/share-en.png">
+<meta property="og:image:width" content="1400">
+<meta property="og:image:height" content="735">
+<meta property="og:image:alt" content="SchemAthena: your databases, finally readable, next to a diagram of five linked tables">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="images/logo-180.png">
+<link rel="stylesheet" href="style.css">
+<script src="diagram.js" defer></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"SchemAthena","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, Linux","url":"https://schemathena.github.io/SchemAthena/","downloadUrl":"https://github.com/SchemAthena/SchemAthena/releases/latest","sameAs":"https://github.com/SchemAthena/SchemAthena","license":"https://github.com/SchemAthena/SchemAthena/blob/main/LICENSE","inLanguage":["en","fr"],"description":"Self-hosted data dictionary and database diagram editor, with model versioning and read-only database sync.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
+</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><img src="favicon.svg" width="32" height="32" alt="">SchemAthena</a>
+  <nav aria-label="Main">
+    <a class="opt" href="#install">Install</a>
+    <a class="opt" href="#docs">Documentation</a>
+    <a href="https://github.com/SchemAthena/SchemAthena">GitHub</a>
+    <a href="fr/" lang="fr" hreflang="fr">Français</a>
+  </nav>
+</div></header>
+
+<main>
+<section class="canvas"><div class="wrap stage">
+  <div class="intro">
+    <h1>Your databases, finally readable</h1>
+    <p>SchemAthena is a data dictionary and diagram editor that you host yourself. Free, under the MIT license.</p>
+    <div class="actions">
+      <a class="btn" href="https://github.com/SchemAthena/SchemAthena/releases/latest">Download the latest version</a>
+      <a class="btn alt" href="https://github.com/SchemAthena/SchemAthena">View the code on GitHub</a>
+    </div>
+  </div>
+  <div class="board" role="group" aria-label="Sample diagram: customers, orders and products">
+    <svg class="links" aria-hidden="true"></svg>
+    <div class="tbl" id="t-customer" style="--x:.62;--y:48px;--mx:0;--my:0px"><b>CUSTOMER</b><span class="pk">CUSTOMER_ID<i>number(10)</i></span><span>NAME<i>varchar2(120)</i></span><span>EMAIL<i>varchar2(200)</i></span></div>
+    <div class="tbl" id="t-orders" style="--x:1;--y:168px;--mx:1;--my:40px"><b>ORDERS</b><span class="pk">ORDER_ID<i>number(12)</i></span><span data-fk="customer">CUSTOMER_ID<i>number(10)</i></span><span>ORDER_DATE<i>date</i></span><span>STATUS<i>varchar2(20)</i></span></div>
+    <div class="tbl" id="t-line" style="--x:1;--y:400px;--mx:1;--my:250px"><b>ORDER_LINE</b><span data-fk="orders">ORDER_ID<i>number(12)</i></span><span class="pk">LINE_NO<i>number(4)</i></span><span data-fk="product">PRODUCT_ID<i>number(10)</i></span><span>QUANTITY<i>number(8)</i></span></div>
+    <div class="tbl" id="t-product" style="--x:.55;--y:490px;--mx:0;--my:150px"><b>PRODUCT</b><span class="pk">PRODUCT_ID<i>number(10)</i></span><span>REFERENCE<i>varchar2(30)</i></span><span data-fk="category">CATEGORY_ID<i>number(6)</i></span><span>PRICE<i>number(10,2)</i></span></div>
+    <div class="tbl ref" id="t-category" style="--x:0;--y:530px;--mx:0;--my:325px"><b>CATEGORY</b><span class="pk">CATEGORY_ID<i>number(6)</i></span><span>NAME<i>varchar2(80)</i></span></div>
+  </div>
+  <p class="hint" hidden>Drag a table by its header. Point at a link to see its columns.</p>
+</div></section>
+
+<section class="part"><div class="wrap">
+  <h2>Every table has its page</h2>
+  <p class="lead">Columns, indexes, references, dependency graph, diagrams and history are in one place. Search covers tables, columns and diagrams, and the dictionary exports to Excel or CSV.</p>
+  <img class="shot" src="images/table-en.png" width="1800" height="900" loading="lazy" alt="The page of an order table in SchemAthena: columns, types, indexes, foreign keys and comments">
+</div></section>
+
+<section class="part tint"><div class="wrap split">
+  <div>
+    <h2>See what changed between two versions</h2>
+    <p class="lead">Freeze the model when you need to. SchemAthena lists the tables, columns and keys added or removed since the previous version. Diagrams have their own versions, which you can restore.</p>
+  </div>
+  <ul class="diff" aria-label="Sample history">
+    <li class="v">Version 2: suppliers added, countries removed</li>
+    <li class="add">+ table STOCK.SUPPLIER</li>
+    <li class="del">− table SALES.COUNTRY</li>
+    <li class="t">~ SALES.CUSTOMER</li>
+    <li class="del">− column UPDATED_AT</li>
+    <li class="del">− foreign key FK_CUSTOMER_COUNTRY</li>
+    <li class="t">~ SALES.PRODUCT</li>
+    <li class="add">+ column WEIGHT_KG NUMBER(8,3)</li>
+  </ul>
+</div></section>
+
+<section class="part"><div class="wrap split">
+  <div>
+    <h2>Sync from Oracle without writing to it</h2>
+    <p class="lead">SchemAthena reads the Oracle catalog and shows the changes before applying them to the model. Your labels and comments are kept. Sync on demand, on a schedule or from the command line.</p>
+    <p class="lead">No direct access to the database? Import CSV files instead. <a href="https://github.com/SchemAthena/SchemAthena/blob/main/docs/oracle-sync.md">Read about Oracle sync</a></p>
+  </div>
+  <pre tabindex="0"><code>schemathena sync SCOTT dbhost:1521/ORCL SALES,STOCK --dry-run</code></pre>
+</div></section>
+
+<section class="part tint" id="install"><div class="wrap">
+  <h2>Install it your way</h2>
+  <p class="lead">Data is stored in an embedded SQLite database. There is no database server to set up.</p>
+  <div class="ways">
+    <div>
+      <div><h3>Windows or Linux</h3><p>.NET is included in the download.</p></div>
+      <p><a href="https://github.com/SchemAthena/SchemAthena/releases/latest">Download the archive</a>, extract it, run <code>schemathena</code>, then open <code>http://localhost:5080</code>.</p>
+    </div>
+    <div>
+      <div><h3>Docker</h3><p>The site opens on <code>http://localhost:8020</code>.</p></div>
+      <pre tabindex="0"><code>docker run -d --name schemathena -p 127.0.0.1:8020:8080 \
+  -e Schemathena__Editing=Everyone -e Schemathena__Language=en \
+  -v schemathena-data:/data ghcr.io/schemathena/schemathena:latest</code></pre>
+    </div>
+    <div>
+      <div><h3>Inside an ASP.NET Core app</h3><p>Your app decides who can edit. <a href="https://github.com/SchemAthena/SchemAthena/blob/main/docs/integration.md">Integration guide</a></p></div>
+      <pre tabindex="0"><code>builder.AddSchemathena(o =&gt; o.CanEdit = ctx =&gt; ctx.User.IsInRole("dba"));
+var app = builder.Build();
+app.MapSchemathena("/schemathena");</code></pre>
+    </div>
+  </div>
+  <p class="note">SchemAthena has no user accounts: anyone who can reach the site can browse it. Read <a href="https://github.com/SchemAthena/SchemAthena/blob/main/docs/configuration.md#editing-rights">Editing rights</a> before you open it to a network.</p>
+</div></section>
+
+<section class="part" id="docs"><div class="wrap">
+  <h2>Documentation</h2>
+  <ul class="docs">
+    <li><a href="https://github.com/SchemAthena/SchemAthena/blob/main/docs/installation.md">Installation</a><span>Install, load a first model, update</span></li>
+    <li><a href="https://github.com/SchemAthena/SchemAthena/blob/main/docs/usage.md">Usage</a><span>Tables, diagrams, versions, shortcuts</span></li>
+    <li><a href="https://github.com/SchemAthena/SchemAthena/blob/main/docs/configuration.md">Configuration</a><span>Language, rights, naming conventions</span></li>
+    <li><a href="https://github.com/SchemAthena/SchemAthena/blob/main/docs/exchange-format.md">Exchange format</a><span>The model as JSON files, suited to git</span></li>
+    <li><a href="https://github.com/SchemAthena/SchemAthena/blob/main/docs/troubleshooting.md">Troubleshooting</a><span>Common problems and their fixes</span></li>
+    <li><a href="https://github.com/SchemAthena/SchemAthena/blob/main/CONTRIBUTING.md">Contributing</a><span>Issues and pull requests are welcome</span></li>
+  </ul>
+</div></section>
+</main>
+
+<footer class="part tint"><div class="wrap">
+  <p>SchemAthena is open source, under the <a href="https://github.com/SchemAthena/SchemAthena/blob/main/LICENSE">MIT license</a>.</p>
+  <a href="https://github.com/SchemAthena/SchemAthena/blob/main/CHANGELOG.md">Changelog</a>
+  <a href="https://github.com/SchemAthena/SchemAthena/issues">Report a problem</a>
+</div></footer>
+</body>
+</html>
