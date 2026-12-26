@@ -1,16 +1,27 @@
+# HTTP par défaut : http://localhost:8020
+# Pour le HTTPS, il faut un certificat .pfx lisible par le conteneur : commenter la ligne « Urls » active, décommenter les
+# lignes marquées [https], indiquer le chemin du certificat, puis ouvrir https://localhost:8443.
 services:
   schemathena:
     build: .
     image: schemathena
     ports:
       - "127.0.0.1:8020:8080"   # accessible depuis cette machine seulement
+      # - "127.0.0.1:8443:8443"   # [https]
     environment:
+      # Les adresses écoutées doivent correspondre aux ports du conteneur publiés ci-dessus.
+      Urls: http://+:8080
+      # Urls: https://+:8443;http://+:8080   # [https]
+      # ASPNETCORE_HTTPS_PORT: "8443"   # [https] port vu par le navigateur
+      # Kestrel__Certificates__Default__Path: /https/site.pfx   # [https]
+      # Kestrel__Certificates__Default__Password: ""   # [https]
       # Vu du conteneur, les requêtes ne sont jamais « locales » : modification et synchro sont ouvertes à tous ceux
       # qui atteignent le port, d'où le port lié à 127.0.0.1 ci-dessus. Pour l'exposer au réseau, passer les deux à None.
       Schemathena__Editing: Everyone
       Schemathena__Sync: Everyone
     volumes:
       - schemathena-data:/data
+      # - /chemin/vers/site.pfx:/https/site.pfx:ro   # [https]
 
 volumes:
   schemathena-data:
