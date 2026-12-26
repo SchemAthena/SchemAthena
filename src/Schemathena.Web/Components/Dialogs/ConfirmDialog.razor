@@ -1,0 +1,15 @@
+<h3>@Title</h3>
+@if (Text != "") { <p>@Text</p> }
+<div class="btns">
+    @if (Cancel) { <button type="button" autofocus="@Danger" @onclick="() => Entry.Close()">@Tr("common.cancel")</button> }
+    <button type="button" class="@(Danger ? "bad" : "pri")" autofocus="@(!Danger)" @onclick="() => Entry.Close(true)">@Ok</button>
+</div>
+
+@code {
+    [CascadingParameter] DialogEntry Entry { get; set; } = default!;
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string Text { get; set; } = "";
+    [Parameter, EditorRequired] public string Ok { get; set; } = "";
+    [Parameter] public bool Danger { get; set; }
+    [Parameter] public bool Cancel { get; set; } = true;
+}

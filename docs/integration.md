@@ -60,6 +60,10 @@ merge and the page need no change. [OracleConnector.cs](../src/Schemathena.Oracl
 Settings from the `Schemathena` section apply as well; those passed in code take precedence.
 See [Configuration](configuration.md).
 
+HTTP requests to SchemAthena are redirected to HTTPS, without changing the rest of your application, except that HSTS is
+sent when mounted at the root. If your application does not use HTTPS, set `o.RequireHttps = false`: see
+[HTTPS](configuration.md#https).
+
 SchemAthena sets the UI culture (`CultureInfo.CurrentUICulture`) of its requests to the chosen language. Mounted under a
 path, only the requests under that path are affected; mounted at the root, all requests are.
 

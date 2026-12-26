@@ -1,0 +1,73 @@
+@inject ModelStore Store
+@inject IDialogs Dialogs
+@inject DiagramDialogs Diagrams
+@inject Toasts Toasts
+@inject NavigationManager Nav
+<div class="bar">
+    <select @bind="schema" aria-label="@Tr("common.schema")">
+        <option value="">@Tr("common.allSchemas")</option>
+        @foreach (var s in Store.Diagrams.Select(d => d.CategoryName).Distinct().Order()) { <option value="@s">@s</option> }
+    </select>
+    <FilterInput @bind-Value="filter" Placeholder="@Tr("common.filter")" />
+    <button type="button" class="pri end" @onclick="() => Toasts.Try(Create)">+ @Tr("common.newDiagram")</button>
+</div>
+@{ var rows = Rows(); }
+<table>
+    <thead><tr><th>@Tr("common.code")</th><th>@Tr("common.name")</th><th>@Tr("common.schema")</th><th class="num">@Tr("common.tables")</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var d in paging.Slice(rows, schema + "|" + filter))
+    {
+        <tr @key="d.Code">
+            <td><a href="@Urls.Editor(d.Code)" title="@Tr("admin.openInEditor")">@d.Code</a></td><td>@d.Name</td><td>@d.CategoryName</td><td class="num">@d.Tables.Count</td>
+            <td class="act">
+                <IconButton Icon="edit" Title="@Tr("admin.editDiagram")" OnClick="() => Open(d.Code)" />
+                <IconButton Icon="info" Title="@Tr("admin.properties")" OnClick='() => Done(Diagrams.Properties(d), _ => Tr("common.saved"))' />
+                <IconButton Icon="rename" Title="@Tr("admin.renameCode")" OnClick='() => Done(Diagrams.Rename(d.Code), to => Tr("admin.renamed", to))' />
+                <IconButton Icon="copy" Title="@Tr("editor.duplicateDiagram")" OnClick="() => Created(Diagrams.Copy(d))" />
+                <IconButton Icon="trash" Title="@Tr("admin.deleteDiagram")" Danger OnClick="() => Delete(d.Code)" />
+            </td>
+        </tr>
+    }
+    @if (rows.Count == 0) { <tr><td colspan="5" class="meta">@Tr("admin.noDiagram")</td></tr> }
+    </tbody>
+</table>
+<Pager P="paging" Total="rows.Count" Changed="() => { }" />
+
+@code {
+    [Parameter] public EventCallback Changed { get; set; }
+    readonly Paging paging = new();
+    string schema = "", filter = "";
+
+    List<DiagramDef> Rows()
+    {
+        var words = Hl.Terms(filter);
+        return Store.Diagrams.Where(d => (schema == "" || d.CategoryName == schema) && Hl.Match(d.Code + " " + d.Name + " " + d.CategoryName, words)).OrderBy(d => d.Code, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    Task Open(string code) { Nav.NavigateTo(Urls.Editor(code), forceLoad: true); return Task.CompletedTask; }
+
+    async Task Done(Task<string?> dialog, Func<string, string> message)
+    {
+        if (await dialog is not { } code) return;
+        Toasts.Show(message(code));
+        await Changed.InvokeAsync();
+    }
+
+    public Task Create() => Created(Diagrams.Create());
+
+    // les tables s'ajoutent ensuite dans l'éditeur
+    async Task Created(Task<string?> dialog)
+    {
+        if (await dialog is not { } code) return;
+        StateHasChanged();   // aussi quand la popup vient de l'adresse et non d'un clic
+        await Changed.InvokeAsync();
+        if (await Dialogs.Confirm(Tr("admin.created"), Tr("admin.openCreated", code), Tr("common.open"))) await Open(code);
+    }
+
+    async Task Delete(string code)
+    {
+        if (!await Diagrams.Delete(code)) return;
+        Toasts.Show(Tr("admin.diagramDeleted"));
+        await Changed.InvokeAsync();
+    }
+}

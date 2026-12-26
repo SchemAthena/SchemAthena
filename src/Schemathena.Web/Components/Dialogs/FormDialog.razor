@@ -1,0 +1,33 @@
+@* Cadre d'un formulaire : Save enregistre et rend le résultat ; son erreur s'affiche ici et la popup reste ouverte. *@
+<h3>@Title</h3>
+<div class="fm" style="width:@Width">@ChildContent</div>
+@if (error != "") { <p class="error" role="alert">@error</p> }
+<div class="btns">
+    @Actions
+    <button type="button" disabled="@busy" @onclick="() => Entry.Close()">@(Save == null ? Tr("common.close") : Tr("common.cancel"))</button>
+    @if (Save != null) { <button type="button" class="pri" disabled="@busy" @onclick="Submit">@(Ok ?? Tr("common.save"))</button> }
+</div>
+
+@code {
+    [CascadingParameter] DialogEntry Entry { get; set; } = default!;
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string? Ok { get; set; }
+    [Parameter] public string Width { get; set; } = "min(520px, 96vw - 75px)";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Boutons ajoutés à gauche de ceux du cadre.</summary>
+    [Parameter] public RenderFragment? Actions { get; set; }
+    /// <summary>Absent : simple popup à fermer.</summary>
+    [Parameter] public Func<object?>? Save { get; set; }
+    string error = "";
+    bool busy;
+
+    public void Submit()
+    {
+        if (busy || Save == null) return;
+        busy = true; error = "";
+        try { Entry.Close(Save()); }
+        catch (Exception e) when (Expected.Is(e)) { error = e.Message; }
+        finally { busy = false; }
+        StateHasChanged();
+    }
+}

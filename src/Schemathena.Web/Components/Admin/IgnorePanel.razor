@@ -1,0 +1,43 @@
+@using System.Text.RegularExpressions
+@inject ModelStore Store
+@inject IDialogs Dialogs
+@inject Toasts Toasts
+<div class="card">
+    <h2>@Tr("admin.ignore.title")</h2>
+    <div class="meta">@Tr("admin.ignore.help")</div>
+    <div class="line">
+        <label class="f">@Tr("common.schema") <select value="@schema" @onchange="e => Open(e.Value?.ToString() ?? New)">
+            @foreach (var s in Schemas) { <option value="@s">@s</option> }
+            <option value="@New">@Tr("admin.newSchema")</option>
+        </select></label>
+        @if (schema == New) { <input type="text" @bind="name" placeholder="@Tr("admin.ignore.schemaName")" autocomplete="off" /> }
+    </div>
+    <label class="f col">@Tr("admin.ignore.patterns")
+        <textarea @bind="patterns" placeholder="@("TMP_*\nBACKUP_????")" spellcheck="false"></textarea></label>
+    <div class="line"><button type="button" class="pri" @onclick="() => Toasts.Try(Save)">@Tr("admin.ignore.save")</button></div>
+</div>
+
+@code {
+    const string New = "*new*";
+    static readonly Regex SchemaName = new(@"^[\p{L}\p{N}_$#]+$");
+    [Parameter, EditorRequired] public IReadOnlyList<string> Schemas { get; set; } = [];
+    [Parameter] public EventCallback Changed { get; set; }
+    string schema = New, name = "", patterns = "";
+    protected override void OnInitialized() => Open(Schemas.FirstOrDefault() ?? New);
+
+    void Open(string s) { schema = s; name = ""; patterns = s == New ? "" : IgnoreList.Read(Store.Documents, s); }
+
+    async Task Save()
+    {
+        var target = schema == New ? name.Trim().ToUpperInvariant() : schema;
+        var empty = string.IsNullOrWhiteSpace(patterns);
+        if (target == "") { await Dialogs.Inform(Tr("admin.schemaRequired")); return; }
+        if (!SchemaName.IsMatch(target)) { await Dialogs.Inform(Tr("admin.notSchema", target), Tr("admin.notSchemaText")); return; }
+        if (schema == New && empty) { await Dialogs.Inform(Tr("admin.emptyList"), Tr("admin.emptyListText")); return; }
+        IgnoreList.Save(Store.Documents, target, patterns);
+        Toasts.Show(Tr(empty ? "admin.listDeleted" : "admin.listSaved", target));
+        await Changed.InvokeAsync();
+        // un schéma sans table ni liste disparaît du choix ; Schemas n'est à jour qu'au prochain dessin
+        Open(!empty || Store.Schemas.Contains(target) ? target : Schemas.FirstOrDefault(s => s != target) ?? New);
+    }
+}

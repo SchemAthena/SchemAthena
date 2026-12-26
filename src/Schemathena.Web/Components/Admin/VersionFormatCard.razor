@@ -1,0 +1,42 @@
+@inject ModelStore Store
+@inject Toasts Toasts
+<div class="card">
+    <h2>@Tr("admin.versions.formatTitle")</h2>
+    <div class="meta">@Tr("admin.versions.formatHelp")</div>
+    <div class="line">
+        <select value="@(custom ? Custom : format)" @onchange="Pick">
+            @foreach (var p in VersionFormat.Presets) { <option value="@p">@p</option> }
+            <option value="@Custom">@Tr("admin.versions.formatCustom")</option>
+        </select>
+        @if (custom) { <FilterInput @bind-Value="format" Placeholder="@VersionFormat.Default" Class="format" /> }
+        <span class="meta">@Next()</span>
+    </div>
+    <div class="line"><button type="button" class="pri" @onclick="() => Toasts.Try(Save)">@Tr("admin.versions.formatSave")</button></div>
+</div>
+
+@code {
+    const string Custom = "*custom*";
+    string format = "";
+    bool custom;
+    protected override void OnInitialized() { format = VersionFormat.Current.Format; custom = !VersionFormat.Presets.Contains(format); }
+
+    void Pick(ChangeEventArgs e)
+    {
+        var v = e.Value?.ToString() ?? "";
+        custom = v == Custom;
+        if (!custom) format = v;
+    }
+
+    string Next()
+    {
+        try { VersionFormat.Check(format.Trim()); return Tr("admin.versions.formatNext", Store.Log.NextVersion(format.Trim(), DateTime.Now)); }
+        catch (System.Text.Json.JsonException e) { return e.Message; }
+    }
+
+    Task Save()
+    {
+        ModelSettings.Save(Store, VersionFormat.Setting, System.Text.Json.JsonSerializer.Serialize(new { format = format.Trim() }));
+        Toasts.Show(Tr("admin.settingSaved"));
+        return Task.CompletedTask;
+    }
+}

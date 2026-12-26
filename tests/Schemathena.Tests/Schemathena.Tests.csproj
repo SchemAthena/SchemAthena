@@ -11,6 +11,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Schemathena.Web\Schemathena.Web.csproj" />
     <ProjectReference Include="..\..\src\Schemathena.Oracle\Schemathena.Oracle.csproj" />
+    <ProjectReference Include="..\..\src\Schemathena.App\Schemathena.App.csproj" />
   </ItemGroup>
 
   <ItemGroup>

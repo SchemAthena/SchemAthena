@@ -1,0 +1,18 @@
+@implements IDisposable
+@inject Toasts Toasts
+<div id="toast" role="status" class="@(on ? "on" : "") @(Toasts.Error ? "err" : "")">@Toasts.Message</div>
+
+@code {
+    bool on;
+    int shown;
+    protected override void OnInitialized() => Toasts.Changed += Show;
+    void Show() => _ = InvokeAsync(async () =>
+    {
+        var n = ++shown;
+        on = true; StateHasChanged();
+        await Task.Delay(Toasts.Error ? 6000 : 2500);
+        if (n != shown) return;   // un autre message est arrivé
+        on = false; StateHasChanged();
+    });
+    public void Dispose() { shown = -1; Toasts.Changed -= Show; }
+}

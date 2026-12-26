@@ -8,7 +8,7 @@
    [releases page](https://github.com/SchemAthena/SchemAthena/releases). .NET is included.
 2. Extract it into a folder you can write to.
 3. Run `schemathena.exe` (Windows) or `./schemathena` (Linux).
-4. Open <http://localhost:5080>.
+4. Open <https://localhost:5443>. The browser warns about the certificate the first time: see [HTTPS](configuration.md#https).
 
 The database is created in the `data` subfolder. The executable is not signed: Windows may show a warning the first
 time it runs. `SHA256SUMS.txt`, attached to each release, lets you check the download.
@@ -16,7 +16,7 @@ time it runs. `SHA256SUMS.txt`, attached to each release, lets you check the dow
 To change the port or the data folder:
 
 ```powershell
-.\schemathena.exe serve --urls http://localhost:8090 --data D:\schemathena
+.\schemathena.exe serve --urls https://localhost:8090 --data D:\schemathena
 ```
 
 To start in English: add `--lang en`, or set `Schemathena:Language` (see [Language](configuration.md#language)).
@@ -29,14 +29,14 @@ From a copy of the repository, the simplest way is:
 docker compose up -d --build
 ```
 
-The site is at <http://localhost:8020>. Seen from the container, no request is local: `docker-compose.yml` therefore
+The site is at <https://localhost:8020>. Seen from the container, no request is local: `docker-compose.yml` therefore
 lets everyone edit (`Editing: Everyone`), but only publishes the port on your machine. Before exposing it to the network,
 read [Editing rights](configuration.md#editing-rights).
 
 Without the sources, with the image published for each release:
 
 ```powershell
-docker run -d --name schemathena -p 127.0.0.1:8020:8080 -e Schemathena__Editing=Everyone -e Schemathena__Language=en -v schemathena-data:/data ghcr.io/schemathena/schemathena:latest
+docker run -d --name schemathena -p 127.0.0.1:8020:8443 -e Schemathena__Editing=Everyone -e Schemathena__Language=en -v schemathena-data:/data ghcr.io/schemathena/schemathena:latest
 ```
 
 ## From source
@@ -60,5 +60,7 @@ Three options:
 1. Back up the model: **Administration → Import / export → Export the database**.
 2. Stop SchemAthena.
 3. Replace the program files, keeping the `data` folder and your `appsettings.json` settings.
+   Coming from 2.3 or earlier, replace the `http` address in `Urls` with `https://localhost:5443`.
    With Docker, pull the new image and recreate the container: the data lives in the volume.
+   The container port is now 8443 (`-p 127.0.0.1:8020:8443`), instead of 8080.
 4. Start again, then read the [changelog](../CHANGELOG.md).

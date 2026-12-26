@@ -1,0 +1,13 @@
+@implements IDisposable
+@inject DialogService Service
+@* Dessine les popups ouvertes, l'une au-dessus de l'autre. Une seule par page. *@
+@foreach (var e in Service.Open)
+{
+    <DialogFrame @key="e" Entry="e" />
+}
+
+@code {
+    protected override void OnInitialized() => Service.Changed += Redraw;
+    void Redraw() => _ = InvokeAsync(StateHasChanged);
+    public void Dispose() => Service.Changed -= Redraw;
+}

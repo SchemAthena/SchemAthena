@@ -1,0 +1,21 @@
+@inject ModelStore Store
+<FormDialog @ref="form" Title="@Tr("manage.renameTitle")" Ok="@Tr("manage.rename")" Save="Save">
+    <label><span>@Tr("manage.newCode")</span><input @bind="to" @bind:event="oninput" @onkeydown="Key" autocomplete="off" spellcheck="false" autofocus /></label>
+</FormDialog>
+
+@code {
+    [Parameter, EditorRequired] public string Code { get; set; } = "";
+    FormDialog form = default!;
+    string to = "";
+    protected override void OnInitialized() => to = Code;
+    void Key(KeyboardEventArgs e) { if (e.Key == "Enter") form.Submit(); }
+
+    /// <summary>Nouveau code, ou null s'il n'a pas changé.</summary>
+    object? Save()
+    {
+        var code = to.Trim();
+        if (code == "" || code == Code) return null;
+        DiagramEditing.Rename(Store, Code, code);
+        return code;
+    }
+}

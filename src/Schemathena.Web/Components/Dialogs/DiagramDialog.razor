@@ -1,0 +1,38 @@
+@inject ModelStore Store
+@* Nom, schéma et description d'un diagramme ; son code aussi à la création. Diagram est une copie, modifiée à l'enregistrement. *@
+<FormDialog Title="@Title" Ok="@(New ? Tr("common.create") : null)" Save="Save">
+    @if (New) { <label><span>@Tr("common.code")</span><input @bind="code" autocomplete="off" spellcheck="false" autofocus placeholder="@Tr("manage.codeExample")" /></label> }
+    <label><span>@Tr("common.name")</span><input @bind="name" autocomplete="off" spellcheck="false" autofocus="@(!New)" /></label>
+    <label><span>@Tr("common.schema")</span><SchemaPicker @bind-Value="category" Auto="@(New ? null : Diagram.CategoryName)" Known="Store.Diagrams.Select(d => d.CategoryName)" /></label>
+    <label><span>@Tr("common.description")</span><textarea @bind="description"></textarea></label>
+    @if (!New)
+    {
+        <h4>@Tr("manage.tablesCount", Diagram.Tables.Count)</h4>
+        <div class="chips">
+            @if (Diagram.Tables.Count == 0) { <span>@Tr("manage.none")</span> }
+            @foreach (var id in Diagram.Tables.Select(t => t.Id).Order()) { <span>@id</span> }
+        </div>
+    }
+</FormDialog>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public DiagramDef Diagram { get; set; } = default!;
+    [Parameter] public bool New { get; set; }
+    string code = "", name = "", description = "";
+    string? category;
+
+    protected override void OnInitialized() =>
+        (code, name, description, category) = (Diagram.Code, Diagram.Name, Diagram.Description ?? "", Diagram.Category);
+
+    object Save()
+    {
+        if (New && code.Trim() == "") throw new ArgumentException(Tr("manage.codeRequired"));
+        if (New) Diagram.Code = code.Trim();
+        Diagram.Name = name.Trim() is { Length: > 0 } n ? n : Diagram.Code;
+        Diagram.Category = category;
+        Diagram.Description = description.Trim() is { Length: > 0 } d ? d : null;
+        if (New) DiagramEditing.Create(Store, Diagram); else DiagramEditing.Save(Store, Diagram.Code, Diagram);
+        return Diagram.Code;
+    }
+}

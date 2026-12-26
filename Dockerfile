@@ -8,8 +8,8 @@ WORKDIR /app
 COPY --from=build /app .
 RUN mkdir /data && chown $APP_UID /data
 ENV Schemathena__DataDirectory=/data \
-    Urls=http://+:8080
+    Urls=https://+:8443
 VOLUME /data
-EXPOSE 8080
+EXPOSE 8443
 USER $APP_UID
 ENTRYPOINT ["dotnet", "schemathena.dll"]

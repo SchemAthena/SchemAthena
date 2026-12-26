@@ -4,6 +4,21 @@
 
 Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## Non publié
+
+- Éditeur de diagrammes : une forme ou un groupe recouvert par un plus grand qui le contient peut être sélectionné et
+  déplacé seul.
+- Éditeur de diagrammes : un simple clic sur un élément d'une sélection multiple ne garde que lui.
+- Administration et popups de l'éditeur réécrites en C# (Blazor) ; SweetAlert2 n'est plus utilisé. L'erreur d'un formulaire
+  s'affiche dedans, et il reste ouvert.
+- Les adresses internes sous `/admin/api` et `/editeur/api` dont les pages n'ont plus besoin sont retirées ; l'export zip
+  (`/admin/api/export`) reste.
+- **À vérifier en mettant à jour** : le site n'est servi qu'en HTTPS, sur <https://localhost:5443> au lieu de
+  `http://localhost:5080`. Sans certificat dans la configuration, il en crée un. Si vous conservez votre
+  `appsettings.json`, remplacez-y l'adresse `Urls`. Avec Docker, le port du conteneur est 8443 au lieu de 8080. Derrière un relais ou dans une application hôte, lisez [HTTPS](docs/fr/configuration.md#https).
+- Réglage `RequireHttps` (actif par défaut) : les requêtes HTTP sont redirigées, jamais servies. S'il est désactivé, un mot
+  de passe de synchro ne peut pas être saisi en HTTP depuis une autre machine.
+
 ## 2.3.0
 
 - Versions : suppression de la dernière version depuis l'administration. Le modèle n'est pas touché et aucun changement n'est

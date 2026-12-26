@@ -52,7 +52,7 @@ with **+ Tables**. **+ Related** adds those linked to the selection.
 |---|---|
 | `V` | select, move |
 | `L` | create a link: source, then target |
-| `G` | draw a group, which carries its content when moved |
+| `G` | draw a group, which carries its content when moved; drag an item inside it to move that item alone |
 | `R`, `E`, `N`, `T` | rectangle, ellipse, note, text |
 | `A` | add tables |
 | `Del` | remove the selection from the diagram |

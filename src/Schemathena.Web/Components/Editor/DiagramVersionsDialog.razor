@@ -1,0 +1,47 @@
+@using System.Text.Json
+@inject ModelStore Store
+@inject IDialogs Dialogs
+@* Versions d'un diagramme ; rend celle à reprendre. *@
+<FormDialog Title="@Tr("editor.versionsOf", Code)" Width="min(640px, 96vw - 75px)">
+    <div class="row2">
+        <input @bind="comment" @bind:event="oninput" @onkeydown="Key" placeholder="@Tr("editor.versionComment")" autocomplete="off" autofocus />
+        <button type="button" class="add" @onclick="Add">@Tr("editor.saveVersion")</button>
+    </div>
+    @if (message != "") { <div class="meta" role="status">@message</div> }
+    @{ var versions = Store.Versions.List(Code); }
+    <div class="items">
+        @foreach (var v in versions)
+        {
+            <div @key="v.Version" class="item">
+                <b>@v.Version</b><span class="meta">@Dates.Full(v.Date)</span><span class="grow">@v.Comment</span><span class="meta">@Tr("common.tablesCount", v.Diagram.Tables.Count)</span>
+                <button type="button" title="@Tr("editor.restoreTitle")" @onclick="() => Entry.Close(new VersionRestore(v.Version, JsonSerializer.Serialize(v.Diagram, ModelStore.Json)))">@Tr("editor.restore")</button>
+                <button type="button" class="x" title="@Tr("editor.deleteVersion")" @onclick="() => Delete(v.Version)">✕</button>
+            </div>
+        }
+        @if (versions.Count == 0) { <div class="item meta">@Tr("editor.noVersion")</div> }
+    </div>
+</FormDialog>
+
+@code {
+    [CascadingParameter] DialogEntry Entry { get; set; } = default!;
+    [Parameter, EditorRequired] public string Code { get; set; } = "";
+    /// <summary>Enregistre le dessin en cours : une version fige le diagramme enregistré.</summary>
+    [Parameter, EditorRequired] public Func<Task> Save { get; set; } = default!;
+    string comment = "", message = "";
+
+    Task Key(KeyboardEventArgs e) => e.Key == "Enter" ? Add() : Task.CompletedTask;
+
+    async Task Add()
+    {
+        try { await Save(); }
+        catch (JSException e) { message = e.Message; return; }
+        if (Store.Diagram(Code) is not { } d) { message = Tr("diagram.notFound", Code); return; }
+        message = Tr("editor.versionSaved", Store.Versions.Add(d, comment.Trim()).Version);
+        comment = "";
+    }
+
+    async Task Delete(string version)
+    {
+        if (await Dialogs.Confirm(Tr("editor.deleteVersionTitle", version), "", Tr("common.delete"), danger: true)) Store.Versions.Delete(Code, version);
+    }
+}

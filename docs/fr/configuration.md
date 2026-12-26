@@ -16,12 +16,13 @@ Section `Schemathena` de `appsettings.json`, ou variables d'environnement (`Sche
 | `DataDirectory` | `data` | relatif au dossier de l'application |
 | `Editing` | `Local` | qui peut modifier, voir ci-dessous |
 | `Sync` | `Local` | qui peut synchroniser depuis le site, voir [plus bas](#synchro-depuis-le-site) |
+| `RequireHttps` | `true` | ne jamais servir en HTTP, voir [plus bas](#https) |
 | `Path` | vide | chemin de montage, exécutable seul (par exemple `/schemathena`) |
 | `Language` | `fr` | langue de l'interface par défaut : `fr` ou `en`, voir ci-dessous |
 | `KeysDirectory` | vide | clés qui chiffrent les mots de passe des bases enregistrées ; vide = `keys` dans `DataDirectory` |
 | `ConfigureHangfire` | `true` | `false` si l'application hôte configure déjà Hangfire |
 
-L'adresse d'écoute est la clé `Urls`, hors de la section (`http://localhost:5080` par défaut), ou l'option `--urls`.
+L'adresse d'écoute est la clé `Urls`, hors de la section (`https://localhost:5443` par défaut), ou l'option `--urls`.
 
 ## Langue
 
@@ -37,6 +38,34 @@ les mêmes clés et les mêmes paramètres `{0}`, `{1}`… que `fr.json`.
 
 Les changements d'une version s'affichent dans la langue du visiteur. Ceux qui ont été enregistrés en texte par une
 ancienne version de SchemAthena restent dans leur langue d'origine.
+
+## HTTPS
+
+Le site n'est servi qu'en HTTPS. Le certificat est, dans cet ordre :
+
+1. le vôtre, donné dans la configuration (conseillé sur un réseau) :
+
+   ```json
+   {
+     "Urls": "https://0.0.0.0:5443",
+     "Kestrel": { "Certificates": { "Default": { "Path": "site.pfx", "Password": "" } } }
+   }
+   ```
+
+2. le certificat de développement de .NET, si le SDK en a créé un (`dotnet dev-certs https --trust` le fait accepter par les
+   navigateurs) ;
+3. un certificat que SchemAthena crée dans `https`, sous `DataDirectory`, et renouvelle chaque année. La connexion est
+   chiffrée, mais le navigateur demande de confirmer la première visite.
+
+**Derrière un relais (reverse proxy) qui gère le HTTPS**, donnez à SchemAthena une adresse simple que seul le relais peut
+atteindre (`"Urls": "http://127.0.0.1:5080"`), et faites envoyer l'en-tête `X-Forwarded-Proto` par le relais. Sans lui, la
+redirection décrite ci-dessous tourne en boucle.
+
+Avec `RequireHttps` (`true` par défaut), rien n'est servi en HTTP, même si vous ajoutez une adresse `http` : les requêtes
+sont redirigées vers `ASPNETCORE_HTTPS_PORT`, sinon vers le port de la première adresse `https` de `Urls`, sinon 443. À la
+racine d'un site, les navigateurs reçoivent aussi la consigne de n'utiliser que HTTPS pour ce nom d'hôte pendant 30 jours
+(HSTS, jamais sur `localhost`). Elle vaut aussi pour les autres sites du même nom d'hôte : mettez `RequireHttps` à `false`
+si l'un d'eux ne répond qu'en HTTP.
 
 ## Droits de modification
 
@@ -62,8 +91,9 @@ avec les mêmes valeurs que `Editing`. Il s'ajoute au droit de modifier (`Editin
 
 Avec la valeur par défaut, `Local`, l'onglet est masqué depuis les autres machines, et aussi **avec Docker** : vue du
 conteneur, aucune requête n'est locale. Pour l'y activer, ajoutez `Schemathena__Sync: Everyone` et gardez le port lié à
-`127.0.0.1`. Sur un réseau, ne l'ouvrez que derrière une authentification et en HTTPS : le mot de passe de la base
-passe par le site.
+`127.0.0.1`. Sur un réseau, ne l'ouvrez que derrière une authentification : le mot de passe de la base
+passe par le site. Si vous désactivez `RequireHttps`, un mot de passe ne peut pas être saisi sur une page
+ouverte en HTTP depuis une autre machine.
 
 ### Bases enregistrées et synchro automatique
 

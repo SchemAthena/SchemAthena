@@ -1,0 +1,14 @@
+@inherits LayoutComponentBase
+@* Pages de modification (éditeur, administration) : leurs styles ne sont pas ceux du site. On en sort donc toujours par un chargement complet : app.js s'en charge pour les liens (body data-tool), forceLoad pour le code. *@
+<SiteHeader />
+@if (CanEdit)
+{
+    @Body
+    <DialogHost />
+}
+else { <main><p>@Tr("err.forbidden")</p></main> }
+<ErrorBar />
+
+@code {
+    [CascadingParameter(Name = "CanEdit")] bool CanEdit { get; set; }
+}

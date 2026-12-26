@@ -57,5 +57,9 @@ même façon. L'aperçu, la fusion et la page n'ont pas à changer.
 Les réglages de la section `Schemathena` s'appliquent aussi ; ceux passés en code l'emportent.
 Voir [Configuration](configuration.md).
 
+Les requêtes HTTP vers SchemAthena sont redirigées vers HTTPS, sans toucher au reste de votre application, sauf l'envoi de
+HSTS si elle est montée à la racine. Si votre application n'est pas en HTTPS, indiquez `o.RequireHttps = false` : voir
+[HTTPS](configuration.md#https).
+
 Les réglages du modèle (noms de schéma, conventions) sont communs à tout le processus : une application ne peut
 héberger qu'un seul modèle SchemAthena.

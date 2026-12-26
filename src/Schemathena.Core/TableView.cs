@@ -1,8 +1,5 @@
 namespace Schemathena.Core;
 
-public record ColumnView(string Code, string Label, string Type, bool Pk, string Kind, bool Mandatory, string Comment);
-public record FkView(string Name, string Parent, List<string> Columns, List<string> ParentColumns);
-
 /// <summary>Ce que le dessin d'un diagramme a besoin de savoir d'une table (mêmes données pour l'éditeur et le site).</summary>
 public record TableView(string Id, string Schema, string Code, string Label, string Comment, bool Reference, List<ColumnView> Columns, List<FkView> Fks)
 {

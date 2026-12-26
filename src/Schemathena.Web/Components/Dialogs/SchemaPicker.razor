@@ -1,0 +1,46 @@
+@* Schéma d'un diagramme : liste des schémas connus, ou nom libre. Value reste null tant qu'il suit les tables (Auto), pour ne pas modifier le fichier sans raison. *@
+<select @onchange="Pick">
+    @if (initial == null && string.IsNullOrEmpty(Auto)) { <option value="">@Tr("manage.schemaAuto")</option> }
+    @foreach (var n in names) { <option value="@n" selected="@(!other && n == (initial ?? Auto))">@n</option> }
+    <option value="@Other">@Tr("manage.other")</option>
+</select>
+@if (other) { <input autocomplete="off" placeholder="@Tr("manage.schemaName")" @onchange="e => Set(e.Value?.ToString())" @ref="input" /> }
+
+@code {
+    const string Other = "*other*";
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    /// <summary>Schéma qui s'applique quand aucun n'est choisi.</summary>
+    [Parameter] public string? Auto { get; set; }
+    [Parameter] public IEnumerable<string> Known { get; set; } = [];
+    string? initial;
+    List<string> names = [];
+    bool other, focus;
+    ElementReference input;
+
+    protected override void OnInitialized()
+    {
+        initial = string.IsNullOrEmpty(Value) ? null : Value;
+        names = Known.Append(initial).Append(Auto).OfType<string>().Where(n => n != "").Distinct().Order().ToList();
+    }
+
+    Task Pick(ChangeEventArgs e)
+    {
+        var v = e.Value?.ToString();
+        focus = other = v == Other;
+        return Set(other ? null : v);
+    }
+
+    Task Set(string? v)
+    {
+        v = v?.Trim();
+        return ValueChanged.InvokeAsync(string.IsNullOrEmpty(v) || (initial == null && v == Auto) ? null : v);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!focus) return;
+        focus = false;
+        await input.FocusAsync();
+    }
+}

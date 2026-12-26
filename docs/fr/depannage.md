@@ -7,12 +7,20 @@
 Par défaut, seule la machine qui héberge SchemAthena peut modifier, et seulement par `localhost` ou `127.0.0.1`.
 Ouvrez le site à cette adresse, ou changez les [droits de modification](configuration.md#droits-de-modification).
 
+## Le site ne répond plus sur `http://localhost:5080`
+
+Le site n'est servi qu'en HTTPS : ouvrez <https://localhost:5443>.
+
+## Le navigateur dit que la connexion n'est pas privée
+
+SchemAthena a créé son propre certificat. Confirmez la visite, ou [utilisez votre certificat](configuration.md#https).
+
 ## Le port est déjà utilisé
 
 Choisissez-en un autre :
 
 ```powershell
-.\schemathena.exe serve --urls http://localhost:8090
+.\schemathena.exe serve --urls https://localhost:8090
 ```
 
 ## Le site est vide alors que j'ai importé un modèle

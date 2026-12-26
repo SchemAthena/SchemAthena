@@ -1,0 +1,13 @@
+@inject ModelStore Store
+<FormDialog Title="@Tr("editor.relatedTitle2", missing.Count)" Ok="@Tr("common.add")" Width="min(640px, 96vw - 75px)" Save="() => selected.ToList()">
+    <button type="button" class="add" @onclick="() => selected.UnionWith(missing.Select(r => r.Table.Id))">@Tr("editor.checkAll")</button>
+    <TableChecklist Rows="missing" Checked="selected" Relation />
+</FormDialog>
+
+@code {
+    [Parameter] public string[] From { get; set; } = [];
+    [Parameter] public HashSet<string> Present { get; set; } = [];
+    readonly HashSet<string> selected = [];
+    List<RelatedTable> missing = [];
+    protected override void OnInitialized() => missing = TableSearch.Related(Store, From).Where(r => !Present.Contains(r.Table.Id)).ToList();
+}

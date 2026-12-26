@@ -1,0 +1,45 @@
+@inject ModelStore Store
+@inject IDialogs Dialogs
+@inject Toasts Toasts
+<div class="cards">
+    <div class="card">
+        <h2>@Tr("admin.export.title")</h2>
+        <div class="meta">@Tr("admin.export.help")</div>
+        <div class="line"><a class="button" href="admin/api/export" download>@Tr("admin.export.button")</a></div>
+    </div>
+    <div class="card">
+        <h2>@Tr("admin.import.title")</h2>
+        <div class="meta">@Tr("admin.import.help")</div>
+        <div class="line"><InputFile OnChange="e => file = e.FileCount > 0 ? e.File : null" accept=".zip" disabled="@busy" /></div>
+        <div class="line">
+            <button type="button" class="pri" disabled="@busy" @onclick="() => Toasts.Try(Import)">@(busy ? Tr("admin.importing") : Tr("admin.import.title"))</button>
+            <label class="chk"><input type="checkbox" @bind="replace" /> @Tr("admin.import.replace")</label>
+        </div>
+    </div>
+</div>
+
+@code {
+    const long MaxImport = 500_000_000;
+    [Parameter] public EventCallback Changed { get; set; }
+    IBrowserFile? file;
+    bool replace, busy;
+
+    async Task Import()
+    {
+        if (file == null) throw new ArgumentException(Tr("admin.chooseZip"));
+        if (replace && !await Dialogs.Confirm(Tr("admin.replaceTitle"), Tr("admin.replaceText"), Tr("admin.replace"), danger: true)) return;
+        busy = true; StateHasChanged();
+        int count;
+        try
+        {
+            using var buffer = new MemoryStream();
+            await using (var upload = file.OpenReadStream(MaxImport)) await upload.CopyToAsync(buffer);
+            buffer.Position = 0;
+            count = await Task.Run(() => ModelImport.Run(Store, buffer, replace));
+        }
+        catch (Exception e) when (Expected.Is(e)) { await Dialogs.Inform(Tr("admin.importFailed"), e.Message); return; }
+        finally { busy = false; }
+        await Changed.InvokeAsync();
+        await Dialogs.Inform(Tr("admin.importDone"), Tr("admin.importResult", count, Store.Tables.Count, Store.Diagrams.Count));
+    }
+}

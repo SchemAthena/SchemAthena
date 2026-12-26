@@ -55,7 +55,7 @@ puis ajoutez des tables avec **+ Tables**. **+ Liées** ajoute celles qui sont r
 |---|---|
 | `V` | sélectionner, déplacer |
 | `L` | créer un lien : origine, puis destination |
-| `G` | dessiner un groupe, qui emporte son contenu quand on le déplace |
+| `G` | dessiner un groupe, qui emporte son contenu quand on le déplace ; glisser un élément du groupe ne déplace que lui |
 | `R`, `E`, `N`, `T` | rectangle, ellipse, note, texte |
 | `A` | ajouter des tables |
 | `Suppr` | retirer la sélection du diagramme |
