@@ -60,5 +60,7 @@ Three options:
 1. Back up the model: **Administration → Import / export → Export the database**.
 2. Stop SchemAthena.
 3. Replace the program files, keeping the `data` folder and your `appsettings.json` settings.
+   Coming from 2.3 or earlier, replace the `http` address in `Urls` with `https://localhost:5443`.
    With Docker, pull the new image and recreate the container: the data lives in the volume.
+   The container port is now 8443 (`-p 127.0.0.1:8020:8443`), instead of 8080.
 4. Start again, then read the [changelog](../CHANGELOG.md).

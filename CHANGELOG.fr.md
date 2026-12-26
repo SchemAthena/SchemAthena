@@ -14,8 +14,8 @@ Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 - Les adresses internes sous `/admin/api` et `/editeur/api` dont les pages n'ont plus besoin sont retirées ; l'export zip
   (`/admin/api/export`) reste.
 - **À vérifier en mettant à jour** : le site n'est servi qu'en HTTPS, sur <https://localhost:5443> au lieu de
-  `http://localhost:5080`. Sans certificat dans la configuration, il en crée un. Avec Docker, le port du conteneur est 8443
-  au lieu de 8080. Derrière un relais ou dans une application hôte, lisez [HTTPS](docs/fr/configuration.md#https).
+  `http://localhost:5080`. Sans certificat dans la configuration, il en crée un. Si vous conservez votre
+  `appsettings.json`, remplacez-y l'adresse `Urls`. Avec Docker, le port du conteneur est 8443 au lieu de 8080. Derrière un relais ou dans une application hôte, lisez [HTTPS](docs/fr/configuration.md#https).
 - Réglage `RequireHttps` (actif par défaut) : les requêtes HTTP sont redirigées, jamais servies. S'il est désactivé, un mot
   de passe de synchro ne peut pas être saisi en HTTP depuis une autre machine.
 
