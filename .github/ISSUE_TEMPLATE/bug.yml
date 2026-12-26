@@ -25,7 +25,7 @@ body:
     id: version
     attributes:
       label: SchemAthena version / Version de SchemAthena
-      placeholder: 3.0.0
+      placeholder: 4.0.0
     validations:
       required: true
   - type: dropdown
