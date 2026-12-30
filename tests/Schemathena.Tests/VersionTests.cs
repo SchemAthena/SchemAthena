@@ -80,22 +80,95 @@ public class VersionTests
         Assert.Equal(new[] { "v3", "v2", "v1" }, store.Log.All().Select(v => v.Version));
     }
 
-    [Fact]
-    public void Deleting_the_latest_version_attaches_its_changes_to_the_previous_one()
+    static string Doc(ModelStore store, string version) => store.Documents.Get(Collections.Versions, version)!;
+
+    static string Items(ChangeEntry e) => JsonSerializer.Serialize(e.Items.OrderBy(i => i.Kind).ThenBy(i => i.Id));
+
+    /// <summary>Version telle qu'écrite avant la 4.2.0 : sans de quoi revenir à l'état précédent.</summary>
+    static void Legacy(ModelStore store, string version)
+    {
+        var e = store.Log.All().Single(v => v.Version == version);
+        e.Undo = null;
+        store.Documents.Put(Collections.Versions, version, JsonSerializer.Serialize(e, ModelStore.Json));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Deleting_the_latest_version_puts_its_changes_back_to_pending(bool legacy)
     {
         var store = ThreeVersions();
+        if (legacy) Legacy(store, "v3");
+        var v2 = Doc(store, "v2"); var v3 = store.Log.All().First();
+        Assert.Null(Versioning.Pending(store));
+
         Assert.Equal("v2", store.Log.Delete("v3"));
-        var v2 = store.Log.All().First();
-        Assert.Equal("v2", v2.Version);
-        // B ajoutée en v2 puis supprimée en v3 : disparaît ; A modifiée deux fois ; C ajoutée
-        Assert.Contains(v2.Items, i => i.Id == "S.C" && i.Op == "added");
-        Assert.DoesNotContain(v2.Items, i => i.Id == "S.B");
-        Assert.Equal(2, v2.Items.Single(i => i.Id == "S.A").Lines.Count);
-        Assert.Equal(2, v2.Tables);
-        // le modèle n'est pas touché, et le prochain delta part de l'état actuel
-        Assert.Equal(2, store.Tables.Count);
+
+        Assert.Equal(v2, Doc(store, "v2"));   // la version précédente n'est pas touchée
+        Assert.Equal(2, store.Tables.Count);  // le modèle non plus
         Assert.Equal("v2", store.Log.Baseline()!.Version);
-        Assert.True(Versioning.IsEmpty(Versioning.Preview(store, "v4", null)));
+        Assert.Equal(Items(v3), Items(Versioning.Pending(store)!));
+
+        // la version suivante les reprend, une seule fois
+        Versioning.Create(store, "v4", null, force: false);
+        Assert.Equal(Items(v3), Items(store.Log.All().First()));
+        Assert.Null(Versioning.Pending(store));
+    }
+
+    [Fact]
+    public void Reverted_changes_leave_no_trace_after_a_deletion()
+    {
+        var store = ThreeVersions();
+        store.Log.Delete("v3");
+        store.SaveTable(Samples.Table("S", "B", "ID"));
+        store.DeleteTable("S.C");
+        store.SaveTable(Samples.Table("S", "A", "ID", "NAME"));
+        Assert.Null(Versioning.Pending(store));
+    }
+
+    [Fact]
+    public void A_version_that_took_over_old_pending_changes_can_be_deleted_too()
+    {
+        var store = ThreeVersions();
+        Legacy(store, "v3");
+        store.Log.Delete("v3");
+        store.SaveTable(Samples.Table("S", "D", "ID"));
+        var pending = Items(Versioning.Pending(store)!);
+        Versioning.Create(store, "v4", null, force: false);
+        Assert.Equal("v2", store.Log.Delete("v4"));
+        Assert.Equal(pending, Items(Versioning.Pending(store)!));
+    }
+
+    [Fact]
+    public void Several_versions_deleted_in_a_row_all_go_back_to_pending()
+    {
+        var store = ThreeVersions();
+        store.Log.Delete("v3");
+        Assert.Equal("v1", store.Log.Delete("v2"));
+        // B ajoutée puis supprimée : disparaît ; A modifiée deux fois ; C ajoutée
+        var items = Versioning.Pending(store)!.Items;
+        Assert.Equal(new[] { "S.A", "S.C" }, items.Select(i => i.Id).Order());
+        Assert.Equal(2, items.Single(i => i.Id == "S.A").Lines.Count);
+    }
+
+    [Fact]
+    public void Pending_changes_have_their_own_title_in_the_log()
+    {
+        var store = ThreeVersions();
+        store.SaveTable(Samples.Table("S", "D", "ID"));
+        var pending = Versioning.Pending(store)!;
+        var text = ChangeLog.Markdown(new() { pending });
+        Assert.Contains("## " + Texts.Tr("history.pending"), text);
+        Assert.DoesNotContain(pending.Version, text);
+        Assert.Contains("S.D", text);
+    }
+
+    [Fact]
+    public void Nothing_is_pending_before_the_first_version()
+    {
+        var store = Samples.Empty();
+        store.SaveTable(Samples.Table("S", "A", "ID"));
+        Assert.Null(Versioning.Pending(store));
     }
 
     [Fact]

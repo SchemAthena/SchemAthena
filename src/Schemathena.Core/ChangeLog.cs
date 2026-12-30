@@ -49,11 +49,11 @@ public class ChangeLog
         newestFirst.Count > 0 && newestFirst[0].Version.Equals(version, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Supprime la version la plus récente sans perdre ce qu'elle décrit : ses changements sont rattachés à la précédente,
-    /// qui redevient la référence du prochain delta. S'il n'en reste aucune, la prochaine version repartira de l'état actuel
-    /// comme version initiale. Le modèle lui-même n'est jamais touché.
+    /// Supprime la version la plus récente et remet ses changements en attente : la référence du prochain delta redevient
+    /// l'état de la version précédente, qui n'est pas modifiée. S'il n'en reste aucune, la prochaine version repartira de
+    /// l'état actuel comme version initiale. Le modèle lui-même n'est jamais touché.
     /// </summary>
-    /// <returns>La version qui reçoit les changements, ou null s'il n'en reste aucune.</returns>
+    /// <returns>La version précédente, ou null s'il n'en reste aucune.</returns>
     /// <exception cref="KeyNotFoundException">Version inconnue.</exception>
     /// <exception cref="InvalidOperationException">Ce n'est pas la dernière version.</exception>
     public string? Delete(string version)
@@ -65,26 +65,18 @@ public class ChangeLog
                 throw new KeyNotFoundException(Texts.Tr("err.versionUnknown", version));
             if (!CanDelete(all, version))
                 throw new InvalidOperationException(Texts.Tr("err.versionNotLast", version, all[0].Version));
-            if (all.Count == 1)
-            {
-                _documents.Batch(() => { _documents.Delete(Collections.Versions, all[0].Version); _documents.Delete(Collections.Versions, BaselineKey); });
-                return null;
-            }
-            var (victim, heir) = (all[0], all[1]);
-            if (!heir.Initial) heir.Items = Merge(heir.Items, victim.Items);
-            heir.Tables = victim.Tables; heir.Diagrams = victim.Diagrams;
+            var victim = all[0]; var previous = all.ElementAtOrDefault(1);
             _documents.Batch(() =>
             {
                 _documents.Delete(Collections.Versions, victim.Version);
-                _documents.Put(Collections.Versions, heir.Version, JsonSerializer.Serialize(heir, ModelStore.Json));
-                // la référence du prochain delta reste l'état de la version supprimée ; elle prend le nom de celle qui hérite
-                if (_documents.Get(Collections.Versions, BaselineKey) is { } json && JsonSerializer.Deserialize<Snapshot>(json, ModelStore.Json) is { } baseline)
-                {
-                    baseline.Version = heir.Version;
-                    _documents.Put(Collections.Versions, BaselineKey, JsonSerializer.Serialize(baseline, Compact));
-                }
+                if (previous == null) { _documents.Delete(Collections.Versions, BaselineKey); return; }
+                if (_documents.Get(Collections.Versions, BaselineKey) is not { } json || JsonSerializer.Deserialize<Snapshot>(json, ModelStore.Json) is not { } baseline) return;
+                if (victim.Undo is { } undo) undo.Apply(baseline);
+                else baseline.Carried = Merge(victim.Items, baseline.Carried ?? new());   // version d'avant la 4.2.0 : état précédent inconnu
+                baseline.Version = previous.Version; baseline.Date = previous.Date;
+                _documents.Put(Collections.Versions, BaselineKey, JsonSerializer.Serialize(baseline, Compact));
             });
-            return heir.Version;
+            return previous?.Version;
         }
     }
 
@@ -167,7 +159,8 @@ public class ChangeLog
         var sb = new StringBuilder($"# {Texts.Tr("log.title")}\n\n_{Texts.Tr("log.generated")}_\n");
         foreach (var e in entries)
         {
-            sb.AppendLine($"\n## {e.Version} — {e.Date:yyyy-MM-dd HH:mm}{(e.Comment != "" ? " — " + e.Comment : "")}\n");
+            if (e.Pending) sb.AppendLine($"\n## {Texts.Tr("history.pending")}\n");
+            else sb.AppendLine($"\n## {e.Version} — {e.Date:yyyy-MM-dd HH:mm}{(e.Comment != "" ? " — " + e.Comment : "")}\n");
             if (e.Initial) { sb.AppendLine(Texts.Tr("log.initial", e.Tables, e.Diagrams) + "\n"); continue; }
             var t = e.Items.Where(i => i.Kind == "table").ToList(); var d = e.Items.Where(i => i.Kind == "diagram").ToList();
             var parts = new List<string>();

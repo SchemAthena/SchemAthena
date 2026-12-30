@@ -8,6 +8,10 @@ public class Snapshot
     public List<TableDef> Tables { get; set; } = new();
     public List<DiagramDef> Diagrams { get; set; } = new();
 
+    /// <summary>Changements d'une version supprimée dont l'état d'avant est inconnu : déjà dans cet état, mais encore à versionner.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<ChangeItem>? Carried { get; set; }
+
     [System.Text.Json.Serialization.JsonIgnore]
     public List<TableDef> Ignored { get; } = new();
 
