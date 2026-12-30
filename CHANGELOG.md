@@ -4,6 +4,14 @@
 
 Version numbers follow [semantic versioning](https://semver.org/).
 
+## 4.2.0
+
+- Deleting a model version no longer modifies the previous version: its changes become unversioned again, and the next version
+  takes them over.
+- **History** page and history tab of a table: **unversioned changes** are shown first.
+- A version created before 4.2.0 can be deleted the same way. But if you then undo one of its changes in the model, both the
+  change and its reversal are listed.
+
 ## 4.1.0
 
 - Diagram editor: new items: link to another diagram, link to a web page, database, actor and colour legend. The links open

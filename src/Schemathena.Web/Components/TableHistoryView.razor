@@ -1,6 +1,5 @@
 @inject ModelStore Store
 
-@{ var steps = Store.Log.ForItem("table", Id).ToList(); }
 @if (steps.Count == 0)
 {
     <p class="empty">@Tr("history.noTableChange")</p>
@@ -11,7 +10,10 @@ else
         @foreach (var (e, i) in steps)
         {
             <div class="step">
-                <div class="when"><b>@e.Version</b> <span class="meta">@e.Date.ToString("yyyy-MM-dd HH:mm")@(e.Comment != "" ? " · " + e.Comment : "")</span></div>
+                <div class="when">
+                    @if (e.Pending) { <b>@Tr("history.pending")</b> }
+                    else { <b>@e.Version</b> <span class="meta">@e.Date.ToString("yyyy-MM-dd HH:mm")@(e.Comment != "" ? " · " + e.Comment : "")</span> }
+                </div>
                 @if (i.Op == "added") { <p class="chg-add">@Tr("history.tableAdded", i.Columns)</p> }
                 else if (i.Op == "removed") { <p class="chg-del">@Tr("history.tableRemoved")</p> }
                 else if (i.Op == "ignored") { <p class="meta">@Tr("history.tableIgnored")</p> }
@@ -23,4 +25,16 @@ else
 
 @code {
     [Parameter, EditorRequired] public string Id { get; set; } = "";
+    List<(ChangeEntry Entry, ChangeItem Item)> steps = new();
+    string? loaded;
+
+    // comparer tout le modèle coûte : une fois par table, pas à chaque rendu
+    protected override void OnParametersSet()
+    {
+        if (loaded == Id) return;
+        loaded = Id;
+        steps = Store.Log.ForItem("table", Id).ToList();
+        if (Versioning.Pending(Store) is { } pending && pending.Items.FirstOrDefault(i => i.Kind == "table" && i.Id.Equals(Id, StringComparison.OrdinalIgnoreCase)) is { } item)
+            steps.Insert(0, (pending, item));
+    }
 }

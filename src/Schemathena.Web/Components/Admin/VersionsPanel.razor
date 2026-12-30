@@ -52,11 +52,11 @@
     static string Line(ChangeItem i) =>
         $"{i.Op switch { "added" => "+", "removed" => "-", _ => "~" }} {(i.Kind == "diagram" ? Tr("admin.diagramPrefix") + " " : "")}{i.Id}{string.Concat(i.Lines.Select(l => "\n    " + Expand(l)))}";
 
-    // seule la dernière version se supprime ; ses changements sont rattachés à la précédente (s'il y en a une)
+    // seule la dernière version se supprime ; ses changements redeviennent « non versionnés »
     async Task Delete(string version)
     {
         if (!await Dialogs.Confirm(Tr("admin.versions.deleteTitle", version), Tr("admin.versions.deleteText"), Tr("admin.versions.delete"), danger: true)) return;
-        Toasts.Show(Store.Log.Delete(version) is { } heir ? Tr("admin.versions.deleted", heir) : Tr("admin.versions.deletedLast"));
+        Toasts.Show(Store.Log.Delete(version) is not null ? Tr("admin.versions.deleted") : Tr("admin.versions.deletedLast"));
         await Changed.InvokeAsync();
     }
 }

@@ -73,7 +73,8 @@ There are two kinds of versions:
 
 - **Diagram versions**, with the editor's **Versions** button: a copy of the drawing that can be restored.
 - **Model versions**, in **Administration → Versions**: a snapshot of all tables and all diagrams.
-  The **History** page shows what changed since the previous version.
+  The **History** page shows what changed in each version and, first, the unversioned changes.
+  Deleting the latest version puts its changes back among them, without touching the previous versions.
 
 Without a chosen number, a model version is numbered `YY.WW.N`: year, week, rank within the week.
 

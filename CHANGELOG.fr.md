@@ -4,6 +4,14 @@
 
 Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## 4.2.0
+
+- Supprimer une version du modèle ne modifie plus la version précédente : ses changements redeviennent « non versionnés »,
+  et la prochaine version les reprend.
+- Page **Historique** et onglet historique d'une table : les **modifications non versionnées** s'affichent en premier.
+- Une version créée avant la 4.2.0 peut aussi être supprimée ainsi. Mais si vous annulez ensuite un de ses changements dans le
+  modèle, le changement et son annulation apparaissent tous les deux.
+
 ## 4.1.0
 
 - Éditeur de diagrammes : nouveaux éléments : lien vers un autre diagramme, lien vers une page web, base de données, acteur

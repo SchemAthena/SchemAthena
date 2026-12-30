@@ -18,9 +18,21 @@ public static class Versioning
             return new(version, null, entry, now, Texts.Tr("version.first", entry.Tables, entry.Diagrams));
         }
         var c = ChangeLog.Compare(baseline, now);
-        entry.Items = ChangeLog.ToItems(c);
-        var summary = Texts.Tr("version.summary", baseline.Version, c.Added.Count, c.Removed.Count, c.Modified.Count, c.Ignored.Count, c.DiagramsAdded.Count, c.DiagramsRemoved.Count, c.DiagramsModified.Count);
+        entry.Items = ChangeLog.Merge(baseline.Carried ?? new(), ChangeLog.ToItems(c));
+        entry.Undo = VersionUndo.Of(baseline, c);
+        int Count(string kind, string op) => entry.Items.Count(i => i.Kind == kind && i.Op == op);
+        var summary = Texts.Tr("version.summary", baseline.Version, Count("table", "added"), Count("table", "removed"), Count("table", "modified"), Count("table", "ignored"),
+            Count("diagram", "added"), Count("diagram", "removed"), Count("diagram", "modified"));
         return new(version, baseline.Version, entry, now, summary);
+    }
+
+    /// <summary>Changements depuis la dernière version, pas encore versionnés ; null s'il n'y en a pas, ou pas encore de version.</summary>
+    public static ChangeEntry? Pending(ModelStore store)
+    {
+        var p = Preview(store, null, null);
+        if (p.Entry.Initial || IsEmpty(p)) return null;
+        p.Entry.Pending = true;
+        return p.Entry;
     }
 
     public static bool IsEmpty(VersionPreview p) => !p.Entry.Initial && p.Entry.Items.Count == 0;

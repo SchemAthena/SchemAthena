@@ -77,7 +77,8 @@ Il existe deux sortes de versions :
 
 - **Versions d'un diagramme**, avec le bouton **Versions** de l'éditeur : une copie du dessin, que l'on peut reprendre.
 - **Versions du modèle**, dans **Administration → Versions** : un état de toutes les tables et de tous les diagrammes.
-  La page **Historique** montre ce qui a changé depuis la version précédente.
+  La page **Historique** montre ce qui a changé à chaque version et, en premier, les modifications non versionnées.
+  Supprimer la dernière version remet ses changements parmi elles, sans toucher aux versions précédentes.
 
 Sans numéro choisi, une version du modèle est numérotée `AA.SS.N` : année, semaine, rang dans la semaine.
 

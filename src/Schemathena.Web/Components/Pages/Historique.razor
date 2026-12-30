@@ -24,6 +24,7 @@ else
     protected override void OnInitialized()
     {
         var entries = Store.Log.All();
+        if (Versioning.Pending(Store) is { } pending) entries.Insert(0, pending);
         if (entries.Count > 0) html = Count.Replace(DiffBlock.Replace(Markdown.ToHtml(ChangeLog.Markdown(entries), Pipeline), Colorize), Badge);
     }
 
