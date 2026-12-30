@@ -4,7 +4,7 @@
 
 Version numbers follow [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 4.2.1
 
 - Support for StructuraDB, the former name of SchemAthena (1.0.0), is removed: the `structuradb.db` file, the
   `StructuraDocuments` table and the `StructuraDB` configuration section are no longer recognised. **To check when updating**:
