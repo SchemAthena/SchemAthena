@@ -15,4 +15,5 @@ Seule la dernière version reçoit des corrections.
 - Par défaut, seule la machine hôte peut modifier. Derrière un relais, lisez
   [Droits de modification](docs/fr/configuration.md#droits-de-modification).
 - Un dictionnaire de données décrit la structure de vos bases : traitez-le comme un document interne.
-- Le mot de passe Oracle n'est jamais enregistré. Utilisez un compte en lecture seule pour la synchro.
+- Les mots de passe des bases enregistrées pour la synchro sont chiffrés avec les clés de `data/keys` : protégez ce dossier, et
+  utilisez un compte Oracle en lecture seule.

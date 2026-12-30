@@ -14,11 +14,7 @@ l'adresse `http`. Depuis les sources, `dotnet dev-certs https --trust` crée le 
 
 ## Le port est déjà utilisé
 
-Choisissez-en un autre :
-
-```powershell
-.\schemathena.exe serve --urls http://localhost:8090
-```
+Choisissez-en un autre : `schemathena serve --urls http://localhost:8090`.
 
 ## Le site est vide alors que j'ai importé un modèle
 
@@ -38,6 +34,11 @@ Vérifiez les [tables ignorées](configuration.md#tables-ignorées) du schéma, 
 ## Mes colonnes techniques ne sont pas reconnues
 
 Elles dépendent de vos [conventions de nommage](configuration.md#conventions-de-nommage).
+
+## L'interface n'est pas dans la bonne langue
+
+Le menu de l'en-tête la change pour votre navigateur. Celle des nouveaux visiteurs est le réglage
+[`Language`](configuration.md#langue).
 
 ## Le problème persiste
 

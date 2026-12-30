@@ -14,11 +14,7 @@ address. From source, `dotnet dev-certs https --trust` creates the development c
 
 ## The port is already in use
 
-Choose another one:
-
-```powershell
-.\schemathena.exe serve --urls http://localhost:8090
-```
+Choose another one: `schemathena serve --urls http://localhost:8090`.
 
 ## The site is empty although I imported a model
 
@@ -41,8 +37,8 @@ They depend on your [naming conventions](configuration.md#naming-conventions).
 
 ## The interface is in the wrong language
 
-The language menu in the header changes it for your browser. The default for new visitors is the `Language`
-[setting](configuration.md#language).
+The menu in the header changes it for your browser. The one for new visitors is the
+[`Language`](configuration.md#language) setting.
 
 ## The problem persists
 

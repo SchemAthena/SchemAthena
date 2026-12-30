@@ -14,6 +14,7 @@
 | `ignore/SCHEMA.txt` | patterns of the tables ignored by the sync |
 | `schema-names.json` | [schema names](configuration.md#schema-names) |
 | `conventions.json` | [naming conventions](configuration.md#naming-conventions) |
+| `version-format.json` | format of version numbers |
 | `CHANGELOG.md` | readable history, written by the export and ignored by the import |
 
 A table, stripped to the essentials:
@@ -31,20 +32,11 @@ A table, stripped to the essentials:
 }
 ```
 
-## Import
+## Import and export
 
-```powershell
-schemathena import <folder|file.zip>
-```
+From **Administration → Import / export**, or from the [command line](usage.md#command-line).
 
 The import adds to the database and overwrites items with the same name. With `--replace`, everything not in the source
 is deleted. If a file is unreadable, nothing is imported.
 
-## Export
-
-```powershell
-schemathena export <folder|file.zip>
-```
-
 Exporting to a folder does not delete files already there: empty it first so that deletions show up in git.
-`CHANGELOG.md` is written in the current language (`--lang`).
