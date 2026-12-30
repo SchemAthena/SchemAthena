@@ -4,7 +4,7 @@
 
 Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
-## Non publié
+## 4.2.1
 
 - Retrait des reprises de StructuraDB, l'ancien nom de SchemAthena (1.0.0) : le fichier `structuradb.db`, la table
   `StructuraDocuments` et la section de configuration `StructuraDB` ne sont plus reconnus. **À vérifier en mettant à jour** : si
