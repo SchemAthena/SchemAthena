@@ -24,7 +24,6 @@ public static class SchemathenaSetup
 
     public static WebApplicationBuilder AddSchemathena(this WebApplicationBuilder builder, Action<SchemathenaOptions>? configure = null)
     {
-        SchemathenaOptions.RejectOldSection(builder.Configuration);
         var services = builder.Services;
         var options = services.AddOptions<SchemathenaOptions>().Bind(builder.Configuration.GetSection(SchemathenaOptions.Section));
         if (configure != null) options.Configure(configure);

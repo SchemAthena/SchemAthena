@@ -1,6 +1,4 @@
 using System.Text.Json;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Schemathena.Core;
 using Schemathena.Data;
 
@@ -56,33 +54,6 @@ public class ExchangeTests
             Assert.Equal(Content(Samples.DemoFolder), Content(db.Documents));
         }
         finally { dir.Delete(recursive: true); }
-    }
-
-    [Fact]
-    public void Database_from_before_the_rename_is_adopted()
-    {
-        var dir = Directory.CreateTempSubdirectory("schemathena-tests-");
-        var cs = $"Data Source={Path.Combine(dir.FullName, "structuradb.db")};Pooling=False";
-        try
-        {
-            new ModelStore(DatabaseProviders.Open("sqlite", cs)).Import(Samples.DemoFolder, replace: true);
-            using (var db = new SchemathenaDbContext(new DbContextOptionsBuilder<SchemathenaDbContext>().UseSqlite(cs).Options))
-                db.Database.ExecuteSqlRaw("ALTER TABLE SchemathenaDocuments RENAME TO StructuraDocuments");
-
-            var options = new SchemathenaOptions { DataDirectory = dir.FullName };
-            Assert.Equal(Content(Samples.DemoFolder), Content(options.OpenStore("")));
-            Assert.Equal(Content(Samples.DemoFolder), Content(options.OpenStore("")));   // et au démarrage suivant
-            Assert.False(File.Exists(Path.Combine(dir.FullName, "schemathena.db")));
-        }
-        finally { Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools(); dir.Delete(recursive: true); }
-    }
-
-    [Fact]
-    public void Settings_under_the_old_name_are_refused()
-    {
-        static IConfiguration Config(string key) => new ConfigurationBuilder().AddInMemoryCollection([new(key, "None")]).Build();
-        Assert.Throws<InvalidOperationException>(() => SchemathenaOptions.RejectOldSection(Config("StructuraDB:Editing")));
-        SchemathenaOptions.RejectOldSection(Config("Schemathena:Editing"));
     }
 
     [Theory]

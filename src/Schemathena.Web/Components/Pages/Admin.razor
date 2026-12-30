@@ -77,7 +77,6 @@
         if (hash.StartsWith("table=")) (tab, opening) = ("tables", () => tables!.Edit(hash[6..]));
         else if (hash == "newtable") (tab, opening) = ("tables", () => tables!.Edit(null));
         else if (hash == "newdiagram") (tab, opening) = ("diagrammes", () => diagrams!.Create());
-        else if (hash is "ignorees" or "conventions") tab = "regles";   // anciens onglets
         else tab = Tabs.Any(t => t.Id == hash) ? hash : "tables";
     }
 

@@ -64,7 +64,6 @@ bool dry = flags.Contains("--dry-run"), prune = flags.Contains("--prune");
 
 ModelStore Open()
 {
-    SchemathenaOptions.RejectOldSection(config);
     var documents = options.OpenStore(AppContext.BaseDirectory);
     return new ModelStore(documents);
 }

@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Configuration;
 using Schemathena.Core;
 using Schemathena.Data;
 
@@ -41,14 +40,6 @@ public class SchemathenaOptions
         if (!string.IsNullOrWhiteSpace(ConnectionString)) return DatabaseProviders.Open(Provider, ConnectionString);
         if (!Provider.Equals("sqlite", StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException(Texts.Tr("err.connectionString", Provider, Section));
-        string file = Path.Combine(root, DataDirectory, "schemathena.db"), old = Path.Combine(root, DataDirectory, "structuradb.db");
-        return DatabaseProviders.OpenSqliteFile(!File.Exists(file) && File.Exists(old) ? old : file);   // base d'avant le changement de nom
-    }
-
-    /// <summary>Refuse les réglages de l'ancienne section « StructuraDB » : ignorés en silence, ils pourraient ouvrir la modification.</summary>
-    public static void RejectOldSection(IConfiguration configuration)
-    {
-        if (configuration.GetSection("StructuraDB").Exists())
-            throw new InvalidOperationException(Texts.Tr("err.oldSection", Section));
+        return DatabaseProviders.OpenSqliteFile(Path.Combine(root, DataDirectory, "schemathena.db"));
     }
 }
