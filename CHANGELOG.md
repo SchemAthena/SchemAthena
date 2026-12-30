@@ -4,6 +4,18 @@
 
 Version numbers follow [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+- Support for StructuraDB, the former name of SchemAthena (1.0.0), is removed: the `structuradb.db` file, the
+  `StructuraDocuments` table and the `StructuraDB` configuration section are no longer recognised. **To check when updating**:
+  if your `data` folder contains `structuradb.db` and not `schemathena.db`, open it once with 4.2.0, stop the site, then
+  rename it to `schemathena.db`. Also rename the `StructuraDB` section to `Schemathena`: otherwise its settings, including
+  `Editing`, are ignored.
+- The old addresses `/t/…`, `/d` and `/d/…`, replaced by `/tables/…` and `/diagrammes/…`, and the old tabs `admin#ignorees` and
+  `admin#conventions`, replaced by `admin#regles`, are removed.
+- Simpler documentation; the list of commands is in
+  [Usage](https://github.com/SchemAthena/SchemAthena/blob/main/docs/usage.md#command-line).
+
 ## 4.2.0
 
 - Deleting a model version no longer modifies the previous version: its changes become unversioned again, and the next version

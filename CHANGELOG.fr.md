@@ -4,6 +4,17 @@
 
 Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## Non publié
+
+- Retrait des reprises de StructuraDB, l'ancien nom de SchemAthena (1.0.0) : le fichier `structuradb.db`, la table
+  `StructuraDocuments` et la section de configuration `StructuraDB` ne sont plus reconnus. **À vérifier en mettant à jour** : si
+  votre dossier `data` contient `structuradb.db` et pas `schemathena.db`, ouvrez-le une fois avec la 4.2.0, arrêtez le site,
+  puis renommez-le en `schemathena.db`. Renommez aussi la section `StructuraDB` en `Schemathena` : sinon ses réglages, dont
+  `Editing`, sont ignorés.
+- Retrait des anciennes adresses `/t/…`, `/d` et `/d/…`, remplacées par `/tables/…` et `/diagrammes/…`, et des anciens onglets
+  `admin#ignorees` et `admin#conventions`, remplacés par `admin#regles`.
+- Documentation simplifiée ; la liste des commandes est dans [Utilisation](docs/fr/utilisation.md#ligne-de-commande).
+
 ## 4.2.0
 
 - Supprimer une version du modèle ne modifie plus la version précédente : ses changements redeviennent « non versionnés »,

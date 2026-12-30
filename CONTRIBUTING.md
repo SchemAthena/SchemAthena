@@ -19,6 +19,14 @@ dotnet run --project src/Schemathena.App -- import samples/demo-model --data ./d
 dotnet run --project src/Schemathena.App -- serve --data ./data
 ```
 
+| Folder | Content |
+|---|---|
+| `src/Schemathena.Core` | model, comparison, versions, merge, export, translations |
+| `src/Schemathena.Data` | embedded database and database providers |
+| `src/Schemathena.Oracle` | Oracle catalog and CSV reading |
+| `src/Schemathena.Web` | embeddable library: pages, editor, administration |
+| `src/Schemathena.App` | `schemathena` executable |
+
 ## Propose a change
 
 1. Create a branch from `main`.
@@ -40,8 +48,8 @@ The [website](https://schemathena.github.io/SchemAthena/) is published from `sit
 
 - The interface and messages are translated: no hard-coded visible text. Add the key to
   `src/Schemathena.Core/Resources/i18n/fr.json` **and** `en.json`, then use `Tr("key")` (C#, Razor)
-  or `t('key')` (scripts, imported from `i18n.js`). See
-  [Language](docs/configuration.md#language).
+  or `t('key')` (scripts, imported from `i18n.js`). To add a language, translate a copy of `en.json`, add its code to
+  `Texts.Languages` and a `flag-<code>.svg` flag to `src/Schemathena.Web/wwwroot/icons`.
 - C# first: rules go in `Schemathena.Core`, pages and dialogs are Razor components. JavaScript is kept for what only the
   browser can do (drawing and mouse in the diagrams, theme, reconnection).
 - One class or interface per `.cs` file, named after it.

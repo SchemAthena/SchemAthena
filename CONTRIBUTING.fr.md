@@ -19,6 +19,14 @@ dotnet run --project src/Schemathena.App -- import samples/demo-model --data ./d
 dotnet run --project src/Schemathena.App -- serve --data ./data
 ```
 
+| Dossier | Contenu |
+|---|---|
+| `src/Schemathena.Core` | modèle, comparaison, versions, fusion, export, traductions |
+| `src/Schemathena.Data` | base embarquée et fournisseurs de bases |
+| `src/Schemathena.Oracle` | lecture du catalogue Oracle et des CSV |
+| `src/Schemathena.Web` | bibliothèque intégrable : pages, éditeur, administration |
+| `src/Schemathena.App` | exécutable `schemathena` |
+
 ## Proposer un changement
 
 1. Créez une branche depuis `main`.
@@ -40,8 +48,8 @@ Le [site vitrine](https://schemathena.github.io/SchemAthena/fr/) est publié dep
 
 - L'interface et les messages sont traduits : aucun texte visible écrit en dur. Ajoutez la clé dans
   `src/Schemathena.Core/Resources/i18n/fr.json` **et** `en.json`, puis utilisez `Tr("clé")` (C#, Razor)
-  ou `t('clé')` (scripts, importé de `i18n.js`). Voir
-  [Langue](docs/fr/configuration.md#langue).
+  ou `t('clé')` (scripts, importé de `i18n.js`). Pour ajouter une langue, traduisez une copie de `en.json`, ajoutez son code à
+  `Texts.Languages` et un drapeau `flag-<code>.svg` dans `src/Schemathena.Web/wwwroot/icons`.
 - Le C# d'abord : les règles vont dans `Schemathena.Core`, les pages et les popups sont des composants Razor. Le JavaScript
   est réservé à ce que seul le navigateur peut faire (dessin et souris dans les diagrammes, thème, reconnexion).
 - Une classe ou une interface par fichier `.cs`, qui porte son nom.

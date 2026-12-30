@@ -1,7 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
-using Microsoft.EntityFrameworkCore.Migrations.Operations;
 using Microsoft.EntityFrameworkCore.Storage;
 using Schemathena.Core;
 
@@ -21,20 +19,7 @@ public class EfDocumentStore : IDocumentStore
         // base neuve : tout est créé ; base existante partagée avec d'autres tables : seule la nôtre est ajoutée
         if (db.Database.EnsureCreated()) return;
         try { _ = db.Documents.Any(); }
-        catch (Exception) { if (!RenameOldTable(db)) db.GetService<IRelationalDatabaseCreator>().CreateTables(); }
-    }
-
-    /// <summary>Reprend la table d'une base créée quand l'application s'appelait StructuraDB. false = pas d'ancienne table.</summary>
-    private static bool RenameOldTable(SchemathenaDbContext db)
-    {
-        const string old = "StructuraDocuments";
-        var probe = "SELECT COUNT(*) FROM " + db.GetService<ISqlGenerationHelper>().DelimitIdentifier(old);
-        try { db.Database.ExecuteSqlRaw(probe); }
-        catch (Exception) { return false; }
-        // l'ancienne table existe : un échec ici doit remonter, pas laisser démarrer sur une table vide
-        var rename = new RenameTableOperation { Name = old, NewName = SchemathenaDbContext.Table };
-        foreach (var c in db.GetService<IMigrationsSqlGenerator>().Generate([rename])) db.Database.ExecuteSqlRaw(c.CommandText);
-        return true;
+        catch (Exception) { db.GetService<IRelationalDatabaseCreator>().CreateTables(); }
     }
 
     private T Use<T>(Func<SchemathenaDbContext, T> f)

@@ -14,11 +14,7 @@ Then, in `Program.cs`:
 using Schemathena;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.AddSchemathena(o =>
-{
-    o.CanEdit = ctx => ctx.User.IsInRole("dba");
-    o.Language = "en";                 // default language; visitors can still switch
-});
+builder.AddSchemathena(o => { o.CanEdit = ctx => ctx.User.IsInRole("dba"); o.Language = "en"; });
 
 var app = builder.Build();
 app.UseAuthentication();
@@ -27,10 +23,7 @@ app.MapSchemathena("/schemathena");   // "" for the root
 app.Run();
 ```
 
-Call `MapSchemathena` after authentication if `CanEdit` relies on the user.
-
-`CanEdit` only governs **editing**. If browsing must be restricted too, filter the path in the host application, before
-`MapSchemathena`:
+`CanEdit` only governs **editing**. To restrict browsing too, filter the path before `MapSchemathena`:
 
 ```csharp
 app.Use(async (ctx, next) =>
@@ -44,27 +37,22 @@ app.Use(async (ctx, next) =>
 
 ## Sync and database connectors
 
-The **Sync** tab appears when a connector is registered and the [`Sync`](configuration.md#sync-from-the-site) setting
-allows it. For Oracle, also reference `src/Schemathena.Oracle`:
+To read an Oracle database, also reference `src/Schemathena.Oracle` and register its connector:
 
 ```csharp
 builder.Services.AddSingleton<ICatalogConnector, OracleConnector>();
 ```
 
-To support another database, implement `ICatalogConnector` (name, address format, opening) and `ICatalogSession`
-(reading the tables of a schema), both in `Schemathena.Core`, then register the class the same way. The preview, the
-merge and the page need no change. [OracleConnector.cs](../src/Schemathena.Oracle/OracleConnector.cs) is an example.
+The **Sync** tab then appears, if the [`Sync`](configuration.md#sync-from-the-site) setting allows it.
+
+For another database, implement `ICatalogConnector` and `ICatalogSession`, following
+[OracleConnector.cs](../src/Schemathena.Oracle/OracleConnector.cs), and register the class the same way.
 
 ## Settings
 
-Settings from the `Schemathena` section apply as well; those passed in code take precedence.
-See [Configuration](configuration.md).
-
-HTTPS is up to your application: call `app.UseHttpsRedirection()` and `app.UseHsts()` before `MapSchemathena`, as for the rest
-of your pages.
-
-SchemAthena sets the UI culture (`CultureInfo.CurrentUICulture`) of its requests to the chosen language. Mounted under a
-path, only the requests under that path are affected; mounted at the root, all requests are.
-
-Model settings (schema names, conventions) are shared by the whole process: an application can host only one
-SchemAthena model.
+- Settings from the `Schemathena` section apply as well; those passed in code take precedence. See
+  [Configuration](configuration.md).
+- HTTPS is up to your application: call `app.UseHttpsRedirection()` and `app.UseHsts()` before `MapSchemathena`.
+- Mounted at the root, SchemAthena applies the visitor's language (`CultureInfo.CurrentUICulture`) to all requests; mounted
+  under a path, only to the requests under that path.
+- An application can host only one SchemAthena model.

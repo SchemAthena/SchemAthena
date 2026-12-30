@@ -23,10 +23,7 @@ app.MapSchemathena("/schemathena");   // "" pour la racine
 app.Run();
 ```
 
-Appelez `MapSchemathena` après l'authentification si `CanEdit` s'appuie sur l'utilisateur.
-
-`CanEdit` ne règle que la **modification**. Si la consultation doit être réservée elle aussi, filtrez le chemin dans
-l'application hôte, avant `MapSchemathena` :
+`CanEdit` ne règle que la **modification**. Pour réserver aussi la consultation, filtrez le chemin avant `MapSchemathena` :
 
 ```csharp
 app.Use(async (ctx, next) =>
@@ -40,25 +37,22 @@ app.Use(async (ctx, next) =>
 
 ## Synchro et connecteurs de base
 
-L'onglet **Synchro** apparaît quand un connecteur est enregistré et que le réglage
-[`Sync`](configuration.md#synchro-depuis-le-site) l'autorise. Pour Oracle, référencez aussi `src/Schemathena.Oracle` :
+Pour lire une base Oracle, référencez aussi `src/Schemathena.Oracle` et enregistrez son connecteur :
 
 ```csharp
 builder.Services.AddSingleton<ICatalogConnector, OracleConnector>();
 ```
 
-Pour prendre en charge une autre base, implémentez `ICatalogConnector` (nom, forme de l'adresse, ouverture) et
-`ICatalogSession` (lecture des tables d'un schéma), tous deux dans `Schemathena.Core`, puis enregistrez la classe de la
-même façon. L'aperçu, la fusion et la page n'ont pas à changer.
-[OracleConnector.cs](../../src/Schemathena.Oracle/OracleConnector.cs) sert d'exemple.
+L'onglet **Synchro** apparaît alors, si le réglage [`Sync`](configuration.md#synchro-depuis-le-site) l'autorise.
+
+Pour une autre base, implémentez `ICatalogConnector` et `ICatalogSession`, sur le modèle de
+[OracleConnector.cs](../../src/Schemathena.Oracle/OracleConnector.cs), et enregistrez la classe de la même façon.
 
 ## Réglages
 
-Les réglages de la section `Schemathena` s'appliquent aussi ; ceux passés en code l'emportent.
-Voir [Configuration](configuration.md).
-
-Le HTTPS relève de votre application : appelez `app.UseHttpsRedirection()` et `app.UseHsts()` avant `MapSchemathena`, comme pour
-le reste de vos pages.
-
-Les réglages du modèle (noms de schéma, conventions) sont communs à tout le processus : une application ne peut
-héberger qu'un seul modèle SchemAthena.
+- Les réglages de la section `Schemathena` s'appliquent aussi ; ceux passés en code l'emportent. Voir
+  [Configuration](configuration.md).
+- Le HTTPS relève de votre application : appelez `app.UseHttpsRedirection()` et `app.UseHsts()` avant `MapSchemathena`.
+- Monté à la racine, SchemAthena applique la langue du visiteur (`CultureInfo.CurrentUICulture`) à toutes les requêtes ; monté
+  sous un chemin, seulement à celles de ce chemin.
+- Une application ne peut héberger qu'un seul modèle SchemAthena.

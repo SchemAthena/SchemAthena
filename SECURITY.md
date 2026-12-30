@@ -15,4 +15,5 @@ Only the latest version receives fixes.
 - By default, only the host machine can edit. Behind a reverse proxy, read
   [Editing rights](docs/configuration.md#editing-rights).
 - A data dictionary describes the structure of your databases: treat it as an internal document.
-- The Oracle password is never stored. Use a read-only account for the sync.
+- Passwords of the databases saved for the sync are encrypted with the keys in `data/keys`: protect this folder, and use a
+  read-only Oracle account.

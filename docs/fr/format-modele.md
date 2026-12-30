@@ -14,6 +14,7 @@
 | `ignore/SCHEMA.txt` | motifs des tables ignorées par la synchro |
 | `schema-names.json` | [noms de schéma](configuration.md#noms-de-schéma) |
 | `conventions.json` | [conventions de nommage](configuration.md#conventions-de-nommage) |
+| `version-format.json` | format des numéros de version |
 | `CHANGELOG.md` | historique lisible, écrit par l'export et ignoré à l'import |
 
 Une table, réduite à l'essentiel :
@@ -31,20 +32,12 @@ Une table, réduite à l'essentiel :
 }
 ```
 
-## Import
+## Import et export
 
-```powershell
-schemathena import <dossier|fichier.zip>
-```
+Depuis **Administration → Import / export**, ou en [ligne de commande](utilisation.md#ligne-de-commande).
 
 L'import complète la base et écrase les éléments de même nom. Avec `--replace`, tout ce qui n'est pas dans la source
 est supprimé. Si un fichier est illisible, rien n'est importé.
-
-## Export
-
-```powershell
-schemathena export <dossier|fichier.zip>
-```
 
 L'export vers un dossier ne supprime pas les fichiers déjà présents : videz-le d'abord pour que les suppressions
 apparaissent dans git.
